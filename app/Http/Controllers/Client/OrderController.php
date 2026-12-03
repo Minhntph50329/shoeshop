@@ -231,6 +231,9 @@ class OrderController extends Controller
 
         // Tính lại phí ship theo tỉnh mới (ShippingService đã gộp base + region fee)
         $shippingService = app(\App\Services\ShippingService::class);
+        if (!$shippingService->isShippingAllowed($request->province)) {
+            return back()->with('error', 'Hiện tại cửa hàng chỉ hỗ trợ giao hàng tại khu vực Hà Nội. Vui lòng chọn địa chỉ nhận hàng tại Hà Nội.');
+        }
         $baseShippingFee = $shippingService->calculateFee($request->province);
 
         // Kiểm tra free shipping

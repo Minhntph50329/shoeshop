@@ -6,63 +6,220 @@
 @section('content')
 <div class="max-w-3xl mx-auto space-y-6">
     <div class="flex items-center justify-between">
-        <h2 class="text-xl font-bold text-slate-800">Chỉnh sửa danh mục: {{ $category->name }}</h2>
+        <div>
+            <h2 class="text-xl font-bold text-slate-800" id="page-heading">Chỉnh sửa danh mục</h2>
+            <p class="text-sm text-slate-500">Cập nhật thông tin danh mục qua RESTful API</p>
+        </div>
         <a href="{{ route('admin.category.index') }}" class="flex items-center gap-2 px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-sm font-semibold transition">
             <i data-lucide="arrow-left" class="w-4 h-4"></i> Quay lại
         </a>
     </div>
 
-    <form action="{{ route('admin.category.update', $category->id) }}" method="POST" class="bg-white p-6 rounded-xl shadow-sm border border-slate-100 space-y-6">
-        @csrf
-        @method('PUT')
+    <!-- Loading Skeleton -->
+    <div id="loading-state" class="w-full py-12 flex flex-col items-center justify-center text-slate-400">
+        <div class="w-8 h-8 border-3 border-indigo-600 border-t-transparent rounded-full animate-spin"></div>
+        <span class="mt-3 text-xs font-semibold">Đang tải dữ liệu danh mục từ API...</span>
+    </div>
 
+    <!-- Alert Container -->
+    <div id="form-alert" class="hidden p-4 rounded-xl text-xs font-semibold flex items-start gap-2"></div>
+
+    <form id="edit-category-form" class="hidden bg-white p-6 rounded-xl shadow-sm border border-slate-100 space-y-6">
         <div>
             <label class="block text-sm font-semibold text-slate-700 mb-2">Tên danh mục <span class="text-rose-500">*</span></label>
-            <input type="text" name="name" value="{{ old('name', $category->name) }}" class="w-full px-4 py-2.5 rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm">
-            @error('name')
-                <div class="auto-hide-error text-rose-500 text-xs mt-1 animate-pulse">
-                    <i data-lucide="alert-circle" class="w-3 h-3 inline-block mr-1"></i>{{ $message }}
-                </div>
-            @enderror
+            <input type="text" name="name" id="cat-name" class="w-full px-4 py-2.5 rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm">
+            <div id="error-name" class="text-rose-500 text-xs mt-1 hidden flex items-center gap-1">
+                <i data-lucide="alert-circle" class="w-3.5 h-3.5"></i> <span></span>
+            </div>
         </div>
 
         <div>
             <label class="block text-sm font-semibold text-slate-700 mb-2">Danh mục cha</label>
-            <select name="parent_id" class="w-full px-4 py-2.5 rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm">
+            <select name="parent_id" id="cat-parent-id" class="w-full px-4 py-2.5 rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm">
                 <option value="">-- Không có (Danh mục gốc) --</option>
-                @foreach($parentCategories as $parent)
-                    <option value="{{ $parent->id }}" {{ old('parent_id', $category->parent_id) == $parent->id ? 'selected' : '' }}>{{ $parent->name }}</option>
-                @endforeach
             </select>
-            @error('parent_id')
-                <div class="auto-hide-error text-rose-500 text-xs mt-1 animate-pulse">
-                    <i data-lucide="alert-circle" class="w-3 h-3 inline-block mr-1"></i>{{ $message }}
-                </div>
-            @enderror
+            <div id="error-parent_id" class="text-rose-500 text-xs mt-1 hidden flex items-center gap-1">
+                <i data-lucide="alert-circle" class="w-3.5 h-3.5"></i> <span></span>
+            </div>
         </div>
 
         <div>
             <label class="block text-sm font-semibold text-slate-700 mb-2">Icon Lucide</label>
-            <input type="text" name="icon" value="{{ old('icon', $category->icon) }}" class="w-full px-4 py-2.5 rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm">
-            @error('icon')
-                <div class="auto-hide-error text-rose-500 text-xs mt-1 animate-pulse">
-                    <i data-lucide="alert-circle" class="w-3 h-3 inline-block mr-1"></i>{{ $message }}
-                </div>
-            @enderror
+            <input type="text" name="icon" id="cat-icon" class="w-full px-4 py-2.5 rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm">
+            <p class="text-xs text-slate-400 mt-1">Tên icon từ thư viện Lucide (ví dụ: `footprints`, `tag`, `zap`)</p>
+            <div id="error-icon" class="text-rose-500 text-xs mt-1 hidden flex items-center gap-1">
+                <i data-lucide="alert-circle" class="w-3.5 h-3.5"></i> <span></span>
+            </div>
         </div>
 
         <div class="flex items-center gap-6 border-t border-slate-100 pt-6">
             <label class="flex items-center gap-3 cursor-pointer">
-                <input type="checkbox" name="is_active" value="1" {{ $category->is_active ? 'checked' : '' }} class="w-4 h-4 text-indigo-600 rounded border-slate-300 focus:ring-indigo-500">
+                <input type="checkbox" name="is_active" id="cat-is-active" value="1" class="w-4 h-4 text-indigo-600 rounded border-slate-300 focus:ring-indigo-500">
                 <span class="text-sm font-medium text-slate-700">Kích hoạt (Hoạt động)</span>
             </label>
         </div>
 
         <div class="flex justify-end gap-3 pt-4 border-t border-slate-100">
-            <button type="submit" class="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm font-semibold transition">
-                Cập nhật danh mục
+            <a href="{{ route('admin.category.index') }}" class="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-sm font-semibold transition">
+                Hủy
+            </a>
+            <button type="submit" id="btn-submit" class="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm font-semibold transition flex items-center gap-2">
+                <i data-lucide="save" class="w-4 h-4"></i>
+                <span id="btn-text">Cập nhật danh mục (API)</span>
             </button>
         </div>
     </form>
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const categoryId = {{ $category->id }};
+    const API_URL = `/api/categories/${categoryId}`;
+    const form = document.getElementById('edit-category-form');
+    const loadingState = document.getElementById('loading-state');
+    const parentSelect = document.getElementById('cat-parent-id');
+    const btnSubmit = document.getElementById('btn-submit');
+    const btnText = document.getElementById('btn-text');
+
+    let currentParentId = null;
+
+    // Load category and parent categories via API
+    async function initData() {
+        try {
+            // 1. Load parents
+            const parentsRes = await fetch('/api/categories?all=true', {
+                headers: { 'Accept': 'application/json' }
+            });
+            const parentsJson = await parentsRes.json();
+
+            // 2. Load category detail
+            const catRes = await fetch(API_URL, {
+                headers: { 'Accept': 'application/json' }
+            });
+            const catJson = await catRes.json();
+
+            if (!catJson.success || !catJson.data) {
+                throw new Error(catJson.message || 'Không tìm thấy danh mục');
+            }
+
+            const cat = catJson.data;
+            document.getElementById('page-heading').textContent = `Chỉnh sửa: ${cat.name}`;
+            document.getElementById('cat-name').value = cat.name || '';
+            document.getElementById('cat-icon').value = cat.icon || '';
+            document.getElementById('cat-is-active').checked = !!cat.is_active;
+            currentParentId = cat.parent ? cat.parent.id : (cat.parent_id || null);
+
+            // Populate parent select
+            if (parentsJson.success && Array.isArray(parentsJson.data)) {
+                const availableParents = parentsJson.data.filter(c => c.id !== categoryId && !c.parent_id);
+                availableParents.forEach(p => {
+                    const opt = document.createElement('option');
+                    opt.value = p.id;
+                    opt.textContent = p.name;
+                    if (currentParentId && Number(currentParentId) === Number(p.id)) {
+                        opt.selected = true;
+                    }
+                    parentSelect.appendChild(opt);
+                });
+            }
+
+            loadingState.classList.add('hidden');
+            form.classList.remove('hidden');
+            lucide.createIcons();
+        } catch (err) {
+            loadingState.classList.add('hidden');
+            const alertBox = document.getElementById('form-alert');
+            alertBox.className = 'p-4 rounded-xl text-xs font-semibold flex items-start gap-2 bg-rose-50 border border-rose-200 text-rose-800';
+            alertBox.innerHTML = `<i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i> <span>${err.message || 'Lỗi khi tải dữ liệu từ API.'}</span>`;
+            alertBox.classList.remove('hidden');
+            lucide.createIcons();
+        }
+    }
+
+    initData();
+
+    function clearErrors() {
+        ['name', 'parent_id', 'icon'].forEach(field => {
+            const errDiv = document.getElementById(`error-${field}`);
+            if (errDiv) {
+                errDiv.classList.add('hidden');
+                errDiv.querySelector('span').textContent = '';
+            }
+        });
+        const alertBox = document.getElementById('form-alert');
+        alertBox.className = 'hidden p-4 rounded-xl text-xs font-semibold flex items-start gap-2';
+        alertBox.innerHTML = '';
+    }
+
+    // Submit form via API
+    form.addEventListener('submit', async function(e) {
+        e.preventDefault();
+        clearErrors();
+
+        const payload = {
+            name: document.getElementById('cat-name').value.trim(),
+            parent_id: parentSelect.value || null,
+            icon: document.getElementById('cat-icon').value.trim() || null,
+            is_active: document.getElementById('cat-is-active').checked
+        };
+
+        btnSubmit.disabled = true;
+        btnText.textContent = 'Đang cập nhật...';
+
+        try {
+            const res = await fetch(API_URL, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                },
+                body: JSON.stringify(payload)
+            });
+
+            const json = await res.json();
+
+            if (res.ok && json.success) {
+                const alertBox = document.getElementById('form-alert');
+                alertBox.className = 'p-4 rounded-xl text-xs font-semibold flex items-start gap-2 bg-emerald-50 border border-emerald-200 text-emerald-800';
+                alertBox.innerHTML = `<i data-lucide="check-circle" class="w-4 h-4 shrink-0"></i> <span>${json.message || 'Cập nhật danh mục thành công! Đang chuyển hướng...'}</span>`;
+                alertBox.classList.remove('hidden');
+                lucide.createIcons();
+
+                setTimeout(() => {
+                    window.location.href = "{{ route('admin.category.index') }}";
+                }, 1000);
+            } else if (res.status === 422) {
+                const alertBox = document.getElementById('form-alert');
+                alertBox.className = 'p-4 rounded-xl text-xs font-semibold flex items-start gap-2 bg-rose-50 border border-rose-200 text-rose-800';
+                alertBox.innerHTML = `<i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i> <span>${json.message || 'Dữ liệu không hợp lệ.'}</span>`;
+                alertBox.classList.remove('hidden');
+
+                if (json.errors) {
+                    for (const [key, msgs] of Object.entries(json.errors)) {
+                        const errDiv = document.getElementById(`error-${key}`);
+                        if (errDiv) {
+                            errDiv.classList.remove('hidden');
+                            errDiv.querySelector('span').textContent = msgs[0];
+                        }
+                    }
+                }
+                lucide.createIcons();
+                btnSubmit.disabled = false;
+                btnText.textContent = 'Cập nhật danh mục (API)';
+            } else {
+                throw new Error(json.message || 'Lỗi cập nhật API.');
+            }
+        } catch (err) {
+            const alertBox = document.getElementById('form-alert');
+            alertBox.className = 'p-4 rounded-xl text-xs font-semibold flex items-start gap-2 bg-rose-50 border border-rose-200 text-rose-800';
+            alertBox.innerHTML = `<i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i> <span>${err.message || 'Không thể gửi dữ liệu đến API.'}</span>`;
+            alertBox.classList.remove('hidden');
+            lucide.createIcons();
+            btnSubmit.disabled = false;
+            btnText.textContent = 'Cập nhật danh mục (API)';
+        }
+    });
+});
+</script>
 @endsection

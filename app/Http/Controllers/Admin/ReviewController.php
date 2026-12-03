@@ -11,48 +11,20 @@ class ReviewController extends Controller
 {
     /**
      * Display a listing of reviews.
+     * View will fetch data via /api/reviews.
      */
     public function index(Request $request)
     {
-        $query = Review::with(['user', 'product', 'images', 'adminReplies.user'])
-            ->whereNull('review_id') // main reviews only
-            ->latest();
-
-        // Filter by rating
-        if ($request->filled('rating')) {
-            $query->where('rating', $request->rating);
-        }
-
-        // Filter by keyword (user name, product name, review text)
-        if ($request->filled('keyword')) {
-            $keyword = $request->keyword;
-            $query->where(function ($q) use ($keyword) {
-                $q->where('review_text', 'like', "%{$keyword}%")
-                  ->orWhereHas('user', function ($uq) use ($keyword) {
-                      $uq->where('fullname', 'like', "%{$keyword}%")
-                         ->orWhere('email', 'like', "%{$keyword}%");
-                  })
-                  ->orWhereHas('product', function ($pq) use ($keyword) {
-                      $pq->where('name', 'like', "%{$keyword}%");
-                  });
-            });
-        }
-
-        $reviews = $query->paginate(10);
-
-        return view('admin.reviews.index', compact('reviews'));
+        return view('admin.reviews.index');
     }
 
     /**
-     * Reply to a review.
+     * Reply to a review (Fallback web route).
      */
     public function reply(ReplyReviewRequest $request, $id)
     {
         $parentReview = Review::findOrFail($id);
 
-        $validated = $request->validated();
-
-        // Create reply
         Review::create([
             'product_id'    => $parentReview->product_id,
             'user_id'       => auth()->id(),
@@ -61,14 +33,13 @@ class ReviewController extends Controller
             'is_active'     => true,
         ]);
 
-        // Update parent
         $parentReview->update(['has_replies' => true]);
 
         return back()->with('success', 'Đã gửi câu trả lời đánh giá.');
     }
 
     /**
-     * Toggle the active status of a review.
+     * Toggle the active status of a review (Fallback web route).
      */
     public function toggleActive($id)
     {
@@ -80,7 +51,7 @@ class ReviewController extends Controller
     }
 
     /**
-     * Remove the specified review from storage.
+     * Remove the specified review from storage (Fallback web route).
      */
     public function destroy($id)
     {

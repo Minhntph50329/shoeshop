@@ -18,6 +18,7 @@ use App\Http\Requests\Client\Auth\ForgotPasswordRequest;
 use App\Http\Requests\Client\Auth\ResetPasswordRequest;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
+use App\Services\LoginRateLimitService;
 
 class AuthController extends Controller
 {
@@ -29,21 +30,51 @@ class AuthController extends Controller
         return view('client.authentication.login');
     }
 
-    public function login(LoginRequest $request)
+    public function login(LoginRequest $request, LoginRateLimitService $rateLimiter)
     {
         $credentials = $request->validated();
+        $throttleKey = $rateLimiter->throttleKey($credentials['email'], $request);
 
-        $user = User::where('email', $request->email)->first();
+        // 1. Kiểm tra nếu đang trong thời gian khóa đăng nhập
+        $remainingLock = $rateLimiter->getRemainingLockSeconds($throttleKey);
+        if ($remainingLock > 0) {
+            return back()->withInput($request->only('email', 'remember'))
+                ->with('login_retry_after', $remainingLock)
+                ->withErrors([
+                    'email' => "Bạn đã nhập sai quá nhiều lần. Vui lòng thử lại sau {$remainingLock} giây.",
+                ]);
+        }
 
-        if ($user && $user->status === 'locked') {
+        $user = User::where('email', $credentials['email'])->first();
+
+        // 2. Kiểm tra mật khẩu trước để không tiết lộ tài khoản/email có tồn tại hay không
+        if (!$user || !Hash::check($credentials['password'], $user->password)) {
+            $limitState = $rateLimiter->recordFailedAttempt($throttleKey);
+
+            if ($limitState['locked']) {
+                return back()->withInput($request->only('email', 'remember'))
+                    ->with('login_retry_after', $limitState['retry_after'])
+                    ->withErrors([
+                        'email' => "Bạn đã nhập sai quá nhiều lần. Đăng nhập bị tạm khóa trong {$limitState['retry_after']} giây.",
+                    ]);
+            }
+
+            return back()->withInput($request->only('email', 'remember'))
+                ->with('login_remaining_attempts', $limitState['remaining_attempts'])
+                ->withErrors([
+                    'email' => "Thông tin đăng nhập không chính xác. Bạn còn {$limitState['remaining_attempts']} lần thử.",
+                ]);
+        }
+
+        if ($user->status === 'locked') {
             $reason = $user->reason_lock ? ' Lý do: ' . $user->reason_lock : '';
-            return back()->withInput()->withErrors([
+            return back()->withInput($request->only('email', 'remember'))->withErrors([
                 'email' => 'Tài khoản của bạn đã bị khóa.' . $reason,
             ]);
         }
 
-        if ($user && is_null($user->email_verified_at)) {
-            return back()->withInput()->withErrors([
+        if (is_null($user->email_verified_at)) {
+            return back()->withInput($request->only('email', 'remember'))->withErrors([
                 'email' => 'Tài khoản của bạn chưa được xác nhận. Vui lòng kiểm tra email để xác nhận.',
             ]);
         }
@@ -51,6 +82,7 @@ class AuthController extends Controller
         $remember = $request->boolean('remember');
 
         if (Auth::attempt($credentials, $remember)) {
+            $rateLimiter->clear($throttleKey);
             $request->session()->regenerate();
 
             try {
@@ -71,9 +103,21 @@ class AuthController extends Controller
             return redirect()->intended(route('home'))->with('success', 'Đăng nhập thành công!');
         }
 
-        return back()->withInput()->withErrors([
-            'email' => 'Thông tin đăng nhập không chính xác.',
-        ]);
+        $limitState = $rateLimiter->recordFailedAttempt($throttleKey);
+
+        if ($limitState['locked']) {
+            return back()->withInput($request->only('email', 'remember'))
+                ->with('login_retry_after', $limitState['retry_after'])
+                ->withErrors([
+                    'email' => "Bạn đã nhập sai quá nhiều lần. Đăng nhập bị tạm khóa trong {$limitState['retry_after']} giây.",
+                ]);
+        }
+
+        return back()->withInput($request->only('email', 'remember'))
+            ->with('login_remaining_attempts', $limitState['remaining_attempts'])
+            ->withErrors([
+                'email' => "Thông tin đăng nhập không chính xác. Bạn còn {$limitState['remaining_attempts']} lần thử.",
+            ]);
     }
 
     public function showRegisterForm()

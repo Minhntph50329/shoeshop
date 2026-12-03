@@ -39,4 +39,14 @@ class BlogPost extends Model
     {
         return $this->belongsTo(User::class, 'author_id');
     }
+
+    public function comments()
+    {
+        return $this->hasMany(BlogComment::class, 'post_id');
+    }
+
+    public function activeComments()
+    {
+        return $this->comments()->where('is_active', true)->whereNull('parent_id');
+    }
 }

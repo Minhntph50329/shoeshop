@@ -23,6 +23,16 @@ class CreateAddressRequest extends FormRequest
         ];
     }
 
+    public function withValidator($validator): void
+    {
+        $validator->after(function ($validator) {
+            $province = $this->input('province');
+            if ($province && !app(\App\Services\ShippingService::class)->isShippingAllowed($province)) {
+                $validator->errors()->add('province', 'Hiện tại cửa hàng chỉ hỗ trợ giao hàng tại khu vực Hà Nội. Vui lòng chọn địa chỉ tại Hà Nội.');
+            }
+        });
+    }
+
     public function messages(): array
     {
         return [

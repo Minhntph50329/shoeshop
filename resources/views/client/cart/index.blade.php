@@ -1,269 +1,424 @@
 @extends('layouts.app')
 
-@section('title', 'Giỏ hàng của bạn - Veloce')
+@section('title', 'Giỏ hàng của bạn - Veloce Store')
 
 @section('content')
-<div class="max-w-7xl mx-auto space-y-8">
-    <div class="flex items-center justify-between border-b border-slate-100 pb-4">
+<div class="max-w-7xl mx-auto space-y-6 sm:space-y-8">
+
+    {{-- Page Header --}}
+    <div class="flex flex-wrap items-end justify-between gap-4 border-b border-[#E5E5E0] pb-5">
         <div>
-            <h1 class="text-2xl font-black text-slate-900 tracking-tight">Giỏ hàng của bạn</h1>
-            <p class="text-xs text-slate-500">Quản lý các sản phẩm bạn đã chọn trước khi thanh toán</p>
+            <p class="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#737373]">Veloce Store</p>
+            <h1 class="mt-1 text-2xl sm:text-3xl font-bold tracking-tight text-[#171717]">Giỏ hàng của bạn</h1>
+            <p class="mt-1 text-xs sm:text-sm text-[#737373]">Kiểm tra sản phẩm, size và số lượng trước khi thanh toán</p>
         </div>
-        <a href="{{ route('shop') }}" class="inline-flex items-center gap-2 text-xs font-bold text-indigo-600 hover:text-indigo-700">
-            <i data-lucide="arrow-left" class="w-4 h-4"></i> Tiếp tục mua sắm
+        <a href="{{ route('shop') }}" class="inline-flex items-center gap-1.5 text-xs font-semibold text-[#171717] hover:text-[#D97745] transition-colors">
+            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+            <span>Tiếp tục mua sắm</span>
         </a>
     </div>
 
-    @if(session('success'))
-        <div class="p-4 bg-emerald-50 border border-emerald-100 text-emerald-700 rounded-2xl text-xs flex items-center gap-3">
-            <i data-lucide="check-circle" class="w-5 h-5 shrink-0 text-emerald-500"></i>
-            <div>{{ session('success') }}</div>
+    {{-- Alert Container --}}
+    <div id="cart-alert" class="hidden"></div>
+
+    {{-- Loading skeleton --}}
+    <div id="cart-loading" class="text-center py-20">
+        <div class="inline-flex items-center gap-3 text-[#737373] text-sm font-medium">
+            <svg class="animate-spin w-5 h-5 text-[#171717]" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"></path>
+            </svg>
+            Đang tải giỏ hàng...
         </div>
-    @endif
+    </div>
 
-    @if(session('error'))
-        <div class="p-4 bg-rose-50 border border-rose-100 text-rose-700 rounded-2xl text-xs flex items-center gap-3">
-            <i data-lucide="alert-circle" class="w-5 h-5 shrink-0 text-rose-500"></i>
-            <div>{{ session('error') }}</div>
-        </div>
-    @endif
+    {{-- Main Cart Layout (hidden until JS loaded) --}}
+    <div id="cart-main" class="hidden">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
 
-    @if(isset($cart) && $cart->items->count() > 0)
-        <!-- Separate Standalone Bulk Delete Form (No HTML Nesting) -->
-        <form action="{{ route('cart.removeMultiple') }}" method="POST" id="bulk_delete_form" onsubmit="return confirm('Bạn có chắc muốn xóa các sản phẩm đã chọn?')">
-            @csrf
-            @method('DELETE')
-        </form>
+            {{-- LEFT: Items (8 cols) --}}
+            <div class="lg:col-span-8 space-y-4">
 
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            
-            <!-- Left: Cart Items Table -->
-            <div class="lg:col-span-2 space-y-4">
-                
-                <!-- Table Top Header Action Bar -->
-                <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 flex items-center justify-between gap-4 mb-4">
-                    <label class="flex items-center gap-2 cursor-pointer font-bold text-xs text-slate-700 select-none">
-                        <input type="checkbox" id="select_all" checked onchange="toggleSelectAll(this)" class="w-4 h-4 text-indigo-600 rounded border-slate-300 focus:ring-indigo-500">
-                        <span>Chọn tất cả ({{ $cart->items->count() }} sản phẩm)</span>
+                {{-- Top Action Bar --}}
+                <div class="bg-[#F1F1EF] px-4 py-3 rounded-lg border border-[#E5E5E0] flex items-center justify-between gap-4">
+                    <label class="flex items-center gap-2.5 cursor-pointer font-semibold text-xs text-[#171717] select-none">
+                        <input type="checkbox" id="select_all" onchange="toggleSelectAll(this)"
+                            class="w-4 h-4 accent-[#171717] rounded border-[#E5E5E0] cursor-pointer">
+                        <span>Chọn tất cả (<span id="total-items-count">0</span> sản phẩm)</span>
                     </label>
-
-                    <button type="submit" form="bulk_delete_form" id="bulk_delete_btn" disabled class="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold shadow-md opacity-40 cursor-not-allowed transition flex items-center gap-1.5">
-                        <i data-lucide="trash-2" class="w-4 h-4"></i>
-                        <span>Xóa mục đã chọn (<span id="selected_count">0</span>)</span>
+                    <button id="bulk_delete_btn" disabled onclick="bulkDelete()"
+                        class="px-3.5 py-2 bg-white border border-[#E5E5E0] hover:border-[#D97745] hover:text-[#D97745] text-[#171717] rounded-md text-xs font-semibold opacity-40 cursor-not-allowed transition-colors flex items-center gap-1.5">
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                        <span class="hidden sm:inline">Xóa đã chọn</span>
+                        (<span id="selected_count">0</span>)
                     </button>
                 </div>
 
-                <!-- Cart Items List -->
-                <div class="bg-white rounded-3xl border border-slate-100 shadow-xl shadow-slate-100/50 overflow-hidden">
-                    <div class="divide-y divide-slate-100">
-                        @foreach($cart->items as $item)
-                            @php
-                                $maxStock = $item->variant ? $item->variant->stock : ($item->product ? $item->product->stock : 0);
-                            @endphp
-                            <div class="p-6 flex flex-col sm:flex-row items-center justify-between gap-6 hover:bg-slate-50/50 transition">
-                                <div class="flex items-center gap-4 w-full sm:w-auto">
-                                    <!-- Row Checkbox linked to bulk_delete_form -->
-                                    <input type="checkbox" name="item_ids[]" checked value="{{ $item->id }}" data-price="{{ $item->price_at_time }}" data-quantity="{{ $item->quantity }}" form="bulk_delete_form" onchange="updateSelectedCount()" class="item-checkbox w-4 h-4 text-indigo-600 rounded border-slate-300 focus:ring-indigo-500 cursor-pointer">
-
-                                    <div class="w-20 h-20 bg-slate-100 rounded-2xl overflow-hidden shrink-0 flex items-center justify-center border border-slate-200">
-                                        @php
-                                            $itemImage = ($item->variant && $item->variant->image) 
-                                                ? $item->variant->image 
-                                                : ($item->product->image ?? null);
-                                        @endphp
-                                        @if($itemImage)
-                                            <img src="{{ asset($itemImage) }}" alt="{{ $item->product->name ?? 'Sản phẩm' }}" class="w-full h-full object-cover">
-                                        @else
-                                            <i data-lucide="package" class="w-8 h-8 text-slate-400"></i>
-                                        @endif
-                                    </div>
-                                    <div class="space-y-1">
-                                        <h3 class="font-bold text-sm text-slate-900 leading-snug">
-                                            <a href="{{ route('products.show', $item->product->id) }}" class="hover:text-indigo-600 transition">
-                                                {{ $item->product->name ?? 'Sản phẩm không tồn tại' }}
-                                            </a>
-                                        </h3>
-                                        <div class="flex flex-wrap items-center gap-2">
-                                            @if($item->variant)
-                                                <span class="inline-block px-2.5 py-0.5 bg-slate-100 text-slate-600 rounded-full text-[10px] font-bold">
-                                                    SKU: {{ $item->variant->sku }}
-                                                </span>
-                                                @foreach($item->variant->attributeValues as $val)
-                                                    <span class="inline-block px-2.5 py-0.5 bg-indigo-50 text-indigo-700 rounded-full text-[10px] font-bold">
-                                                        {{ $val->attribute->name }}: {{ $val->value }}
-                                                    </span>
-                                                @endforeach
-                                            @endif
-                                            <span class="inline-block px-2.5 py-0.5 {{ $maxStock > 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700' }} rounded-full text-[10px] font-bold">
-                                                Tồn kho: {{ $maxStock }}
-                                            </span>
-                                        </div>
-                                        <p class="text-xs font-bold text-indigo-600 sm:hidden">
-                                            {{ format_price($item->price_at_time) }}
-                                        </p>
-                                    </div>
-                                </div>
-
-                                <div class="flex items-center justify-between sm:justify-end gap-6 w-full sm:w-auto pt-4 sm:pt-0 border-t sm:border-t-0 border-slate-100">
-                                    <!-- Price -->
-                                    <div class="hidden sm:block text-right">
-                                        <span class="text-xs text-slate-400 block font-medium">Đơn giá</span>
-                                        <span class="text-xs font-bold text-slate-800">
-                                            {{ format_price($item->price_at_time) }}
-                                        </span>
-                                    </div>
-
-                                    <!-- Quantity Update Controls (- and +) -->
-                                    <div class="flex items-center">
-                                        <div class="flex items-center border border-slate-200 rounded-xl overflow-hidden bg-slate-50 shadow-sm">
-                                            <!-- Decrement Form -->
-                                            <form action="{{ route('cart.update', $item->id) }}" method="POST" class="inline">
-                                                @csrf
-                                                @method('PUT')
-                                                <input type="hidden" name="quantity" value="{{ max(1, $item->quantity - 1) }}">
-                                                <button type="submit" class="w-8 h-8 flex items-center justify-center text-slate-700 hover:bg-indigo-600 hover:text-white transition font-black text-sm active:scale-95">
-                                                    -
-                                                </button>
-                                            </form>
-
-                                            <span class="w-10 text-center text-xs font-black text-slate-900 bg-white py-1.5 border-x border-slate-200">
-                                                {{ $item->quantity }}
-                                            </span>
-
-                                            <!-- Increment Form (with stock boundary check) -->
-                                            <form action="{{ route('cart.update', $item->id) }}" method="POST" class="inline">
-                                                @csrf
-                                                @method('PUT')
-                                                <input type="hidden" name="quantity" value="{{ $item->quantity + 1 }}">
-                                                <button type="submit" {{ $item->quantity >= $maxStock ? 'disabled title=Đã_đạt_giới_hạn_tồn_kho' : '' }} 
-                                                    class="w-8 h-8 flex items-center justify-center text-slate-700 hover:bg-indigo-600 hover:text-white disabled:opacity-30 disabled:hover:bg-slate-50 disabled:hover:text-slate-700 disabled:cursor-not-allowed transition font-black text-sm active:scale-95">
-                                                    +
-                                                </button>
-                                            </form>
-                                        </div>
-                                    </div>
-
-                                    <!-- Subtotal -->
-                                    <div class="text-right">
-                                        <span class="text-xs text-slate-400 block font-medium sm:hidden">Thành tiền</span>
-                                        <span class="text-sm font-black text-indigo-600">
-                                            {{ format_price($item->subtotal) }}
-                                        </span>
-                                    </div>
-
-                                    <!-- Single Item Remove -->
-                                    <form action="{{ route('cart.remove', $item->id) }}" method="POST" onsubmit="return confirm('Bạn có muốn xóa sản phẩm này khỏi giỏ hàng?')">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="p-2 text-slate-400 hover:text-rose-500 hover:bg-rose-50 rounded-xl transition" title="Xóa khỏi giỏ hàng">
-                                            <i data-lucide="trash-2" class="w-4 h-4"></i>
-                                        </button>
-                                    </form>
-                                </div>
-                            </div>
-                        @endforeach
-                    </div>
+                {{-- Items Container --}}
+                <div id="cart-items-container" class="bg-white rounded-lg border border-[#E5E5E0] overflow-hidden">
+                    <div id="cart-items-list" class="divide-y divide-[#E5E5E0]"></div>
                 </div>
 
-                <div class="flex items-center justify-between pt-2">
-                    <form action="{{ route('cart.clear') }}" method="POST" onsubmit="return confirm('Bạn có chắc muốn xóa TẤT CẢ sản phẩm trong giỏ hàng?')">
-                        @csrf
-                        @method('DELETE')
-                        <button type="submit" class="inline-flex items-center gap-2 px-4 py-2 bg-slate-100 hover:bg-rose-50 hover:text-rose-600 text-slate-600 rounded-xl text-xs font-bold transition">
-                            <i data-lucide="trash" class="w-4 h-4"></i> Dọn dẹp tất cả giỏ hàng
-                        </button>
-                    </form>
+                {{-- Clear All Button --}}
+                <div id="cart-actions-bar" class="flex items-center justify-between pt-1 hidden">
+                    <button onclick="clearCart()"
+                        class="inline-flex items-center gap-2 px-3.5 py-2 bg-white border border-[#E5E5E0] hover:border-[#D97745] hover:text-[#D97745] text-[#737373] rounded-md text-xs font-semibold transition-colors">
+                        <i data-lucide="trash" class="w-3.5 h-3.5"></i> Xóa toàn bộ giỏ hàng
+                    </button>
                 </div>
             </div>
 
-            <!-- Right: Summary Sidebar -->
-            <div class="space-y-6">
-                <div class="bg-white p-6 rounded-3xl border border-slate-100 shadow-xl shadow-slate-100/50 space-y-6">
-                    <h2 class="text-lg font-black text-slate-900 border-b border-slate-100 pb-4">Tóm tắt đơn hàng</h2>
-
-                    <div class="space-y-3 text-xs">
-                        <div class="flex items-center justify-between text-slate-600">
-                            <span>Tổng số lượng sản phẩm:</span>
-                            <span class="font-bold text-slate-900">{{ $cart->total_quantity }} món</span>
+            {{-- RIGHT: Summary Sidebar (4 cols, desktop only) --}}
+            <div class="hidden lg:block lg:col-span-4">
+                <div class="bg-white p-6 rounded-lg border border-[#E5E5E0] space-y-5 sticky top-24">
+                    <h2 class="text-base font-bold text-[#171717] border-b border-[#E5E5E0] pb-3.5">Tóm tắt đơn hàng</h2>
+                    <div class="space-y-3 text-xs sm:text-sm">
+                        <div class="flex items-center justify-between text-[#737373]">
+                            <span>Số lượng đã chọn</span>
+                            <span class="font-semibold text-[#171717] summary-total-qty">0 món</span>
                         </div>
-                        <div class="flex items-center justify-between text-slate-600">
-                            <span>Tạm tính:</span>
-                            <span class="font-bold text-slate-900">{{ format_price($cart->total) }}</span>
+                        <div class="flex items-center justify-between text-[#737373]">
+                            <span>Tạm tính</span>
+                            <span class="font-semibold text-[#171717] summary-subtotal">0 đ</span>
                         </div>
-                        <div class="flex items-center justify-between text-slate-600">
-                            <span>Phí vận chuyển:</span>
-                            <span class="font-bold text-emerald-600">Miễn phí</span>
+                        <div class="flex items-center justify-between text-[#737373]">
+                            <span>Phí vận chuyển</span>
+                            <span class="font-medium text-[#171717]">Tính ở bước thanh toán</span>
                         </div>
                     </div>
-
-                    <div class="pt-4 border-t border-slate-100 flex items-center justify-between">
+                    <div class="pt-4 border-t border-[#E5E5E0] flex items-center justify-between">
                         <div>
-                            <span class="text-xs font-bold uppercase text-slate-500 block">Tổng thanh toán</span>
-                            <small class="text-[10px] text-slate-400">(Đã bao gồm VAT)</small>
+                            <span class="text-xs font-semibold uppercase tracking-wider text-[#171717] block">Tổng tạm tính</span>
+                            <small class="text-[11px] text-[#737373]">(Đã bao gồm VAT)</small>
                         </div>
-                        <span class="text-xl font-black text-indigo-600">{{ format_price($cart->total) }}</span>
+                        <span class="text-xl font-bold text-[#171717] summary-grand-total">0 đ</span>
                     </div>
-
-                    <button type="button" onclick="proceedToCheckout()" class="w-full py-4 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-2xl text-xs uppercase tracking-wider shadow-lg shadow-indigo-200 flex items-center justify-center gap-2 transition active:scale-[0.99]">
+                    <button type="button" onclick="proceedToCheckout()"
+                        class="w-full h-11 bg-[#171717] hover:bg-[#D97745] text-white font-semibold rounded-md text-xs sm:text-sm flex items-center justify-center gap-2 transition-colors">
                         <span>Tiến hành thanh toán</span>
                         <i data-lucide="arrow-right" class="w-4 h-4"></i>
                     </button>
                 </div>
             </div>
+
         </div>
-    @else
-        <!-- Empty Cart State -->
-        <div class="bg-white p-12 rounded-3xl border border-slate-100 shadow-sm text-center max-w-md mx-auto space-y-4">
-            <div class="w-20 h-20 bg-indigo-50 text-indigo-600 rounded-full flex items-center justify-center mx-auto">
-                <i data-lucide="shopping-bag" class="w-10 h-10"></i>
+    </div>
+
+    {{-- Empty Cart State --}}
+    <div id="cart-empty" class="hidden py-8">
+        <div class="bg-white p-10 sm:p-12 rounded-lg border border-[#E5E5E0] text-center max-w-md mx-auto space-y-4">
+            <div class="w-16 h-16 bg-[#F1F1EF] text-[#171717] rounded-full flex items-center justify-center mx-auto border border-[#E5E5E0]">
+                <i data-lucide="shopping-bag" class="w-7 h-7"></i>
             </div>
-            <h3 class="text-xl font-black text-slate-900">Giỏ hàng của bạn đang trống!</h3>
-            <p class="text-xs text-slate-500 leading-relaxed">Hãy khám phá hàng ngàn sản phẩm giày thời trang chất lượng cao tại Veloce Store.</p>
-            <a href="{{ route('shop') }}" class="inline-flex items-center gap-2 px-6 py-3.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-xs uppercase tracking-wider shadow-lg shadow-indigo-200 transition">
-                <span>Khám phá ngay</span>
+            <h3 class="text-lg sm:text-xl font-bold text-[#171717]">Giỏ hàng của bạn đang trống</h3>
+            <p class="text-xs sm:text-sm text-[#737373] leading-relaxed">Hãy khám phá các mẫu sneaker mới nhất tại Veloce Store.</p>
+            <a href="{{ route('shop') }}" class="inline-flex items-center justify-center gap-2 h-11 px-6 bg-[#171717] hover:bg-[#D97745] text-white font-semibold rounded-md text-xs sm:text-sm transition-colors">
+                <span>Khám phá cửa hàng</span>
                 <i data-lucide="arrow-right" class="w-4 h-4"></i>
             </a>
         </div>
-    @endif
+    </div>
+
 </div>
 
-<!-- JS Checkbox Select All & Bulk Delete Handler -->
+{{-- Mobile Sticky Checkout Bar --}}
+<div id="mobile-sticky-bar"
+    class="lg:hidden fixed bottom-0 left-0 right-0 z-50 bg-[#FAFAF8]/95 backdrop-blur-sm border-t border-[#E5E5E0] px-4 py-3 hidden">
+    <div class="max-w-lg mx-auto flex items-center justify-between gap-3">
+        <div>
+            <div class="text-[11px] text-[#737373] font-medium">Tổng tạm tính (<span class="mobile-total-qty">0 món</span>)</div>
+            <div class="text-base font-bold text-[#171717] mobile-grand-total">0 đ</div>
+        </div>
+        <button onclick="proceedToCheckout()"
+            class="flex-1 h-11 bg-[#171717] hover:bg-[#D97745] text-white font-semibold rounded-md text-xs sm:text-sm flex items-center justify-center gap-2 transition-colors">
+            <span>Thanh toán</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </button>
+    </div>
+</div>
+<div id="mobile-sticky-spacer" class="lg:hidden h-24 hidden"></div>
+
+@endsection
+
+@push('scripts')
 <script>
+const CSRF_TOKEN = document.querySelector('meta[name="csrf-token"]') ? document.querySelector('meta[name="csrf-token"]').content : '';
+const API_CART   = '/api/client/cart';
+const CHECKOUT_URL = '{{ route("checkout") }}';
+
+function apiFetch(url, options) {
+    options = options || {};
+    return fetch(url, Object.assign({
+        headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+            'X-CSRF-TOKEN': CSRF_TOKEN,
+        }
+    }, options)).then(function(res) {
+        return res.json().then(function(json) {
+            if (!res.ok) {
+                var err = new Error(json.message || 'Có lỗi xảy ra.');
+                err.status = res.status;
+                throw err;
+            }
+            return json;
+        });
+    });
+}
+
+function showAlert(message, type) {
+    var el = document.getElementById('cart-alert');
+    var isSuccess = type !== 'error';
+    el.className = 'p-3.5 rounded-md text-xs flex items-center gap-2.5 ' +
+        (isSuccess ? 'bg-emerald-50 border border-emerald-200 text-emerald-700' : 'bg-[#D97745]/10 border border-[#D97745]/40 text-[#171717]');
+    el.innerHTML = '<i data-lucide="' + (isSuccess ? 'check-circle' : 'alert-circle') + '" class="w-4 h-4 shrink-0 ' +
+        (isSuccess ? 'text-emerald-600' : 'text-[#D97745]') + '"></i><div>' + message + '</div>';
+    el.classList.remove('hidden');
+    if (window.lucide) lucide.createIcons();
+    setTimeout(function() { el.classList.add('hidden'); }, 5000);
+}
+
+function formatPrice(val) {
+    return Number(val).toLocaleString('vi-VN') + ' đ';
+}
+
+function renderCart(data) {
+    var items   = data.items || [];
+    var summary = data.summary || {};
+
+    var loading      = document.getElementById('cart-loading');
+    var main         = document.getElementById('cart-main');
+    var empty        = document.getElementById('cart-empty');
+    var actBar       = document.getElementById('cart-actions-bar');
+    var stickyBar    = document.getElementById('mobile-sticky-bar');
+    var stickySpacer = document.getElementById('mobile-sticky-spacer');
+
+    loading.classList.add('hidden');
+
+    if (!items.length) {
+        main.classList.add('hidden');
+        empty.classList.remove('hidden');
+        stickyBar.classList.add('hidden');
+        stickySpacer.classList.add('hidden');
+        updateNavCartCount(0);
+        return;
+    }
+
+    main.classList.remove('hidden');
+    empty.classList.add('hidden');
+    actBar.classList.remove('hidden');
+
+    document.getElementById('cart-items-list').innerHTML = items.map(renderItem).join('');
+    document.getElementById('total-items-count').textContent = items.length;
+
+    updateSummaryDisplay(summary);
+
+    stickyBar.classList.remove('hidden');
+    stickySpacer.classList.remove('hidden');
+
+    if (window.lucide) lucide.createIcons();
+
+    document.querySelectorAll('.item-checkbox').forEach(function(cb) { cb.checked = true; });
+    updateSelectedCount();
+}
+
+function renderItem(item) {
+    var attrs = (item.attributes || []).map(function(a) {
+        return '<span class="inline-block px-2 py-0.5 bg-[#F1F1EF] text-[#171717] rounded text-[11px] font-medium">' + a.attribute + ': ' + a.value + '</span>';
+    }).join('');
+
+    var sku = item.sku
+        ? '<span class="inline-block px-2 py-0.5 bg-[#F1F1EF] text-[#737373] rounded text-[11px] font-mono">SKU: ' + item.sku + '</span>'
+        : '';
+
+    var brandHtml = item.brand_name
+        ? '<span class="block text-[10px] font-semibold uppercase tracking-wider text-[#737373]">' + item.brand_name + '</span>'
+        : '';
+
+    var imgEl = item.image
+        ? '<img src="' + item.image + '" alt="' + item.product_name + '" class="w-full h-full object-contain p-1.5">'
+        : '<i data-lucide="package" class="w-7 h-7 text-[#737373]"></i>';
+
+    var stockClass = item.max_stock > 0 ? 'text-emerald-700' : 'text-[#D97745]';
+
+    return '<div class="p-4 sm:p-5 hover:bg-[#FAFAF8]/60 transition-colors" data-item-id="' + item.id + '">' +
+        '<div class="flex items-start gap-3 sm:gap-4">' +
+
+        '<input type="checkbox" class="item-checkbox mt-1.5 w-4 h-4 accent-[#171717] rounded border-[#E5E5E0] cursor-pointer shrink-0"' +
+        ' data-item-id="' + item.id + '" data-price="' + item.price_at_time + '" data-quantity="' + item.quantity + '"' +
+        ' checked onchange="updateSelectedCount()">' +
+
+        '<a href="' + item.product_url + '" class="w-20 h-20 bg-[#F1F1EF] rounded-md overflow-hidden shrink-0 flex items-center justify-center border border-[#E5E5E0]">' +
+        imgEl + '</a>' +
+
+        '<div class="flex-1 min-w-0 space-y-1.5">' +
+        brandHtml +
+        '<h3 class="font-semibold text-sm text-[#171717] leading-snug">' +
+        '<a href="' + item.product_url + '" class="hover:text-[#D97745] transition-colors">' + item.product_name + '</a></h3>' +
+        '<div class="flex flex-wrap items-center gap-1.5">' + sku + attrs +
+        '<span class="inline-block text-[11px] font-medium ' + stockClass + '">• Tồn kho: ' + item.max_stock + '</span></div>' +
+
+        // Mobile: price inline
+        '<p class="text-xs font-semibold text-[#737373] sm:hidden">Đơn giá: <span class="text-[#171717]">' + item.price_formatted + '</span></p>' +
+
+        // Mobile: qty + subtotal + delete row
+        '<div class="flex items-center justify-between gap-3 pt-2 sm:hidden">' +
+        renderQtyControls(item) +
+        '<span class="text-sm font-bold text-[#171717]" id="subtotal-' + item.id + '">' + item.subtotal_formatted + '</span>' +
+        '<button onclick="removeItem(' + item.id + ')" aria-label="Xóa sản phẩm" class="p-2 text-[#737373] hover:text-[#D97745] rounded-md transition-colors">' +
+        '<i data-lucide="trash-2" class="w-4 h-4"></i></button></div>' +
+
+        '</div>' +
+
+        // Desktop: price + qty + subtotal + delete
+        '<div class="hidden sm:flex items-center gap-5 lg:gap-6 shrink-0">' +
+        '<div class="text-right"><span class="text-[11px] text-[#737373] block">Đơn giá</span>' +
+        '<span class="text-xs font-semibold text-[#171717]">' + item.price_formatted + '</span></div>' +
+        renderQtyControls(item) +
+        '<div class="text-right min-w-[90px]"><span class="text-[11px] text-[#737373] block">Thành tiền</span>' +
+        '<span class="text-sm font-bold text-[#171717]" id="subtotal-' + item.id + '">' + item.subtotal_formatted + '</span></div>' +
+        '<button onclick="removeItem(' + item.id + ')" aria-label="Xóa sản phẩm" class="p-2 text-[#737373] hover:text-[#D97745] hover:bg-[#F1F1EF] rounded-md transition-colors">' +
+        '<i data-lucide="trash-2" class="w-4 h-4"></i></button>' +
+        '</div>' +
+
+        '</div></div>';
+}
+
+function renderQtyControls(item) {
+    var isMax = item.quantity >= item.max_stock;
+    return '<div class="flex items-center border border-[#E5E5E0] rounded-md overflow-hidden bg-white">' +
+        '<button onclick="updateQuantity(' + item.id + ', ' + (item.quantity - 1) + ')"' +
+        (item.quantity <= 1 ? ' disabled' : '') +
+        ' class="min-w-[34px] min-h-[34px] flex items-center justify-center text-[#171717] hover:bg-[#F1F1EF] disabled:opacity-30 disabled:cursor-not-allowed transition-colors font-semibold text-sm">−</button>' +
+        '<span class="w-9 text-center text-xs font-semibold text-[#171717] bg-white py-1.5 border-x border-[#E5E5E0] select-none">' + item.quantity + '</span>' +
+        '<button onclick="updateQuantity(' + item.id + ', ' + (item.quantity + 1) + ')"' +
+        (isMax ? ' disabled title="Đã đạt giới hạn tồn kho"' : '') +
+        ' class="min-w-[34px] min-h-[34px] flex items-center justify-center text-[#171717] hover:bg-[#F1F1EF] disabled:opacity-30 disabled:cursor-not-allowed transition-colors font-semibold text-sm">+</button>' +
+        '</div>';
+}
+
+function updateSummaryDisplay(summary) {
+    document.querySelectorAll('.summary-total-qty').forEach(function(el) {
+        el.textContent = (summary.total_quantity || 0) + ' món';
+    });
+    document.querySelectorAll('.summary-subtotal').forEach(function(el) {
+        el.textContent = summary.subtotal_formatted || formatPrice(summary.subtotal || 0);
+    });
+    document.querySelectorAll('.summary-grand-total').forEach(function(el) {
+        el.textContent = summary.total_formatted || formatPrice(summary.total || 0);
+    });
+    document.querySelectorAll('.mobile-grand-total').forEach(function(el) {
+        el.textContent = summary.total_formatted || formatPrice(summary.total || 0);
+    });
+    document.querySelectorAll('.mobile-total-qty').forEach(function(el) {
+        el.textContent = (summary.total_quantity || 0) + ' món';
+    });
+}
+
+function updateNavCartCount(count) {
+    document.querySelectorAll('[data-cart-count], .cart-count-badge, #cart-count').forEach(function(el) {
+        el.textContent = count;
+        el.classList.toggle('hidden', count === 0);
+    });
+}
+
+function fetchCart() {
+    document.getElementById('cart-loading').classList.remove('hidden');
+    document.getElementById('cart-main').classList.add('hidden');
+    document.getElementById('cart-empty').classList.add('hidden');
+
+    apiFetch(API_CART)
+        .then(function(res) {
+            if (res.success) renderCart(res.data);
+        })
+        .catch(function(err) {
+            document.getElementById('cart-loading').classList.add('hidden');
+            if (err.status === 401) {
+                document.getElementById('cart-empty').querySelector('h3').textContent = 'Vui lòng đăng nhập';
+                document.getElementById('cart-empty').querySelector('p').textContent = 'Bạn cần đăng nhập để xem giỏ hàng.';
+                document.getElementById('cart-empty').querySelector('a').href = '/login';
+                document.getElementById('cart-empty').querySelector('a span').textContent = 'Đăng nhập ngay';
+                document.getElementById('cart-empty').classList.remove('hidden');
+            } else {
+                showAlert(err.message || 'Không thể tải giỏ hàng. Vui lòng thử lại.', 'error');
+            }
+        });
+}
+
+function updateQuantity(itemId, newQty) {
+    if (newQty < 1) return;
+    apiFetch(API_CART + '/' + itemId, {
+        method: 'PUT',
+        body: JSON.stringify({ quantity: newQty }),
+    })
+    .then(function(res) {
+        if (res.success) {
+            renderCart(res.data);
+            updateNavCartCount(res.data.summary.total_quantity);
+        }
+    })
+    .catch(function(err) {
+        showAlert(err.message || 'Không thể cập nhật số lượng.', 'error');
+    });
+}
+
+function removeItem(itemId) {
+    if (!confirm('Bạn có muốn xóa sản phẩm này khỏi giỏ hàng?')) return;
+    apiFetch(API_CART + '/' + itemId, { method: 'DELETE' })
+        .then(function(res) {
+            if (res.success) {
+                renderCart(res.data);
+                updateNavCartCount(res.data.summary.total_quantity);
+                showAlert(res.message || 'Đã xóa sản phẩm.', 'success');
+            }
+        })
+        .catch(function(err) { showAlert(err.message || 'Không thể xóa sản phẩm.', 'error'); });
+}
+
+function clearCart() {
+    if (!confirm('Bạn có chắc muốn xóa TẤT CẢ sản phẩm trong giỏ hàng?')) return;
+    apiFetch(API_CART + '/clear', { method: 'DELETE' })
+        .then(function(res) {
+            if (res.success) {
+                renderCart(res.data);
+                updateNavCartCount(0);
+                showAlert(res.message || 'Đã dọn sạch giỏ hàng.', 'success');
+            }
+        })
+        .catch(function(err) { showAlert(err.message || 'Có lỗi xảy ra.', 'error'); });
+}
+
+function bulkDelete() {
+    var selectedIds = Array.from(document.querySelectorAll('.item-checkbox:checked')).map(function(cb) { return cb.dataset.itemId; });
+    if (!selectedIds.length) return;
+    if (!confirm('Bạn có chắc muốn xóa ' + selectedIds.length + ' sản phẩm đã chọn?')) return;
+    apiFetch(API_CART + '/remove-multiple', {
+        method: 'DELETE',
+        body: JSON.stringify({ item_ids: selectedIds }),
+    })
+    .then(function(res) {
+        if (res.success) {
+            renderCart(res.data);
+            updateNavCartCount(res.data.summary.total_quantity);
+            showAlert(res.message || 'Đã xóa sản phẩm đã chọn.', 'success');
+        }
+    })
+    .catch(function(err) { showAlert(err.message || 'Không thể xóa sản phẩm đã chọn.', 'error'); });
+}
+
 function toggleSelectAll(master) {
-    const checkboxes = document.querySelectorAll('.item-checkbox');
-    checkboxes.forEach(cb => cb.checked = master.checked);
+    document.querySelectorAll('.item-checkbox').forEach(function(cb) { cb.checked = master.checked; });
     updateSelectedCount();
 }
 
 function updateSelectedCount() {
-    const checkboxes = document.querySelectorAll('.item-checkbox:checked');
-    const count = checkboxes.length;
-    const btn = document.getElementById('bulk_delete_btn');
-    const countSpan = document.getElementById('selected_count');
-    const master = document.getElementById('select_all');
-    const allCheckboxes = document.querySelectorAll('.item-checkbox');
+    var checked = document.querySelectorAll('.item-checkbox:checked');
+    var all     = document.querySelectorAll('.item-checkbox');
+    var count   = checked.length;
+    var btn     = document.getElementById('bulk_delete_btn');
+    var master  = document.getElementById('select_all');
 
-    if (countSpan) countSpan.textContent = count;
-
-    // Recalculate selected totals
-    let totalQty = 0;
-    let totalPrice = 0;
-    checkboxes.forEach(cb => {
-        const qty = parseInt(cb.getAttribute('data-quantity')) || 0;
-        const price = parseFloat(cb.getAttribute('data-price')) || 0;
-        totalQty += qty;
-        totalPrice += (qty * price);
-    });
-
-    // Update sidebar text
-    const sidebarQty = document.querySelector('.space-y-3.text-xs div:first-child span:last-child');
-    if (sidebarQty) sidebarQty.textContent = totalQty + ' món';
-    
-    const sidebarSubtotal = document.querySelector('.space-y-3.text-xs div:nth-child(2) span:last-child');
-    if (sidebarSubtotal) sidebarSubtotal.textContent = totalPrice.toLocaleString('vi-VN') + ' đ';
-
-    const sidebarGrand = document.querySelector('.pt-4.border-t.border-slate-100 span.text-xl.font-black');
-    if (sidebarGrand) sidebarGrand.textContent = totalPrice.toLocaleString('vi-VN') + ' đ';
+    document.getElementById('selected_count').textContent = count;
 
     if (btn) {
         if (count > 0) {
@@ -277,23 +432,31 @@ function updateSelectedCount() {
         }
     }
 
-    if (master && allCheckboxes.length > 0) {
-        master.checked = count === allCheckboxes.length;
-    }
+    if (master && all.length > 0) master.checked = count === all.length;
+
+    var totalQty = 0, totalPrice = 0;
+    checked.forEach(function(cb) {
+        totalQty   += parseInt(cb.dataset.quantity) || 0;
+        totalPrice += (parseInt(cb.dataset.quantity) || 0) * (parseFloat(cb.dataset.price) || 0);
+    });
+    document.querySelectorAll('.summary-total-qty').forEach(function(el) { el.textContent = totalQty + ' món'; });
+    document.querySelectorAll('.summary-subtotal').forEach(function(el) { el.textContent = formatPrice(totalPrice); });
+    document.querySelectorAll('.summary-grand-total').forEach(function(el) { el.textContent = formatPrice(totalPrice); });
+    document.querySelectorAll('.mobile-grand-total').forEach(function(el) { el.textContent = formatPrice(totalPrice); });
+    document.querySelectorAll('.mobile-total-qty').forEach(function(el) { el.textContent = totalQty + ' món'; });
 }
 
 function proceedToCheckout() {
-    const selected = Array.from(document.querySelectorAll('.item-checkbox:checked')).map(cb => cb.value);
-    if (selected.length === 0) {
-        alert('Vui lòng chọn ít nhất một sản phẩm để thanh toán.');
+    var selected = Array.from(document.querySelectorAll('.item-checkbox:checked')).map(function(cb) { return cb.dataset.itemId; });
+    if (!selected.length) {
+        showAlert('Vui lòng chọn ít nhất một sản phẩm để thanh toán.', 'error');
         return;
     }
-    window.location.href = "{{ route('checkout') }}?items=" + selected.join(',');
+    window.location.href = CHECKOUT_URL + '?items=' + selected.join(',');
 }
 
-// Call on load to set selected count initially
-document.addEventListener('DOMContentLoaded', () => {
-    updateSelectedCount();
+document.addEventListener('DOMContentLoaded', function() {
+    fetchCart();
 });
 </script>
-@endsection
+@endpush

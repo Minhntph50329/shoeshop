@@ -1,39 +1,30 @@
 @extends('layouts.admin')
 
-@section('title', 'Thêm Sản phẩm mới (WP Style)')
+@section('title', 'Thêm Sản phẩm mới')
 @section('page_title', 'Thêm Sản phẩm mới')
 
 @section('content')
-<form action="{{ route('admin.products.store') }}" method="POST" enctype="multipart/form-data" class="space-y-6">
+<form id="product-create-form" enctype="multipart/form-data" class="space-y-6">
     @csrf
 
     <div class="flex items-center justify-between">
         <div>
             <h2 class="text-xl font-bold text-slate-800">Thêm sản phẩm mới</h2>
-            <p class="text-sm text-slate-500">Điền các thông tin và thiết lập biến thể cho sản phẩm</p>
+            <p class="text-sm text-slate-500">Tạo sản phẩm và các biến thể qua RESTful API</p>
         </div>
         <div class="flex items-center gap-3">
             <a href="{{ route('admin.products.index') }}" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-sm font-semibold transition">
                 Hủy bỏ
             </a>
-            <button type="submit" class="px-6 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm font-semibold transition shadow-sm flex items-center gap-2">
-                <i data-lucide="save" class="w-4 h-4"></i> Đăng sản phẩm
+            <button type="submit" id="btn-submit" class="px-6 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm font-semibold transition shadow-sm flex items-center gap-2">
+                <i data-lucide="save" class="w-4 h-4"></i>
+                <span id="btn-submit-text">Đăng sản phẩm (API)</span>
             </button>
         </div>
     </div>
 
-    @if ($errors->any())
-        <div class="p-4 bg-rose-50 border border-rose-200 text-rose-700 rounded-xl text-sm space-y-1">
-            <div class="font-bold flex items-center gap-2">
-                <i data-lucide="alert-circle" class="w-4 h-4"></i> Vui lòng kiểm tra lại thông tin:
-            </div>
-            <ul class="list-disc list-inside pl-2">
-                @foreach ($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
-        </div>
-    @endif
+    <!-- Alert Box for API responses -->
+    <div id="form-alert" class="hidden p-4 rounded-xl text-xs font-semibold flex items-start gap-2"></div>
 
     <!-- WordPress Style 2-Column Grid Layout -->
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -41,14 +32,14 @@
         <!-- CỘT CHÍNH (BÊN TRÁI - 2 COLS) -->
         <div class="lg:col-span-2 space-y-6">
             
-            <!-- Tên & Slug sản phẩm -->
+            <!-- Tên sản phẩm -->
             <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-100 space-y-4">
                 <div>
                     <label class="block text-sm font-bold text-slate-800 mb-1">Tên sản phẩm <span class="text-rose-500">*</span></label>
-                    <input type="text" name="name" id="product_name" value="{{ old('name') }}" placeholder="Nhập tên sản phẩm (VD: Nike Air Max 270)..." class="w-full px-4 py-3 text-base border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 font-semibold text-slate-800">
-                    @error('name')
-                        <div class="auto-hide-error text-rose-500 text-xs mt-1 animate-pulse"><i data-lucide="alert-circle" class="w-3 h-3 inline-block mr-1"></i>{{ $message }}</div>
-                    @enderror
+                    <input type="text" name="name" id="product_name" placeholder="Nhập tên sản phẩm (VD: Nike Air Max 270)..." class="w-full px-4 py-3 text-base border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 font-semibold text-slate-800">
+                    <div id="error-name" class="text-rose-500 text-xs mt-1 hidden flex items-center gap-1">
+                        <i data-lucide="alert-circle" class="w-3.5 h-3.5"></i> <span></span>
+                    </div>
                 </div>
             </div>
 
@@ -57,8 +48,8 @@
                 <div>
                     <label class="block text-sm font-bold text-slate-800 mb-1">Loại sản phẩm <span class="text-rose-500">*</span></label>
                     <select name="product_type" id="product_type" class="w-full px-4 py-3 text-base border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 font-semibold text-slate-800">
-                        <option value="simple" {{ old('product_type') == 'simple' ? 'selected' : '' }}>Sản phẩm đơn giản</option>
-                        <option value="variable" {{ old('product_type') == 'variable' ? 'selected' : '' }}>Sản phẩm biến thể</option>
+                        <option value="simple">Sản phẩm đơn giản</option>
+                        <option value="variable">Sản phẩm biến thể</option>
                     </select>
                 </div>
             </div>
@@ -66,16 +57,16 @@
             <!-- Mô tả ngắn -->
             <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-100 space-y-2">
                 <label class="block text-sm font-bold text-slate-800">Mô tả ngắn sản phẩm</label>
-                <textarea name="short_description" rows="3" placeholder="Tóm tắt ngắn gọn đặc điểm nổi bật..." class="w-full px-4 py-2.5 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">{{ old('short_description') }}</textarea>
+                <textarea name="short_description" rows="3" placeholder="Tóm tắt ngắn gọn đặc điểm nổi bật..." class="w-full px-4 py-2.5 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
             </div>
 
             <!-- Mô tả chi tiết -->
             <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-100 space-y-2">
                 <label class="block text-sm font-bold text-slate-800">Mô tả chi tiết sản phẩm</label>
-                <textarea name="description" rows="8" placeholder="Nhập mô tả chi tiết sản phẩm, chất liệu, tính năng, hướng dẫn chọn size..." class="w-full px-4 py-2.5 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">{{ old('description') }}</textarea>
+                <textarea name="description" rows="8" placeholder="Nhập mô tả chi tiết sản phẩm, chất liệu, tính năng, hướng dẫn chọn size..." class="w-full px-4 py-2.5 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
             </div>
 
-            <!-- Giá, Tồn kho & Giảm giá -->
+            <!-- Giá, Tồn kho & Giảm giá (Cho sản phẩm đơn giản) -->
             <div id="simple_product_fields" class="bg-white p-6 rounded-xl shadow-sm border border-slate-100 space-y-6">
                 <h3 class="font-bold text-slate-800 text-base flex items-center gap-2 border-b border-slate-100 pb-3">
                     <i data-lucide="dollar-sign" class="w-5 h-5 text-indigo-600"></i> Dữ liệu sản phẩm & Giá bán
@@ -84,21 +75,21 @@
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1">Mã SKU</label>
-                        <input type="text" name="sku" value="{{ old('sku') }}" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <input type="text" name="sku" placeholder="Tự sinh nếu trống" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1">Giá bán gốc (VNĐ) <span class="text-rose-500">*</span></label>
-                        <input type="number" name="price" value="{{ old('price', 0) }}" min="0" step="1000" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 font-bold">
-                        @error('price')
-                            <div class="auto-hide-error text-rose-500 text-xs mt-1 animate-pulse"><i data-lucide="alert-circle" class="w-3 h-3 inline-block mr-1"></i>{{ $message }}</div>
-                        @enderror
+                        <input type="number" name="price" value="0" min="0" step="1000" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 font-bold">
+                        <div id="error-price" class="text-rose-500 text-xs mt-1 hidden flex items-center gap-1">
+                            <i data-lucide="alert-circle" class="w-3.5 h-3.5"></i> <span></span>
+                        </div>
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1">Số lượng tồn kho <span class="text-rose-500">*</span></label>
-                        <input type="number" name="stock" value="{{ old('stock', 0) }}" min="0" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                        @error('stock')
-                            <div class="auto-hide-error text-rose-500 text-xs mt-1 animate-pulse"><i data-lucide="alert-circle" class="w-3 h-3 inline-block mr-1"></i>{{ $message }}</div>
-                        @enderror
+                        <input type="number" name="stock" value="0" min="0" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <div id="error-stock" class="text-rose-500 text-xs mt-1 hidden flex items-center gap-1">
+                            <i data-lucide="alert-circle" class="w-3.5 h-3.5"></i> <span></span>
+                        </div>
                     </div>
                 </div>
 
@@ -110,15 +101,15 @@
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                         <div>
                             <label class="block text-xs font-medium text-slate-600 mb-1">Số tiền giảm (VNĐ)</label>
-                            <input type="number" name="discount" value="{{ old('discount') }}" placeholder="0" min="0" step="1000" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <input type="number" name="discount" placeholder="0" min="0" step="1000" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
                         </div>
                         <div>
                             <label class="block text-xs font-medium text-slate-600 mb-1">Thời gian bắt đầu</label>
-                            <input type="datetime-local" name="discount_start" value="{{ old('discount_start') }}" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <input type="datetime-local" name="discount_start" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
                         </div>
                         <div>
                             <label class="block text-xs font-medium text-slate-600 mb-1">Thời gian kết thúc</label>
-                            <input type="datetime-local" name="discount_end" value="{{ old('discount_end') }}" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <input type="datetime-local" name="discount_end" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
                         </div>
                     </div>
                 </div>
@@ -176,7 +167,6 @@
 
         </div>
 
-
         <!-- CỘT PHỤ (SIDEBAR BÊN PHẢI - 1 COL) -->
         <div class="space-y-6">
 
@@ -188,14 +178,14 @@
                 <div>
                     <label class="block text-xs font-semibold text-slate-600 mb-1">Trạng thái sản phẩm</label>
                     <select name="status" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 font-semibold">
-                        <option value="active" {{ old('status') == 'active' ? 'selected' : '' }}>Hiển thị (Public)</option>
-                        <option value="draft" {{ old('status') == 'draft' ? 'selected' : '' }}>Bản nháp (Draft)</option>
-                        <option value="hidden" {{ old('status') == 'hidden' ? 'selected' : '' }}>Ẩn sản phẩm (Hidden)</option>
+                        <option value="active">Hiển thị (Public)</option>
+                        <option value="draft">Bản nháp (Draft)</option>
+                        <option value="hidden">Ẩn sản phẩm (Hidden)</option>
                     </select>
                 </div>
                 <div class="pt-2">
-                    <button type="submit" class="w-full py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm font-bold transition shadow-sm flex items-center justify-center gap-2">
-                        <i data-lucide="check" class="w-4 h-4"></i> Lưu & Xuất bản
+                    <button type="submit" id="btn-sidebar-submit" class="w-full py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm font-bold transition shadow-sm flex items-center justify-center gap-2">
+                        <i data-lucide="check" class="w-4 h-4"></i> Lưu & Xuất bản (API)
                     </button>
                 </div>
             </div>
@@ -247,17 +237,16 @@
                 <select name="brand_id" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
                     <option value="">-- Chọn thương hiệu --</option>
                     @foreach($brands as $brand)
-                        <option value="{{ $brand->id }}" {{ old('brand_id') == $brand->id ? 'selected' : '' }}>{{ $brand->name }}</option>
+                        <option value="{{ $brand->id }}">{{ $brand->name }}</option>
                     @endforeach
                 </select>
-                
             </div>
 
         </div>
     </div>
 </form>
 
-<!-- JS Live Previews & Variant Builder -->
+<!-- JS Previews, Variant Builder & API Submit -->
 <script>
     // Live Preview ảnh chính
     document.getElementById('main_image_input').addEventListener('change', function(e) {
@@ -282,12 +271,8 @@
     // Live Preview Thư viện ảnh
     let selectedGalleryFiles = [];
     document.getElementById('gallery_input').addEventListener('change', function(e) {
-        const preview = document.getElementById('gallery_preview');
-        
-        // Add new files to the array
         const newFiles = Array.from(e.target.files);
         selectedGalleryFiles = selectedGalleryFiles.concat(newFiles);
-        
         updateGalleryInputAndPreview();
     });
 
@@ -295,12 +280,10 @@
         const preview = document.getElementById('gallery_preview');
         const input = document.getElementById('gallery_input');
         
-        // Update input files using DataTransfer
         const dt = new DataTransfer();
         selectedGalleryFiles.forEach(file => dt.items.add(file));
         input.files = dt.files;
         
-        // Render preview
         preview.innerHTML = '';
         selectedGalleryFiles.forEach((file, index) => {
             const reader = new FileReader();
@@ -320,17 +303,18 @@
         });
     }
 
-    function removeGalleryImage(index) {
+    window.removeGalleryImage = function(index) {
         selectedGalleryFiles.splice(index, 1);
         updateGalleryInputAndPreview();
-    }
+    };
 
     // Variant Builder Logic
     let variantIndex = 0;
-    const attributesData = @json($variantAttributes);
+    const attributesData = @json($variantAttributes ?? []);
 
     document.getElementById('add_variant_btn').addEventListener('click', function() {
-        document.getElementById('no_variants_msg').classList.add('hidden');
+        const noVariantsMsg = document.getElementById('no_variants_msg');
+        if (noVariantsMsg) noVariantsMsg.classList.add('hidden');
         const container = document.getElementById('variants_wrapper');
         
         let attrSelectsHtml = '';
@@ -387,7 +371,7 @@
         variantIndex++;
     });
 
-    function previewVariantImage(input, index) {
+    window.previewVariantImage = function(input, index) {
         if (input.files && input.files[0]) {
             const reader = new FileReader();
             reader.onload = function(e) {
@@ -397,13 +381,13 @@
             }
             reader.readAsDataURL(input.files[0]);
         }
-    }
+    };
 
-    function removeVariantImage(index) {
+    window.removeVariantImage = function(index) {
         document.getElementById('variant_image_input_' + index).value = '';
         document.getElementById('variant_image_preview_' + index).src = '#';
         document.getElementById('variant_image_preview_box_' + index).classList.add('hidden');
-    }
+    };
 
     // Toggle Product Type Fields
     const productTypeSelect = document.getElementById('product_type');
@@ -415,22 +399,10 @@
         if (type === 'simple') {
             simpleFields.classList.remove('hidden');
             variableFields.classList.add('hidden');
-            
-            // Re-enable validation attributes on simple product inputs
-            simpleFields.querySelectorAll('input[required_on_simple]').forEach(input => {
-                input.setAttribute('required', 'required');
-            });
         } else {
             simpleFields.classList.add('hidden');
             variableFields.classList.remove('hidden');
             
-            // Remove required attribute from simple fields when hidden
-            simpleFields.querySelectorAll('input[required]').forEach(input => {
-                input.removeAttribute('required');
-                input.setAttribute('required_on_simple', 'true');
-            });
-
-            // If no variants exist, click the add variant button once
             const container = document.getElementById('variants_wrapper');
             if (container.children.length === 0 || (container.children.length === 1 && container.children[0].id === 'no_variants_msg')) {
                 document.getElementById('add_variant_btn').click();
@@ -439,6 +411,103 @@
     }
 
     productTypeSelect.addEventListener('change', toggleProductType);
-    toggleProductType(); // Run on load
+    toggleProductType();
+
+    // ==========================================
+    // FORM SUBMISSION VIA RESTful API
+    // ==========================================
+    const form = document.getElementById('product-create-form');
+    const btnSubmit = document.getElementById('btn-submit');
+    const btnSubmitText = document.getElementById('btn-submit-text');
+
+    function clearErrors() {
+        ['name', 'price', 'stock'].forEach(field => {
+            const errEl = document.getElementById(`error-${field}`);
+            if (errEl) {
+                errEl.classList.add('hidden');
+                errEl.querySelector('span').textContent = '';
+            }
+        });
+        const alertBox = document.getElementById('form-alert');
+        alertBox.className = 'hidden p-4 rounded-xl text-xs font-semibold flex items-start gap-2';
+        alertBox.innerHTML = '';
+    }
+
+    form.addEventListener('submit', async function(e) {
+        e.preventDefault();
+        clearErrors();
+
+        const formData = new FormData(form);
+
+        btnSubmit.disabled = true;
+        btnSubmitText.textContent = 'Đang gửi API...';
+
+        try {
+            const res = await fetch('/api/products', {
+                method: 'POST',
+                headers: {
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                },
+                body: formData
+            });
+
+            const json = await res.json();
+
+            if (res.status === 201 || json.success) {
+                const alertBox = document.getElementById('form-alert');
+                alertBox.className = 'p-4 rounded-xl text-xs font-semibold flex items-start gap-2 bg-emerald-50 border border-emerald-200 text-emerald-800';
+                alertBox.innerHTML = `<i data-lucide="check-circle" class="w-4 h-4 shrink-0"></i> <span>${json.message || 'Thêm sản phẩm thành công! Đang chuyển hướng...'}</span>`;
+                alertBox.classList.remove('hidden');
+                alertBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                lucide.createIcons();
+
+                setTimeout(() => {
+                    window.location.href = "{{ route('admin.products.index') }}";
+                }, 1000);
+            } else if (res.status === 422) {
+                const alertBox = document.getElementById('form-alert');
+                alertBox.className = 'p-4 rounded-xl text-xs font-semibold flex items-start gap-2 bg-rose-50 border border-rose-200 text-rose-800';
+                
+                let errListHtml = '';
+                if (json.errors) {
+                    for (const [key, msgs] of Object.entries(json.errors)) {
+                        errListHtml += `<li>${msgs[0]}</li>`;
+                        const errEl = document.getElementById(`error-${key}`);
+                        if (errEl) {
+                            errEl.classList.remove('hidden');
+                            errEl.querySelector('span').textContent = msgs[0];
+                        }
+                    }
+                }
+
+                alertBox.innerHTML = `
+                    <i data-lucide="alert-circle" class="w-4 h-4 shrink-0 mt-0.5"></i>
+                    <div>
+                        <div class="font-bold">${json.message || 'Dữ liệu không hợp lệ:'}</div>
+                        <ul class="list-disc list-inside mt-1 space-y-0.5">${errListHtml}</ul>
+                    </div>
+                `;
+                alertBox.classList.remove('hidden');
+                alertBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                lucide.createIcons();
+
+                btnSubmit.disabled = false;
+                btnSubmitText.textContent = 'Đăng sản phẩm (API)';
+            } else {
+                throw new Error(json.message || 'Lỗi khi tạo sản phẩm.');
+            }
+        } catch (err) {
+            const alertBox = document.getElementById('form-alert');
+            alertBox.className = 'p-4 rounded-xl text-xs font-semibold flex items-start gap-2 bg-rose-50 border border-rose-200 text-rose-800';
+            alertBox.innerHTML = `<i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i> <span>${err.message || 'Lỗi kết nối API.'}</span>`;
+            alertBox.classList.remove('hidden');
+            alertBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            lucide.createIcons();
+
+            btnSubmit.disabled = false;
+            btnSubmitText.textContent = 'Đăng sản phẩm (API)';
+        }
+    });
 </script>
 @endsection

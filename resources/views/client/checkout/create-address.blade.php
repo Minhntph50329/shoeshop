@@ -34,6 +34,18 @@
             </a>
         </div>
 
+        @if(!$allowNationalShipping)
+        <div class="mx-8 mt-6 p-4 bg-amber-50 border border-amber-200/80 rounded-2xl text-amber-800 text-xs flex items-center gap-2.5">
+            <div class="w-7 h-7 rounded-xl bg-amber-100 flex items-center justify-center shrink-0 text-amber-700">
+                <i data-lucide="info" class="w-4 h-4"></i>
+            </div>
+            <div>
+                <p class="font-bold text-amber-900">Khu vực phục vụ:</p>
+                <p class="text-[11px] text-amber-700 mt-0.5">Cửa hàng hiện tại chỉ hỗ trợ giao hàng trong khu vực <strong>Thành phố Hà Nội</strong>. Vui lòng chọn địa chỉ nhận hàng tại Hà Nội.</p>
+            </div>
+        </div>
+        @endif
+
         <form action="{{ route('checkout.address.store') }}" method="POST" class="p-8 space-y-6" id="addressForm">
             @csrf
             
@@ -137,6 +149,16 @@ document.addEventListener('DOMContentLoaded', function () {
     const streetInput = document.getElementById('streetInput');
     const compiledInput = document.getElementById('compiledAddressInput');
 
+    const ALLOW_NATIONAL_SHIPPING = {{ $allowNationalShipping ? 'true' : 'false' }};
+
+    function isHanoi(name) {
+        if (!name) return false;
+        const s = name.toLowerCase()
+            .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+            .replace(/đ/g, 'd');
+        return s.includes('ha noi');
+    }
+
     let allProvinces = [];
     let districts = [];
     let wards = [];
@@ -148,7 +170,11 @@ document.addEventListener('DOMContentLoaded', function () {
     fetch('https://provinces.open-api.vn/api/?depth=1')
         .then(res => res.json())
         .then(data => {
-            allProvinces = data;
+            if (!ALLOW_NATIONAL_SHIPPING) {
+                allProvinces = data.filter(p => isHanoi(p.name));
+            } else {
+                allProvinces = data;
+            }
         })
         .catch(err => {
             console.error('Không thể tải dữ liệu Tỉnh/Thành phố:', err);
@@ -298,6 +324,16 @@ document.addEventListener('DOMContentLoaded', function () {
         if (p) parts.push(p);
 
         compiledInput.value = parts.join(', ');
+    }
+
+    const addressForm = document.getElementById('addressForm');
+    if (addressForm) {
+        addressForm.addEventListener('submit', function (e) {
+            if (!ALLOW_NATIONAL_SHIPPING && !isHanoi(provinceInput.value.trim())) {
+                e.preventDefault();
+                alert('Hiện tại cửa hàng chỉ hỗ trợ giao hàng tại khu vực Hà Nội. Vui lòng chọn địa chỉ nhận hàng tại Hà Nội.');
+            }
+        });
     }
 });
 </script>

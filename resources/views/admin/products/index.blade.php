@@ -10,7 +10,7 @@
     <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div class="min-w-0">
             <h2 class="text-xl font-bold text-slate-800">Sản phẩm</h2>
-            <p class="mt-1 text-sm leading-5 text-slate-500">Quản lý kho hàng, giá cả và thuộc tính sản phẩm</p>
+            <p class="mt-1 text-sm leading-5 text-slate-500">Quản lý kho hàng, giá cả và biến thể sản phẩm</p>
         </div>
         <div class="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center sm:gap-3">
             <a href="{{ route('admin.products.trash') }}"
@@ -26,255 +26,553 @@
         </div>
     </div>
 
-    <!-- Alerts -->
-    @if(session('success'))
-        <div class="flex items-start gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-xs text-emerald-700">
-            <i data-lucide="check-circle" class="mt-0.5 h-5 w-5 shrink-0"></i>
-            <span>{{ session('success') }}</span>
-        </div>
-    @endif
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-    @if(session('error'))
-        <div class="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 p-4 text-xs text-rose-700">
-            <i data-lucide="alert-circle" class="mt-0.5 h-5 w-5 shrink-0"></i>
-            <span>{{ session('error') }}</span>
-        </div>
-    @endif
-
-    <!-- Filter -->
+    <!-- Filter Toolbar -->
     <div class="w-full rounded-2xl border border-slate-100 bg-white p-3 shadow-sm sm:p-4">
-        <form action="{{ route('admin.products.index') }}" method="GET"
-              class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <div class="relative min-w-0 sm:col-span-2">
+        <form id="product-filter-form" class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5" onsubmit="event.preventDefault(); window.submitProductFilter();">
+            <!-- Keyword / SKU -->
+            <div class="relative min-w-0 lg:col-span-2">
                 <i data-lucide="search" class="h-4 w-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
-                <input type="text" name="keyword" value="{{ request('keyword') }}"
+                <input type="text" id="filter-keyword" name="keyword" value="{{ request('keyword') }}"
                        placeholder="Tìm kiếm theo tên sản phẩm hoặc mã SKU..."
                        class="w-full min-w-0 pl-9 pr-4 py-2.5 text-xs border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition">
             </div>
+
+            <!-- Category -->
             <div class="min-w-0">
-                <select name="status" class="w-full min-w-0 px-3 py-2.5 text-xs border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition">
-                    <option value="">-- Tất cả trạng thái --</option>
-                    <option value="active" {{ request('status') == 'active' ? 'selected' : '' }}>Hiển thị (Active)</option>
-                    <option value="draft" {{ request('status') == 'draft' ? 'selected' : '' }}>Bản nháp (Draft)</option>
-                    <option value="hidden" {{ request('status') == 'hidden' ? 'selected' : '' }}>Ẩn (Hidden)</option>
+                <select id="filter-category" name="category_id" class="w-full min-w-0 px-3 py-2.5 text-xs border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition">
+                    <option value="">-- Tất cả danh mục --</option>
+                    @if(isset($categories))
+                        @foreach($categories as $cat)
+                            <option value="{{ $cat->id }}" {{ request('category_id') == $cat->id ? 'selected' : '' }} class="font-bold">{{ $cat->name }}</option>
+                            @if($cat->children && $cat->children->count() > 0)
+                                @foreach($cat->children as $child)
+                                    <option value="{{ $child->id }}" {{ request('category_id') == $child->id ? 'selected' : '' }}>&nbsp;&nbsp;-- {{ $child->name }}</option>
+                                @endforeach
+                            @endif
+                        @endforeach
+                    @endif
                 </select>
             </div>
-            <div>
-                <button type="submit" class="w-full py-2.5 bg-slate-800 hover:bg-slate-900 text-white rounded-xl text-xs font-bold transition">
-                    Lọc sản phẩm
+
+            <!-- Brand -->
+            <div class="min-w-0">
+                <select id="filter-brand" name="brand_id" class="w-full min-w-0 px-3 py-2.5 text-xs border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition">
+                    <option value="">-- Tất cả thương hiệu --</option>
+                    @if(isset($brands))
+                        @foreach($brands as $brand)
+                            <option value="{{ $brand->id }}" {{ request('brand_id') == $brand->id ? 'selected' : '' }}>{{ $brand->name }}</option>
+                        @endforeach
+                    @endif
+                </select>
+            </div>
+
+            <!-- Status & Actions -->
+            <div class="flex items-center gap-2">
+                <select id="filter-status" name="status" class="w-full min-w-0 px-3 py-2.5 text-xs border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition">
+                    <option value="">-- Trạng thái --</option>
+                    <option value="active" {{ request('status') == 'active' ? 'selected' : '' }}>Hiển thị</option>
+                    <option value="draft" {{ request('status') == 'draft' ? 'selected' : '' }}>Bản nháp</option>
+                    <option value="hidden" {{ request('status') == 'hidden' ? 'selected' : '' }}>Ẩn</option>
+                </select>
+                <button type="submit" id="btn-submit-filter" class="flex items-center justify-center gap-1.5 px-3 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold transition shrink-0 shadow-sm" title="Lọc sản phẩm">
+                    <i data-lucide="filter" class="w-3.5 h-3.5"></i>
+                    <span>Lọc</span>
+                </button>
+                <button type="button" id="btn-reset-filter" class="px-3 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl text-xs font-semibold transition shrink-0" title="Đặt lại bộ lọc">
+                    <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
                 </button>
             </div>
         </form>
     </div>
 
-    <!-- MOBILE: PRODUCT CARDS -->
-    <div class="space-y-3 md:hidden">
-        @forelse($products as $product)
-            <div class="w-full overflow-hidden rounded-2xl border border-slate-100 bg-white p-4 shadow-sm">
-                <!-- Product Header -->
-                <div class="flex min-w-0 items-start gap-3">
-                    <a href="{{ route('admin.products.show', $product->id) }}">
-                        @if($product->image)
-                            <img src="{{ asset($product->image) }}" alt="{{ $product->name }}"
-                                 class="h-14 w-14 shrink-0 rounded-xl border border-slate-200 object-cover">
-                        @else
-                            <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-[10px] font-bold text-slate-400 border border-slate-200">No Img</div>
-                        @endif
-                    </a>
-                    <div class="min-w-0 flex-1">
-                        <a href="{{ route('admin.products.show', $product->id) }}" class="block truncate text-sm font-bold text-slate-800 hover:text-indigo-600 transition">
-                            {{ $product->name }}
-                        </a>
-                        <p class="mt-0.5 text-[11px] text-slate-400 font-mono">SKU: {{ $product->sku ?? 'N/A' }}</p>
-                        <div class="flex flex-wrap gap-1 mt-1">
-                            @foreach($product->categories as $cat)
-                                <span class="text-[10px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded">{{ $cat->name }}</span>
-                            @endforeach
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Product Info Grid -->
-                <div class="mt-4 grid grid-cols-2 gap-3 border-t border-slate-100 pt-4">
-                    <div class="min-w-0">
-                        <p class="text-[10px] font-bold uppercase tracking-wide text-slate-400">Giá bán</p>
-                        <p class="mt-1 text-xs font-bold text-slate-800">{{ format_price($product->final_price) }}</p>
-                        @if($product->discount > 0)
-                            <p class="text-[11px] text-slate-400 line-through">{{ format_price($product->price) }}</p>
-                        @endif
-                    </div>
-                    <div class="min-w-0">
-                        <p class="text-[10px] font-bold uppercase tracking-wide text-slate-400">Tồn kho</p>
-                        <p class="mt-1 text-xs font-semibold">
-                            @if($product->stock > 10)
-                                <span class="text-emerald-600">{{ $product->stock }}</span>
-                            @elseif($product->stock > 0)
-                                <span class="text-amber-600">{{ $product->stock }} (Sắp hết)</span>
-                            @else
-                                <span class="text-rose-600">Hết hàng</span>
-                            @endif
-                        </p>
-                    </div>
-                    <div class="min-w-0">
-                        <p class="text-[10px] font-bold uppercase tracking-wide text-slate-400">Thương hiệu</p>
-                        <p class="mt-1 text-xs font-medium text-slate-700">{{ $product->brand->name ?? '-' }}</p>
-                    </div>
-                    <div class="min-w-0">
-                        <p class="text-[10px] font-bold uppercase tracking-wide text-slate-400">Trạng thái</p>
-                        <div class="mt-1">
-                            @if($product->status == 'active')
-                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                                    <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span> Hiển thị
-                                </span>
-                            @elseif($product->status == 'draft')
-                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">
-                                    <span class="h-1.5 w-1.5 rounded-full bg-amber-500"></span> Nháp
-                                </span>
-                            @else
-                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600 border border-slate-200">
-                                    <span class="h-1.5 w-1.5 rounded-full bg-slate-400"></span> Ẩn
-                                </span>
-                            @endif
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Actions -->
-                <div class="mt-4 flex items-center justify-end gap-2 border-t border-slate-100 pt-3">
-                    <a href="{{ route('admin.products.show', $product->id) }}"
-                       class="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-slate-50 text-slate-500 transition hover:bg-indigo-50 hover:text-indigo-600" title="Xem">
-                        <i data-lucide="eye" class="h-4 w-4"></i>
-                    </a>
-                    <a href="{{ route('admin.products.edit', $product->id) }}"
-                       class="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-slate-50 text-slate-500 transition hover:bg-amber-50 hover:text-amber-600" title="Sửa">
-                        <i data-lucide="edit-3" class="h-4 w-4"></i>
-                    </a>
-                    <form action="{{ route('admin.products.destroy', $product->id) }}" method="POST" class="inline-block"
-                          onsubmit="return confirm('Bạn có chắc muốn chuyển sản phẩm này vào thùng rác?')">
-                        @csrf @method('DELETE')
-                        <button type="submit" class="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-slate-50 text-slate-500 transition hover:bg-rose-50 hover:text-rose-600" title="Xóa">
-                            <i data-lucide="trash-2" class="h-4 w-4"></i>
-                        </button>
-                    </form>
-                </div>
-            </div>
-        @empty
-            <div class="rounded-2xl border border-slate-100 bg-white p-8 text-center text-xs text-slate-400 shadow-sm">Chưa có sản phẩm nào.</div>
-        @endforelse
+    <!-- Loading Skeleton -->
+    <div id="loading-state" class="w-full py-12 flex flex-col items-center justify-center text-slate-400">
+        <div class="w-8 h-8 border-3 border-indigo-600 border-t-transparent rounded-full animate-spin"></div>
+        <span class="mt-3 text-xs font-semibold">Đang tải sản phẩm từ API...</span>
     </div>
 
-    <!-- DESKTOP: TABLE -->
-    <div class="hidden overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm md:block">
-        <div class="w-full overflow-x-auto">
-            <table class="w-full min-w-[900px] text-left border-collapse">
-                <thead>
-                    <tr class="bg-slate-50 border-b border-slate-100 text-xs font-semibold uppercase text-slate-500 tracking-wider">
-                        <th class="py-3 px-4">Ảnh</th>
-                        <th class="py-3 px-4">Tên sản phẩm</th>
-                        <th class="py-3 px-4">SKU</th>
-                        <th class="py-3 px-4">Giá bán</th>
-                        <th class="py-3 px-4">Tồn kho</th>
-                        <th class="py-3 px-4">Thương hiệu</th>
-                        <th class="py-3 px-4">Lượt xem</th>
-                        <th class="py-3 px-4">Trạng thái</th>
-                        <th class="py-3 px-4 text-right">Hành động</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-slate-100 text-sm text-slate-700">
-                    @forelse($products as $product)
-                        <tr class="hover:bg-slate-50/50 transition">
-                            <td class="py-3 px-4">
-                                <a href="{{ route('admin.products.show', $product->id) }}">
-                                    @if($product->image)
-                                        <img src="{{ asset($product->image) }}" alt="{{ $product->name }}" class="w-12 h-12 object-cover rounded-lg border border-slate-200">
-                                    @else
-                                        <div class="w-12 h-12 rounded-lg bg-slate-100 flex items-center justify-center text-slate-400 text-xs font-medium border border-slate-200">No Img</div>
-                                    @endif
-                                </a>
-                            </td>
-                            <td class="py-3 px-4">
-                                <a href="{{ route('admin.products.show', $product->id) }}" class="font-bold text-slate-800 hover:text-indigo-600 transition block">
-                                    {{ $product->name }}
-                                </a>
-                                <div class="flex flex-wrap gap-1 mt-1">
-                                    @foreach($product->categories as $cat)
-                                        <a href="{{ route('admin.category.show', $cat->id) }}" class="text-[10px] bg-slate-100 hover:bg-indigo-50 text-slate-600 hover:text-indigo-600 px-2 py-0.5 rounded transition">
-                                            {{ $cat->name }}
-                                        </a>
-                                    @endforeach
-                                </div>
-                            </td>
-                            <td class="py-3 px-4 font-mono text-xs text-slate-500">{{ $product->sku ?? 'N/A' }}</td>
-                            <td class="py-3 px-4">
-                                <div class="font-bold text-slate-800">{{ format_price($product->final_price) }}</div>
-                                @if($product->discount > 0)
-                                    <div class="text-xs text-slate-400 line-through">{{ format_price($product->price) }}</div>
-                                @endif
-                            </td>
-                            <td class="py-3 px-4">
-                                @if($product->stock > 10)
-                                    <span class="font-semibold text-emerald-600">{{ $product->stock }}</span>
-                                @elseif($product->stock > 0)
-                                    <span class="font-semibold text-amber-600">{{ $product->stock }} (Sắp hết)</span>
-                                @else
-                                    <span class="font-semibold text-rose-600">Hết hàng</span>
-                                @endif
-                            </td>
-                            <td class="py-3 px-4 text-xs text-slate-600 font-medium">
-                                @if($product->brand)
-                                    <a href="{{ route('admin.brand.show', $product->brand->id) }}" class="hover:text-indigo-600 underline transition">
-                                        {{ $product->brand->name }}
-                                    </a>
-                                @else
-                                    -
-                                @endif
-                            </td>
-                            <td class="py-3 px-4 text-xs text-slate-500">
-                                <span class="flex items-center gap-1">
-                                    <i data-lucide="eye" class="w-3.5 h-3.5 text-slate-400"></i> {{ number_format($product->views) }}
-                                </span>
-                            </td>
-                            <td class="py-3 px-4">
-                                @if($product->status == 'active')
-                                    <span class="px-2 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">Hiển thị</span>
-                                @elseif($product->status == 'draft')
-                                    <span class="px-2 py-1 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">Nháp</span>
-                                @else
-                                    <span class="px-2 py-1 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600 border border-slate-200">Ẩn</span>
-                                @endif
-                            </td>
-                            <td class="py-3 px-4 text-right space-x-1">
-                                <a href="{{ route('admin.products.show', $product->id) }}" class="inline-flex items-center p-2 bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-slate-900 rounded-lg transition" title="Xem chi tiết">
-                                    <i data-lucide="eye" class="w-4 h-4"></i>
-                                </a>
-                                <a href="{{ route('admin.products.edit', $product->id) }}" class="inline-flex items-center p-2 bg-slate-100 hover:bg-indigo-50 text-slate-600 hover:text-indigo-600 rounded-lg transition" title="Chỉnh sửa">
-                                    <i data-lucide="edit-3" class="w-4 h-4"></i>
-                                </a>
-                                <form action="{{ route('admin.products.destroy', $product->id) }}" method="POST" class="inline-block" onsubmit="return confirm('Bạn có chắc muốn chuyển sản phẩm này vào thùng rác?')">
-                                    @csrf @method('DELETE')
-                                    <button type="submit" class="p-2 bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-600 rounded-lg transition" title="Xóa mềm">
-                                        <i data-lucide="trash-2" class="w-4 h-4"></i>
-                                    </button>
-                                </form>
-                            </td>
-                        </tr>
-                    @empty
-                        <tr>
-                            <td colspan="9" class="py-8 text-center text-slate-400">Chưa có sản phẩm nào.</td>
-                        </tr>
-                    @endforelse
-                </tbody>
-            </table>
+    <!-- DATA CONTAINER (TABLE & MOBILE CARDS) -->
+    <div id="product-data-container" class="space-y-4 hidden">
+        <!-- MOBILE: PRODUCT CARDS -->
+        <div id="mobile-product-list" class="space-y-3 md:hidden">
+            <!-- Rendered via JS -->
         </div>
+
+        <!-- DESKTOP: TABLE -->
+        <div id="desktop-product-table-container" class="overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm hidden md:block">
+            <div class="w-full overflow-x-auto">
+                <table class="w-full min-w-[900px] text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-50 border-b border-slate-100 text-xs font-semibold uppercase text-slate-500 tracking-wider">
+                            <th class="py-3 px-4">Ảnh</th>
+                            <th class="py-3 px-4">Tên sản phẩm</th>
+                            <th class="py-3 px-4">SKU</th>
+                            <th class="py-3 px-4">Giá bán</th>
+                            <th class="py-3 px-4">Tồn kho</th>
+                            <th class="py-3 px-4">Thương hiệu</th>
+                            <th class="py-3 px-4">Lượt xem</th>
+                            <th class="py-3 px-4">Trạng thái</th>
+                            <th class="py-3 px-4 text-right">Hành động</th>
+                        </tr>
+                    </thead>
+                    <tbody id="desktop-product-tbody" class="divide-y divide-slate-100 text-sm text-slate-700">
+                        <!-- Rendered via JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Empty State -->
+    <div id="empty-state" class="hidden rounded-2xl border border-slate-100 bg-white p-12 text-center shadow-sm">
+        <div class="w-12 h-12 mx-auto rounded-full bg-slate-100 flex items-center justify-center text-slate-400 mb-3">
+            <i data-lucide="package-x" class="w-6 h-6"></i>
+        </div>
+        <h4 class="text-sm font-bold text-slate-700">Chưa có sản phẩm nào</h4>
+        <p class="text-xs text-slate-400 mt-1">Không tìm thấy sản phẩm phù hợp với bộ lọc hiện tại.</p>
     </div>
 
     <!-- Pagination -->
-    @if($products->hasPages())
-        <div class="rounded-2xl border border-slate-100 bg-white p-3 shadow-sm sm:p-4">
-            <div class="w-full overflow-x-auto">
-                {{ $products->links() }}
-            </div>
-        </div>
-    @endif
+    <div id="pagination-container" class="hidden rounded-2xl border border-slate-100 bg-white p-3 shadow-sm sm:p-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+        <!-- Rendered via JS -->
+    </div>
 </div>
+
+<script>
+(function() {
+    const API_URL = "{{ url('/api/products') }}";
+    let currentPage = 1;
+
+    // Toast Notification Helper
+    window.showToast = function(type, message) {
+        const container = document.getElementById('toast-container');
+        if (!container) return;
+        const toast = document.createElement('div');
+        toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg border text-xs font-semibold transition-all duration-300 transform translate-y-2 opacity-0 ${
+            type === 'success' ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-rose-50 border-rose-200 text-rose-800'
+        }`;
+        const iconName = type === 'success' ? 'check-circle' : 'alert-circle';
+        toast.innerHTML = `<i data-lucide="${iconName}" class="w-4 h-4 shrink-0"></i><span>${message}</span>`;
+        container.appendChild(toast);
+        if (window.lucide) lucide.createIcons();
+
+        setTimeout(() => toast.classList.remove('translate-y-2', 'opacity-0'), 10);
+        setTimeout(() => {
+            toast.classList.add('opacity-0', 'translate-y-2');
+            setTimeout(() => toast.remove(), 300);
+        }, 3500);
+    };
+
+    function formatPrice(amount) {
+        return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(amount || 0);
+    }
+
+    function escapeHtml(text) {
+        if (!text) return '';
+        const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' };
+        return String(text).replace(/[&<>"']/g, m => map[m]);
+    }
+
+    // Chuẩn hóa đường dẫn hình ảnh an toàn
+    function getImageUrl(path) {
+        if (!path || typeof path !== 'string') return null;
+        if (path.startsWith('http://') || path.startsWith('https://')) {
+            try {
+                const u = new URL(path);
+                if (u.hostname === 'localhost' || u.hostname === '127.0.0.1' || u.hostname.endsWith('.test')) {
+                    return u.pathname;
+                }
+            } catch(e) {}
+            return path;
+        }
+        return '/' + path.replace(/^\/+/, '');
+    }
+
+    // Đọc query parameters từ URL và gán vào các ô lọc
+    function syncInputsFromUrl() {
+        const urlParams = new URLSearchParams(window.location.search);
+        const kw = document.getElementById('filter-keyword');
+        const st = document.getElementById('filter-status');
+        const cat = document.getElementById('filter-category');
+        const br = document.getElementById('filter-brand');
+
+        if (kw && urlParams.has('keyword')) kw.value = urlParams.get('keyword');
+        if (st && urlParams.has('status')) st.value = urlParams.get('status');
+        if (cat && urlParams.has('category_id')) cat.value = urlParams.get('category_id');
+        if (br && urlParams.has('brand_id')) br.value = urlParams.get('brand_id');
+        if (urlParams.has('page')) currentPage = parseInt(urlParams.get('page')) || 1;
+    }
+
+    // Hàm gọi khi nhấn Lọc hoặc submit
+    window.submitProductFilter = function() {
+        const keyword = document.getElementById('filter-keyword').value.trim();
+        const status = document.getElementById('filter-status').value;
+        const categoryId = document.getElementById('filter-category') ? document.getElementById('filter-category').value : '';
+        const brandId = document.getElementById('filter-brand') ? document.getElementById('filter-brand').value : '';
+
+        const params = new URLSearchParams();
+        if (keyword) params.append('keyword', keyword);
+        if (status) params.append('status', status);
+        if (categoryId) params.append('category_id', categoryId);
+        if (brandId) params.append('brand_id', brandId);
+
+        // Cập nhật URL trên thanh địa chỉ trình duyệt
+        const queryStr = params.toString();
+        const newUrl = queryStr ? `${window.location.pathname}?${queryStr}` : window.location.pathname;
+        window.history.pushState({}, '', newUrl);
+
+        currentPage = 1;
+        fetchProducts(1);
+    };
+
+    // Tải dữ liệu sản phẩm từ API
+    async function fetchProducts(page = 1) {
+        const loadingState = document.getElementById('loading-state');
+        const dataContainer = document.getElementById('product-data-container');
+        const emptyState = document.getElementById('empty-state');
+        const paginationContainer = document.getElementById('pagination-container');
+        const tbody = document.getElementById('desktop-product-tbody');
+        const mobileList = document.getElementById('mobile-product-list');
+
+        if (loadingState) loadingState.classList.remove('hidden');
+        if (dataContainer) dataContainer.classList.add('hidden');
+        if (emptyState) emptyState.classList.add('hidden');
+        if (paginationContainer) paginationContainer.classList.add('hidden');
+
+        const keyword = document.getElementById('filter-keyword').value.trim();
+        const status = document.getElementById('filter-status').value;
+        const categoryId = document.getElementById('filter-category') ? document.getElementById('filter-category').value : '';
+        const brandId = document.getElementById('filter-brand') ? document.getElementById('filter-brand').value : '';
+
+        const params = new URLSearchParams({
+            page: page,
+            per_page: 10
+        });
+        if (keyword) params.append('keyword', keyword);
+        if (status) params.append('status', status);
+        if (categoryId) params.append('category_id', categoryId);
+        if (brandId) params.append('brand_id', brandId);
+
+        try {
+            const res = await fetch(`${API_URL}?${params.toString()}`, {
+                headers: { 'Accept': 'application/json' }
+            });
+            const json = await res.json();
+
+            if (loadingState) loadingState.classList.add('hidden');
+
+            if (json.success && json.data && json.data.length > 0) {
+                renderDesktopTable(json.data);
+                renderMobileList(json.data);
+                renderPagination(json.meta);
+                if (dataContainer) dataContainer.classList.remove('hidden');
+                if (paginationContainer) paginationContainer.classList.remove('hidden');
+                if (emptyState) emptyState.classList.add('hidden');
+            } else {
+                if (tbody) tbody.innerHTML = '';
+                if (mobileList) mobileList.innerHTML = '';
+                if (dataContainer) dataContainer.classList.add('hidden');
+                if (paginationContainer) paginationContainer.classList.add('hidden');
+                if (emptyState) emptyState.classList.remove('hidden');
+            }
+            if (window.lucide) lucide.createIcons();
+        } catch (err) {
+            if (loadingState) loadingState.classList.add('hidden');
+            if (tbody) tbody.innerHTML = '';
+            if (mobileList) mobileList.innerHTML = '';
+            if (dataContainer) dataContainer.classList.add('hidden');
+            if (paginationContainer) paginationContainer.classList.add('hidden');
+            if (emptyState) emptyState.classList.remove('hidden');
+            showToast('error', 'Không thể kết nối đến API sản phẩm.');
+            console.error(err);
+        }
+    }
+
+    // Render Bảng Desktop
+    function renderDesktopTable(products) {
+        const tbody = document.getElementById('desktop-product-tbody');
+        if (!tbody) return;
+
+        tbody.innerHTML = products.map(p => {
+            const imgSrc = getImageUrl(p.image_url || p.image);
+            const imgHtml = imgSrc
+                ? `<img src="${imgSrc}" alt="${escapeHtml(p.name)}" class="w-12 h-12 object-cover rounded-lg border border-slate-200" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"><div class="w-12 h-12 rounded-lg bg-slate-100 items-center justify-center text-slate-400 text-xs font-medium border border-slate-200 hidden">No Img</div>`
+                : `<div class="w-12 h-12 rounded-lg bg-slate-100 flex items-center justify-center text-slate-400 text-xs font-medium border border-slate-200">No Img</div>`;
+
+            const categoriesHtml = (p.categories || []).map(cat => `
+                <a href="/admin/category/${cat.id}" class="text-[10px] bg-slate-100 hover:bg-indigo-50 text-slate-600 hover:text-indigo-600 px-2 py-0.5 rounded transition">
+                    ${escapeHtml(cat.name)}
+                </a>
+            `).join('');
+
+            const brandHtml = p.brand 
+                ? `<a href="/admin/brand/${p.brand.id}" class="hover:text-indigo-600 underline transition">${escapeHtml(p.brand.name)}</a>` 
+                : '-';
+
+            const discountPriceHtml = (p.discount > 0) 
+                ? `<div class="text-xs text-slate-400 line-through">${formatPrice(p.price)}</div>` 
+                : '';
+
+            let stockBadge = `<span class="font-semibold text-emerald-600">${p.stock}</span>`;
+            if (p.stock <= 0) {
+                stockBadge = `<span class="font-semibold text-rose-600">Hết hàng</span>`;
+            } else if (p.stock <= 10) {
+                stockBadge = `<span class="font-semibold text-amber-600">${p.stock} (Sắp hết)</span>`;
+            }
+
+            let statusBadge = `<span class="px-2 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">Hiển thị</span>`;
+            if (p.status === 'draft') {
+                statusBadge = `<span class="px-2 py-1 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">Nháp</span>`;
+            } else if (p.status === 'hidden') {
+                statusBadge = `<span class="px-2 py-1 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600 border border-slate-200">Ẩn</span>`;
+            }
+
+            return `
+                <tr class="hover:bg-slate-50/50 transition">
+                    <td class="py-3 px-4">
+                        <a href="/admin/products/${p.id}">
+                            ${imgHtml}
+                        </a>
+                    </td>
+                    <td class="py-3 px-4">
+                        <a href="/admin/products/${p.id}" class="font-bold text-slate-800 hover:text-indigo-600 transition block">
+                            ${escapeHtml(p.name)}
+                        </a>
+                        <div class="flex flex-wrap gap-1 mt-1">
+                            ${categoriesHtml}
+                        </div>
+                    </td>
+                    <td class="py-3 px-4 font-mono text-xs text-slate-500">${p.sku || 'N/A'}</td>
+                    <td class="py-3 px-4">
+                        <div class="font-bold text-slate-800">${formatPrice(p.final_price)}</div>
+                        ${discountPriceHtml}
+                    </td>
+                    <td class="py-3 px-4">${stockBadge}</td>
+                    <td class="py-3 px-4 text-xs text-slate-600 font-medium">${brandHtml}</td>
+                    <td class="py-3 px-4 text-xs text-slate-500">
+                        <span class="flex items-center gap-1">
+                            <i data-lucide="eye" class="w-3.5 h-3.5 text-slate-400"></i> ${Number(p.views || 0).toLocaleString()}
+                        </span>
+                    </td>
+                    <td class="py-3 px-4">${statusBadge}</td>
+                    <td class="py-3 px-4 text-right space-x-1">
+                        <a href="/admin/products/${p.id}" class="inline-flex items-center p-2 bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-slate-900 rounded-lg transition" title="Xem chi tiết">
+                            <i data-lucide="eye" class="w-4 h-4"></i>
+                        </a>
+                        <a href="/admin/products/${p.id}/edit" class="inline-flex items-center p-2 bg-slate-100 hover:bg-indigo-50 text-slate-600 hover:text-indigo-600 rounded-lg transition" title="Chỉnh sửa">
+                            <i data-lucide="edit-3" class="w-4 h-4"></i>
+                        </a>
+                        <button type="button" onclick="window.deleteProduct(${p.id}, '${escapeHtml(p.name)}')" class="inline-flex items-center p-2 bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-600 rounded-lg transition" title="Chuyển vào thùng rác">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </td>
+                </tr>
+            `;
+        }).join('');
+    }
+
+    // Render Danh sách Mobile
+    function renderMobileList(products) {
+        const container = document.getElementById('mobile-product-list');
+        if (!container) return;
+
+        container.innerHTML = products.map(p => {
+            const imgSrc = getImageUrl(p.image_url || p.image);
+            const imgHtml = imgSrc
+                ? `<img src="${imgSrc}" alt="${escapeHtml(p.name)}" class="h-14 w-14 shrink-0 rounded-xl border border-slate-200 object-cover" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"><div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-[10px] font-bold text-slate-400 border border-slate-200 hidden">No Img</div>`
+                : `<div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-[10px] font-bold text-slate-400 border border-slate-200">No Img</div>`;
+
+            const categoriesHtml = (p.categories || []).map(cat => `
+                <span class="text-[10px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded">${escapeHtml(cat.name)}</span>
+            `).join('');
+
+            return `
+                <div class="w-full overflow-hidden rounded-2xl border border-slate-100 bg-white p-4 shadow-sm">
+                    <div class="flex min-w-0 items-start gap-3">
+                        <a href="/admin/products/${p.id}">
+                            ${imgHtml}
+                        </a>
+                        <div class="min-w-0 flex-1">
+                            <a href="/admin/products/${p.id}" class="block truncate text-sm font-bold text-slate-800 hover:text-indigo-600 transition">
+                                ${escapeHtml(p.name)}
+                            </a>
+                            <p class="mt-0.5 text-[11px] text-slate-400 font-mono">SKU: ${p.sku || 'N/A'}</p>
+                            <div class="flex flex-wrap gap-1 mt-1">${categoriesHtml}</div>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 grid grid-cols-2 gap-3 border-t border-slate-100 pt-4">
+                        <div class="min-w-0">
+                            <p class="text-[10px] font-bold uppercase tracking-wide text-slate-400">Giá bán</p>
+                            <p class="mt-1 text-xs font-bold text-slate-800">${formatPrice(p.final_price)}</p>
+                        </div>
+                        <div class="min-w-0">
+                            <p class="text-[10px] font-bold uppercase tracking-wide text-slate-400">Tồn kho</p>
+                            <p class="mt-1 text-xs font-semibold text-slate-700">${p.stock}</p>
+                        </div>
+                        <div class="min-w-0">
+                            <p class="text-[10px] font-bold uppercase tracking-wide text-slate-400">Thương hiệu</p>
+                            <p class="mt-1 text-xs font-medium text-slate-700">${p.brand ? escapeHtml(p.brand.name) : '-'}</p>
+                        </div>
+                        <div class="min-w-0">
+                            <p class="text-[10px] font-bold uppercase tracking-wide text-slate-400">Trạng thái</p>
+                            <p class="mt-1 text-xs font-medium capitalize text-slate-700">${p.status}</p>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 flex items-center justify-end gap-2 border-t border-slate-100 pt-3">
+                        <a href="/admin/products/${p.id}" class="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-slate-50 text-slate-500 transition hover:bg-indigo-50 hover:text-indigo-600" title="Xem">
+                            <i data-lucide="eye" class="h-4 w-4"></i>
+                        </a>
+                        <a href="/admin/products/${p.id}/edit" class="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-slate-50 text-slate-500 transition hover:bg-amber-50 hover:text-amber-600" title="Sửa">
+                            <i data-lucide="edit-3" class="h-4 w-4"></i>
+                        </a>
+                        <button type="button" onclick="window.deleteProduct(${p.id}, '${escapeHtml(p.name)}')" class="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-slate-50 text-slate-500 transition hover:bg-rose-50 hover:text-rose-600" title="Xóa">
+                            <i data-lucide="trash-2" class="h-4 w-4"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    // Render Phân trang
+    function renderPagination(meta) {
+        const container = document.getElementById('pagination-container');
+        if (!container || !meta) return;
+
+        const { current_page, last_page, total, per_page } = meta;
+        currentPage = current_page || 1;
+        if (!total || total === 0) {
+            container.classList.add('hidden');
+            return;
+        }
+
+        const lastPage = last_page || 1;
+        const from = meta.from || ((currentPage - 1) * (per_page || 10) + 1);
+        const to = meta.to || Math.min(currentPage * (per_page || 10), total);
+
+        let paginationHtml = `
+            <div class="text-slate-500 text-center sm:text-left">
+                Hiển thị từ <span class="font-bold text-slate-700">${from}</span> đến <span class="font-bold text-slate-700">${to}</span> trong tổng số <span class="font-bold text-slate-700">${total}</span> sản phẩm
+            </div>
+            <div class="flex items-center gap-1">
+        `;
+
+        if (currentPage > 1) {
+            paginationHtml += `
+                <button type="button" onclick="window.goToPage(${currentPage - 1})" class="p-2 border border-slate-200 rounded-lg hover:bg-slate-50 transition text-slate-600">
+                    <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                </button>
+            `;
+        }
+
+        for (let i = 1; i <= lastPage; i++) {
+            if (i === 1 || i === lastPage || (i >= currentPage - 1 && i <= currentPage + 1)) {
+                if (i === currentPage) {
+                    paginationHtml += `<span class="px-3 py-1.5 bg-indigo-600 text-white rounded-lg font-bold">${i}</span>`;
+                } else {
+                    paginationHtml += `<button type="button" onclick="window.goToPage(${i})" class="px-3 py-1.5 border border-slate-200 rounded-lg hover:bg-slate-50 transition font-medium text-slate-600">${i}</button>`;
+                }
+            } else if (i === currentPage - 2 || i === currentPage + 2) {
+                paginationHtml += `<span class="px-2 py-1 text-slate-400">...</span>`;
+            }
+        }
+
+        if (currentPage < lastPage) {
+            paginationHtml += `
+                <button type="button" onclick="window.goToPage(${currentPage + 1})" class="p-2 border border-slate-200 rounded-lg hover:bg-slate-50 transition text-slate-600">
+                    <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                </button>
+            `;
+        }
+
+        paginationHtml += `</div>`;
+        container.innerHTML = paginationHtml;
+        container.classList.remove('hidden');
+        if (window.lucide) lucide.createIcons();
+    }
+
+    window.goToPage = function(page) {
+        currentPage = page;
+        const newUrl = new URL(window.location.href);
+        newUrl.searchParams.set('page', page);
+        window.history.pushState({}, '', newUrl.toString());
+        fetchProducts(page);
+    };
+
+    // Xóa mềm sản phẩm qua API
+    window.deleteProduct = async function(id, name) {
+        if (!confirm(`Bạn có chắc muốn chuyển sản phẩm "${name}" vào thùng rác?`)) return;
+
+        try {
+            const res = await fetch(`${API_URL}/${id}`, {
+                method: 'DELETE',
+                headers: {
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                }
+            });
+            const json = await res.json();
+            if (json.success) {
+                showToast('success', json.message || 'Đã chuyển sản phẩm vào thùng rác.');
+                fetchProducts(currentPage);
+            } else {
+                showToast('error', json.message || 'Không thể xóa sản phẩm.');
+            }
+        } catch (e) {
+            showToast('error', 'Lỗi khi gọi API xóa sản phẩm.');
+        }
+    };
+
+    // Nút Reset bộ lọc
+    const btnReset = document.getElementById('btn-reset-filter');
+    if (btnReset) {
+        btnReset.addEventListener('click', function() {
+            document.getElementById('filter-keyword').value = '';
+            document.getElementById('filter-status').value = '';
+            if (document.getElementById('filter-category')) document.getElementById('filter-category').value = '';
+            if (document.getElementById('filter-brand')) document.getElementById('filter-brand').value = '';
+
+            const newUrl = new URL(window.location.href);
+            newUrl.search = '';
+            window.history.pushState({}, '', newUrl.pathname);
+
+            currentPage = 1;
+            fetchProducts(1);
+        });
+    }
+
+    // Lắng nghe nút Back / Forward trên trình duyệt
+    window.addEventListener('popstate', function() {
+        syncInputsFromUrl();
+        fetchProducts(currentPage);
+    });
+
+    // Khởi tạo ban đầu
+    syncInputsFromUrl();
+    fetchProducts(currentPage);
+
+    if (typeof window.initAdminSearchSuggest === 'function') {
+        window.initAdminSearchSuggest({
+            inputId: 'filter-keyword',
+            apiUrl: "{{ url('/api/products') }}",
+            paramName: 'keyword',
+            headerTitle: 'Gợi ý sản phẩm',
+            mapItem: (p) => ({
+                title: p.name,
+                subtitle: `SKU: ${p.sku || 'N/A'} • Kho: ${p.stock ?? 0}`,
+                image: p.image_url,
+                icon: 'package',
+                rightText: new Intl.NumberFormat('vi-VN').format(p.final_price || p.price || 0) + ' đ',
+                fillValue: p.name
+            }),
+            onSelect: () => window.submitProductFilter()
+        });
+    }
+})();
+</script>
 @endsection

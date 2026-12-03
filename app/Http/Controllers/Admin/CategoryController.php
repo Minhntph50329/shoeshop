@@ -13,7 +13,8 @@ class CategoryController extends Controller
     public function index()
     {
         $categories = Category::with('parent')->withCount('products')->latest()->paginate(10);
-        return view('admin.category.index', compact('categories'));
+        $parentCategories = Category::whereNull('parent_id')->get();
+        return view('admin.category.index', compact('categories', 'parentCategories'));
     }
 
     public function create()

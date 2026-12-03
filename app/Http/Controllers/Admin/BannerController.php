@@ -4,32 +4,20 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Banner;
-use App\Http\Requests\Admin\Banner\StoreBannerRequest;
-use App\Http\Requests\Admin\Banner\UpdateBannerRequest;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 
 class BannerController extends Controller
 {
     /**
-     * Danh sách Banner
+     * View danh sách Banner
      */
     public function index(Request $request)
     {
-        $query = Banner::query();
-
-        if ($request->filled('search')) {
-            $query->where('title', 'like', '%' . $request->search . '%')
-                  ->orWhere('subtitle', 'like', '%' . $request->search . '%');
-        }
-
-        $banners = $query->orderBy('sort_order', 'asc')->latest()->paginate(10)->withQueryString();
-
-        return view('admin.banner.index', compact('banners'));
+        return view('admin.banner.index');
     }
 
     /**
-     * Form tạo Banner mới
+     * View form tạo Banner mới
      */
     public function create()
     {
@@ -37,24 +25,7 @@ class BannerController extends Controller
     }
 
     /**
-     * Lưu Banner mới
-     */
-    public function store(StoreBannerRequest $request)
-    {
-        $validated = $request->validated();
-
-        if ($request->hasFile('image')) {
-            $path = $request->file('image')->store('banners', 'public');
-            $validated['image'] = 'storage/' . $path;
-        }
-
-        Banner::create($validated);
-
-        return redirect()->route('admin.banner.index')->with('success', 'Thêm Banner mới thành công!');
-    }
-
-    /**
-     * Form sửa Banner
+     * View form sửa Banner
      */
     public function edit($id)
     {
@@ -63,71 +34,50 @@ class BannerController extends Controller
     }
 
     /**
-     * Cập nhật Banner
-     */
-    public function update(UpdateBannerRequest $request, $id)
-    {
-        $banner = Banner::findOrFail($id);
-
-        $validated = $request->validated();
-
-        if ($request->hasFile('image')) {
-            if ($banner->image && str_contains($banner->image, 'storage/')) {
-                Storage::disk('public')->delete(str_replace('storage/', '', $banner->image));
-            }
-            $path = $request->file('image')->store('banners', 'public');
-            $validated['image'] = 'storage/' . $path;
-        }
-
-        $banner->update($validated);
-
-        return redirect()->route('admin.banner.index')->with('success', 'Cập nhật Banner thành công!');
-    }
-
-    /**
-     * Xóa mềm Banner
-     */
-    public function destroy($id)
-    {
-        $banner = Banner::findOrFail($id);
-        $banner->delete();
-
-        return redirect()->route('admin.banner.index')->with('success', 'Đã chuyển Banner vào thùng rác!');
-    }
-
-    /**
-     * Thùng rác Banner
+     * View thùng rác Banner
      */
     public function trash()
     {
-        $trashed = Banner::onlyTrashed()->latest('deleted_at')->paginate(10);
-        return view('admin.banner.trash', compact('trashed'));
+        return view('admin.banner.trash');
     }
 
     /**
-     * Khôi phục Banner
+     * Fallback web store
+     */
+    public function store(Request $request)
+    {
+        return redirect()->route('admin.banner.index');
+    }
+
+    /**
+     * Fallback web update
+     */
+    public function update(Request $request, $id)
+    {
+        return redirect()->route('admin.banner.index');
+    }
+
+    /**
+     * Fallback web destroy
+     */
+    public function destroy($id)
+    {
+        return redirect()->route('admin.banner.index');
+    }
+
+    /**
+     * Fallback web restore
      */
     public function restore($id)
     {
-        $banner = Banner::onlyTrashed()->findOrFail($id);
-        $banner->restore();
-
-        return redirect()->route('admin.banner.trash')->with('success', 'Đã khôi phục Banner!');
+        return redirect()->route('admin.banner.trash');
     }
 
     /**
-     * Xóa vĩnh viễn Banner
+     * Fallback web force delete
      */
     public function forceDelete($id)
     {
-        $banner = Banner::onlyTrashed()->findOrFail($id);
-
-        if ($banner->image && str_contains($banner->image, 'storage/')) {
-            Storage::disk('public')->delete(str_replace('storage/', '', $banner->image));
-        }
-
-        $banner->forceDelete();
-
-        return redirect()->route('admin.banner.trash')->with('success', 'Đã xóa vĩnh viễn Banner!');
+        return redirect()->route('admin.banner.trash');
     }
 }

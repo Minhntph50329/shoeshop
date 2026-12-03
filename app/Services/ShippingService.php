@@ -83,12 +83,45 @@ class ShippingService
     }
 
     /**
+     * Kiểm tra xem tỉnh/thành có phải là Hà Nội hay không
+     */
+    public function isHanoi(?string $province): bool
+    {
+        if (empty($province)) {
+            return false;
+        }
+
+        $normalizedProvince = $this->normalizeString($province);
+        $normalizedDefault = $this->normalizeString($this->defaultProvince); // 'ha noi'
+
+        return $normalizedProvince === $normalizedDefault || str_contains($normalizedProvince, 'ha noi');
+    }
+
+    /**
+     * Kiểm tra xem tỉnh/thành này có được hỗ trợ giao hàng hay không
+     * Dựa trên cấu hình Setting 'allow_national_shipping'
+     */
+    public function isShippingAllowed(?string $province): bool
+    {
+        if (empty($province)) {
+            return false;
+        }
+
+        $allowNational = \App\Models\Setting::get('allow_national_shipping', '1') == '1';
+        if ($allowNational) {
+            return true;
+        }
+
+        return $this->isHanoi($province);
+    }
+
+    /**
      * Chuẩn hóa chuỗi (Bỏ dấu, chuyển chữ thường) để so sánh dễ dàng hơn.
      */
-    protected function normalizeString(string $str): string
+    public function normalizeString(string $str): string
     {
-        // Có thể bổ sung bỏ chữ "Thành phố ", "Tỉnh " để an toàn hơn
-        $str = str_ireplace(['thành phố ', 'tp ', 'tỉnh '], '', $str);
+        // Bỏ các tiền tố hành chính phổ biến
+        $str = str_ireplace(['thành phố ', 'thanh pho ', 'tp. ', 'tp.', 'tp ', 'tỉnh ', 'tinh '], '', $str);
         
         $str = Str::slug($str, ' ');
         return trim(strtolower($str));

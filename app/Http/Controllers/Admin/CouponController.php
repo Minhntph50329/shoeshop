@@ -4,35 +4,20 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Coupon;
-use App\Http\Requests\Admin\Coupon\StoreCouponRequest;
-use App\Http\Requests\Admin\Coupon\UpdateCouponRequest;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 
 class CouponController extends Controller
 {
     /**
-     * Danh sách Voucher / Coupon
+     * View danh sách Voucher / Coupon
      */
     public function index(Request $request)
     {
-        $query = Coupon::query();
-
-        if ($request->filled('search')) {
-            $search = $request->search;
-            $query->where(function ($q) use ($search) {
-                $q->where('code', 'like', "%{$search}%")
-                  ->orWhere('title', 'like', "%{$search}%");
-            });
-        }
-
-        $coupons = $query->latest()->paginate(10)->withQueryString();
-
-        return view('admin.voucher.index', compact('coupons'));
+        return view('admin.voucher.index');
     }
 
     /**
-     * Form tạo Voucher mới
+     * View form tạo Voucher mới
      */
     public function create()
     {
@@ -40,21 +25,7 @@ class CouponController extends Controller
     }
 
     /**
-     * Lưu Voucher mới
-     */
-    public function store(StoreCouponRequest $request)
-    {
-        $validated = $request->validated();
-
-        $validated['is_notified'] = $request->boolean('is_notified');
-
-        Coupon::create($validated);
-
-        return redirect()->route('admin.voucher.index')->with('success', 'Tạo mã giảm giá (Voucher) thành công!');
-    }
-
-    /**
-     * Form sửa Voucher
+     * View form sửa Voucher
      */
     public function edit($id)
     {
@@ -63,60 +34,50 @@ class CouponController extends Controller
     }
 
     /**
-     * Cập nhật Voucher
-     */
-    public function update(UpdateCouponRequest $request, $id)
-    {
-        $coupon = Coupon::findOrFail($id);
-
-        $validated = $request->validated();
-
-        $validated['is_notified'] = $request->boolean('is_notified');
-
-        $coupon->update($validated);
-
-        return redirect()->route('admin.voucher.index')->with('success', 'Cập nhật mã giảm giá thành công!');
-    }
-
-    /**
-     * Xóa mềm Voucher
-     */
-    public function destroy($id)
-    {
-        $coupon = Coupon::findOrFail($id);
-        $coupon->delete();
-
-        return redirect()->route('admin.voucher.index')->with('success', 'Đã chuyển Voucher vào thùng rác!');
-    }
-
-    /**
-     * Thùng rác Voucher
+     * View thùng rác Voucher
      */
     public function trash()
     {
-        $trashed = Coupon::onlyTrashed()->latest('deleted_at')->paginate(10);
-        return view('admin.voucher.trash', compact('trashed'));
+        return view('admin.voucher.trash');
     }
 
     /**
-     * Khôi phục Voucher
+     * Fallback web store
+     */
+    public function store(Request $request)
+    {
+        return redirect()->route('admin.voucher.index');
+    }
+
+    /**
+     * Fallback web update
+     */
+    public function update(Request $request, $id)
+    {
+        return redirect()->route('admin.voucher.index');
+    }
+
+    /**
+     * Fallback web destroy
+     */
+    public function destroy($id)
+    {
+        return redirect()->route('admin.voucher.index');
+    }
+
+    /**
+     * Fallback web restore
      */
     public function restore($id)
     {
-        $coupon = Coupon::onlyTrashed()->findOrFail($id);
-        $coupon->restore();
-
-        return redirect()->route('admin.voucher.trash')->with('success', 'Đã khôi phục Voucher!');
+        return redirect()->route('admin.voucher.trash');
     }
 
     /**
-     * Xóa vĩnh viễn Voucher
+     * Fallback web force delete
      */
     public function forceDelete($id)
     {
-        $coupon = Coupon::onlyTrashed()->findOrFail($id);
-        $coupon->forceDelete();
-
-        return redirect()->route('admin.voucher.trash')->with('success', 'Đã xóa vĩnh viễn Voucher!');
+        return redirect()->route('admin.voucher.trash');
     }
 }

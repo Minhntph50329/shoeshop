@@ -1,496 +1,267 @@
 @extends('layouts.app')
 
-@section('title', 'Tin tức & Blog Thời trang - Veloce')
+@section('title', 'Tin tức & Blog Thời trang - Veloce Store')
 
 @section('content')
+<div class="max-w-7xl mx-auto space-y-8 sm:space-y-10">
 
-<div class="max-w-7xl mx-auto space-y-6 sm:space-y-8">
-
-    <!-- Tiêu đề -->
-    <div class="flex flex-col gap-2 border-b border-slate-200 pb-5 sm:flex-row sm:items-end sm:justify-between">
+    {{-- Editorial Header --}}
+    <div class="border-b border-[#E5E5E0] pb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-            <div class="mb-2 flex items-center gap-2">
-                <span class="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
-                    <i data-lucide="newspaper" class="h-4 w-4"></i>
-                </span>
-
-                <span class="text-[10px] font-bold uppercase tracking-[0.18em] text-indigo-500">
-                    Veloce Blog
-                </span>
-            </div>
-
-            <h1 class="text-xl font-black tracking-tight text-slate-900 sm:text-2xl">
-                Tin tức & Blog Thời trang
-            </h1>
-
-            <p class="mt-1 text-xs leading-relaxed text-slate-500 sm:text-sm">
-                Cập nhật những bài viết, xu hướng phối đồ và tin tức mới nhất về thế giới Sneaker
+            <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#D97745]">Veloce Journal</p>
+            <h1 class="mt-1.5 text-2xl sm:text-4xl font-bold tracking-tight text-[#171717]">Tin tức &amp; Văn hóa Sneaker</h1>
+            <p class="mt-2 max-w-xl text-xs sm:text-sm leading-relaxed text-[#737373]">
+                Cập nhật xu hướng phối đồ, câu chuyện thiết kế và tin tức mới nhất từ thế giới giày thể thao.
             </p>
+        </div>
+        <div class="text-xs text-[#737373] font-medium shrink-0">
+            <span class="font-bold text-[#171717]">{{ isset($posts) ? $posts->total() : 0 }}</span> bài viết
         </div>
     </div>
 
+    <div class="grid grid-cols-1 gap-8 lg:grid-cols-12 items-start">
 
-    <div class="grid grid-cols-1 gap-6 lg:grid-cols-4 lg:gap-8">
+        {{-- SIDEBAR (3 cols) --}}
+        <aside class="lg:col-span-3 space-y-6 lg:sticky lg:top-24">
 
-
-        <!-- ================= SIDEBAR ================= -->
-        <aside class="space-y-5 lg:sticky lg:top-24 lg:h-fit">
-
-
-            <!-- Tìm kiếm -->
-            <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:shadow-md">
-
-                <div class="flex items-center gap-2 border-b border-slate-100 px-5 py-4">
-                    <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
-                        <i data-lucide="search" class="h-4 w-4"></i>
-                    </span>
-
-                    <h3 class="text-sm font-bold text-slate-800">
-                        Tìm kiếm
-                    </h3>
-                </div>
-
-                <div class="p-4">
-                    <form action="{{ route('blog') }}" method="GET">
-
-                        <div class="relative">
-
-                            <i data-lucide="search"
-                                class="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400">
-                            </i>
-
-                            <input
-                                type="text"
-                                name="q"
-                                value="{{ request('q') }}"
-                                placeholder="Nhập từ khóa..."
-                                class="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-10 pr-3 text-xs text-slate-700 transition placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-indigo-500/10">
-
-                        </div>
-
-                    </form>
-                </div>
-
+            {{-- Search --}}
+            <div class="rounded-lg border border-[#E5E5E0] bg-white p-4 space-y-3">
+                <h3 class="text-xs font-semibold uppercase tracking-wider text-[#171717]">Tìm kiếm bài viết</h3>
+                <form action="{{ route('blog') }}" method="GET">
+                    <div class="relative">
+                        <i data-lucide="search" class="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#737373]"></i>
+                        <input
+                            type="text"
+                            name="q"
+                            value="{{ request('q') }}"
+                            placeholder="Nhập từ khóa..."
+                            class="w-full h-10 rounded-md border border-[#E5E5E0] bg-[#FAFAF8] pl-9 pr-3 text-xs text-[#171717] placeholder:text-[#737373] focus:border-[#171717] focus:bg-white focus:outline-none transition-colors">
+                    </div>
+                </form>
             </div>
 
-
-            <!-- Danh mục -->
+            {{-- Categories --}}
             @if(isset($categories) && $categories->count() > 0)
+                <div class="rounded-lg border border-[#E5E5E0] bg-white p-4 space-y-3">
+                    <h3 class="text-xs font-semibold uppercase tracking-wider text-[#171717]">Chuyên mục</h3>
+                    <ul class="space-y-1 text-xs">
+                        <li>
+                            <a href="{{ route('blog') }}"
+                                class="flex items-center justify-between rounded-md px-3 py-2 transition-colors
+                                {{ !request('category')
+                                    ? 'bg-[#171717] font-semibold text-white'
+                                    : 'text-[#737373] hover:bg-[#F1F1EF] hover:text-[#171717]' }}">
+                                <span>Tất cả bài viết</span>
+                                @if(!request('category'))
+                                    <i data-lucide="check" class="h-3.5 w-3.5"></i>
+                                @endif
+                            </a>
+                        </li>
 
-                <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:shadow-md">
-
-                    <div class="flex items-center gap-2 border-b border-slate-100 px-5 py-4">
-
-                        <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-violet-50 text-violet-600">
-                            <i data-lucide="layout-grid" class="h-4 w-4"></i>
-                        </span>
-
-                        <h3 class="text-sm font-bold text-slate-800">
-                            Danh mục
-                        </h3>
-
-                    </div>
-
-
-                    <div class="p-3">
-
-                        <ul class="space-y-1.5 text-xs">
-
-                            <!-- Tất cả -->
+                        @foreach($categories as $cat)
                             <li>
-
-                                <a
-                                    href="{{ route('blog') }}"
-                                    class="flex items-center justify-between rounded-xl px-3 py-2.5 transition
-                                    {{ !request('category')
-                                        ? 'bg-indigo-600 font-bold text-white shadow-sm'
-                                        : 'text-slate-600 hover:bg-slate-50 hover:text-indigo-600' }}">
-
-                                    <span>Tất cả tin tức</span>
-
-                                    @if(!request('category'))
-                                        <i data-lucide="check" class="h-3.5 w-3.5"></i>
+                                <a href="{{ route('blog', ['category' => $cat->id]) }}"
+                                    class="flex items-center justify-between rounded-md px-3 py-2 transition-colors
+                                    {{ request('category') == $cat->id
+                                        ? 'bg-[#171717] font-semibold text-white'
+                                        : 'text-[#737373] hover:bg-[#F1F1EF] hover:text-[#171717]' }}">
+                                    <span class="truncate">{{ $cat->name }}</span>
+                                    @if(request('category') == $cat->id)
+                                        <i data-lucide="check" class="h-3.5 w-3.5 shrink-0"></i>
+                                    @else
+                                        <span class="ml-2 text-[11px] font-medium text-[#737373]">{{ $cat->posts_count }}</span>
                                     @endif
-
                                 </a>
-
                             </li>
-
-
-                            <!-- Danh mục -->
-                            @foreach($categories as $cat)
-
-                                <li>
-
-                                    <a
-                                        href="{{ route('blog', ['category' => $cat->id]) }}"
-                                        class="flex items-center justify-between rounded-xl px-3 py-2.5 transition
-                                        {{ request('category') == $cat->id
-                                            ? 'bg-indigo-600 font-bold text-white shadow-sm'
-                                            : 'text-slate-600 hover:bg-slate-50 hover:text-indigo-600' }}">
-
-                                        <span class="truncate">
-                                            {{ $cat->name }}
-                                        </span>
-
-
-                                        @if(request('category') == $cat->id)
-
-                                            <i data-lucide="check" class="h-3.5 w-3.5 shrink-0"></i>
-
-                                        @else
-
-                                            <span class="ml-2 rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-500">
-                                                {{ $cat->posts_count }}
-                                            </span>
-
-                                        @endif
-
-                                    </a>
-
-                                </li>
-
-                            @endforeach
-
-                        </ul>
-
-                    </div>
-
+                        @endforeach
+                    </ul>
                 </div>
-
             @endif
 
-
-            <!-- Bài viết gần đây -->
+            {{-- Recent Posts --}}
             @if(isset($recentPosts) && $recentPosts->count() > 0)
-
-                <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:shadow-md">
-
-                    <div class="flex items-center gap-2 border-b border-slate-100 px-5 py-4">
-
-                        <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-50 text-amber-600">
-                            <i data-lucide="clock-3" class="h-4 w-4"></i>
-                        </span>
-
-                        <h3 class="text-sm font-bold text-slate-800">
-                            Bài viết gần đây
-                        </h3>
-
-                    </div>
-
-
-                    <div class="space-y-3 p-4">
-
+                <div class="rounded-lg border border-[#E5E5E0] bg-white p-4 space-y-3">
+                    <h3 class="text-xs font-semibold uppercase tracking-wider text-[#171717]">Đọc gần đây</h3>
+                    <div class="divide-y divide-[#E5E5E0]">
                         @foreach($recentPosts as $rPost)
-
-                            <a
-                                href="{{ route('blog.show', $rPost->slug) }}"
-                                class="group flex items-center gap-3 rounded-xl p-1.5 transition hover:bg-slate-50">
-
-                                <!-- Thumbnail -->
-
-                                <div class="h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-slate-100">
-
+                            <a href="{{ route('blog.show', $rPost->slug) }}"
+                                class="group flex items-start gap-3 py-3 first:pt-1 last:pb-1">
+                                <div class="h-14 w-14 shrink-0 overflow-hidden rounded bg-[#F1F1EF] border border-[#E5E5E0]">
                                     @if($rPost->thumbnail)
-
-                                        <img
-                                            src="{{ asset($rPost->thumbnail) }}"
-                                            alt="{{ $rPost->title }}"
-                                            class="h-full w-full object-cover transition duration-300 group-hover:scale-105">
-
+                                        <img src="{{ asset($rPost->thumbnail) }}" alt="{{ $rPost->title }}" class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105">
                                     @else
-
-                                        <div class="flex h-full w-full items-center justify-center text-slate-300">
-                                            <i data-lucide="newspaper" class="h-5 w-5"></i>
+                                        <div class="flex h-full w-full items-center justify-center text-[#737373]">
+                                            <i data-lucide="newspaper" class="h-4 w-4"></i>
                                         </div>
-
                                     @endif
-
                                 </div>
-
-
-                                <!-- Nội dung -->
-
                                 <div class="min-w-0 flex-1">
-
-                                    <h4 class="line-clamp-2 text-xs font-bold leading-snug text-slate-700 transition group-hover:text-indigo-600">
+                                    <h4 class="line-clamp-2 text-xs font-semibold leading-snug text-[#171717] transition-colors group-hover:text-[#D97745]">
                                         {{ $rPost->title }}
                                     </h4>
-
-                                    <div class="mt-1 flex items-center gap-1 text-[10px] text-slate-400">
-
-                                        <i data-lucide="calendar" class="h-3 w-3"></i>
-
+                                    <p class="mt-1 text-[11px] text-[#737373]">
                                         {{ $rPost->created_at ? $rPost->created_at->format('d/m/Y') : '' }}
-
-                                    </div>
-
+                                    </p>
                                 </div>
-
                             </a>
-
                         @endforeach
-
                     </div>
-
                 </div>
-
             @endif
 
         </aside>
 
-
-
-        <!-- ================= DANH SÁCH BÀI VIẾT ================= -->
-
-        <div class="space-y-6 lg:col-span-3">
-
-
-            <!-- Header danh sách -->
-
-            <div class="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:p-5">
-
-                <div>
-
-                    <div class="text-[10px] font-bold uppercase tracking-[0.16em] text-indigo-500">
-                        Danh sách bài viết
-                    </div>
-
-                    <div class="mt-1 flex items-baseline gap-2">
-
-                        <span class="text-xl font-black text-slate-900">
-                            {{ isset($posts) ? $posts->total() : 0 }}
-                        </span>
-
-                        <span class="text-xs text-slate-500">
-                            bài viết đang hiển thị
-                        </span>
-
-                    </div>
-
-                </div>
-
-
-                <div class="flex items-center gap-2 text-xs text-slate-400">
-
-                    <i data-lucide="newspaper" class="h-4 w-4"></i>
-
-                    <span>
-                        Khám phá tin tức mới nhất
-                    </span>
-
-                </div>
-
-            </div>
-
-
-
+        {{-- MAIN EDITORIAL LIST (9 cols) --}}
+        <div class="lg:col-span-9 space-y-8">
             @if(isset($posts) && $posts->count() > 0)
+                @php
+                    $showFeatured = $posts->count() >= 3 && $posts->currentPage() === 1;
+                    $featuredPost = $showFeatured ? $posts->first() : null;
+                    $gridPosts = $showFeatured ? $posts->slice(1) : $posts;
+                @endphp
 
+                {{-- Featured Lead Story (khi có từ 3 bài trở lên ở trang 1) --}}
+                @if($featuredPost)
+                <article class="group grid grid-cols-1 md:grid-cols-12 rounded-lg border border-[#E5E5E0] bg-white overflow-hidden hover:border-[#171717] transition-colors">
+                    <a href="{{ route('blog.show', $featuredPost->slug) }}" class="block md:col-span-6 relative w-full h-56 sm:h-64 md:h-[270px] overflow-hidden bg-white border-b md:border-b-0 md:border-r border-[#E5E5E0]">
+                        @if($featuredPost->thumbnail)
+                            <img src="{{ asset($featuredPost->thumbnail) }}" alt="{{ $featuredPost->title }}" class="h-full w-full object-contain p-4 transition-transform duration-500 group-hover:scale-[1.03]">
+                        @else
+                            <div class="flex h-full w-full items-center justify-center bg-[#F1F1EF] text-[#737373]">
+                                <i data-lucide="newspaper" class="h-12 w-12"></i>
+                            </div>
+                        @endif
+                    </a>
 
-                <!-- Grid bài viết -->
-
-                <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
-
-                    @foreach($posts as $post)
-
-
-                        <article
-                            class="group flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg">
-
-
-                            <!-- Ảnh -->
-
-                            <div class="relative h-48 overflow-hidden bg-slate-100">
-
-                                @if($post->thumbnail)
-
-                                    <img
-                                        src="{{ asset($post->thumbnail) }}"
-                                        alt="{{ $post->title }}"
-                                        class="h-full w-full object-cover transition duration-500 group-hover:scale-105">
-
-                                @else
-
-                                    <div class="flex h-full w-full items-center justify-center text-slate-300">
-
-                                        <i data-lucide="newspaper" class="h-10 w-10"></i>
-
-                                    </div>
-
-                                @endif
-
-
-                                <!-- Overlay nhẹ -->
-
-                                <div class="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/20 to-transparent"></div>
-
-
-                                <!-- Category -->
-
-                                @if($post->category)
-
-                                    <span class="absolute left-3 top-3 rounded-full bg-white/95 px-2.5 py-1 text-[10px] font-bold text-indigo-600 shadow-sm backdrop-blur">
-
-                                        {{ $post->category->name }}
-
+                    <div class="md:col-span-6 p-5 sm:p-6 flex flex-col justify-between space-y-4">
+                        <div class="space-y-3">
+                            <div class="flex flex-wrap items-center gap-2 text-xs">
+                                @if($featuredPost->category)
+                                    <span class="font-semibold uppercase tracking-wider text-[#D97745]">
+                                        {{ $featuredPost->category->name }}
                                     </span>
-
+                                    <span class="text-[#D4D4CE]">•</span>
                                 @endif
-
+                                <span class="text-[#737373]">{{ $featuredPost->created_at ? $featuredPost->created_at->format('d/m/Y') : 'N/A' }}</span>
+                                <span class="text-[#D4D4CE]">•</span>
+                                <span class="text-[#737373]">{{ number_format($featuredPost->views) }} lượt xem</span>
                             </div>
 
+                            <h2 class="text-xl sm:text-2xl font-bold leading-snug text-[#171717] group-hover:text-[#D97745] transition-colors">
+                                <a href="{{ route('blog.show', $featuredPost->slug) }}">{{ $featuredPost->title }}</a>
+                            </h2>
 
+                            <p class="line-clamp-3 text-xs sm:text-sm leading-relaxed text-[#737373]">
+                                {{ Str::limit(strip_tags($featuredPost->content), 170) }}
+                            </p>
+                        </div>
 
-                            <!-- Nội dung -->
-
-                            <div class="flex flex-1 flex-col p-5">
-
-
-                                <!-- Thông tin -->
-
-                                <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] text-slate-400">
-
-                                    <span class="flex items-center gap-1">
-
-                                        <i data-lucide="calendar" class="h-3 w-3"></i>
-
-                                        {{ $post->created_at ? $post->created_at->format('d/m/Y') : 'N/A' }}
-
-                                    </span>
-
-
-                                    <span class="flex items-center gap-1">
-
-                                        <i data-lucide="eye" class="h-3 w-3"></i>
-
-                                        {{ number_format($post->views) }}
-
-                                    </span>
-
-                                </div>
-
-
-
-                                <!-- Tiêu đề -->
-
-                                <h3 class="mt-3 line-clamp-2 text-sm font-bold leading-snug text-slate-800 transition group-hover:text-indigo-600">
-
-                                    <a href="{{ route('blog.show', $post->slug) }}">
-
-                                        {{ $post->title }}
-
-                                    </a>
-
-                                </h3>
-
-
-
-                                <!-- Mô tả -->
-
-                                <p class="mt-2 line-clamp-3 text-xs leading-relaxed text-slate-500">
-
-                                    {{ Str::limit(strip_tags($post->content), 120) }}
-
-                                </p>
-
-
-
-                                <!-- Đọc tiếp -->
-
-                                <div class="mt-auto pt-5">
-
-                                    <a
-                                        href="{{ route('blog.show', $post->slug) }}"
-                                        class="inline-flex items-center gap-1.5 text-xs font-bold text-indigo-600 transition hover:gap-2.5 hover:text-indigo-700">
-
-                                        Đọc tiếp
-
-                                        <i data-lucide="arrow-right" class="h-3.5 w-3.5"></i>
-
-                                    </a>
-
-                                </div>
-
-
-                            </div>
-
-                        </article>
-
-
-                    @endforeach
-
-                </div>
-
-
-
-                <!-- Phân trang -->
-
-                @if($posts->hasPages())
-
-                    <div class="pt-3">
-
-                        {{ $posts->links() }}
-
+                        <div>
+                            <a href="{{ route('blog.show', $featuredPost->slug) }}"
+                                class="inline-flex items-center gap-1.5 text-xs font-semibold text-[#171717] hover:text-[#D97745] transition-colors">
+                                <span>Đọc bài viết</span>
+                                <i data-lucide="arrow-right" class="h-3.5 w-3.5"></i>
+                            </a>
+                        </div>
                     </div>
-
+                </article>
                 @endif
 
+                {{-- Editorial Grid --}}
+                @if($gridPosts->count() > 0)
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                        @foreach($gridPosts as $post)
+                            <article class="group flex flex-col overflow-hidden rounded-lg border border-[#E5E5E0] bg-white hover:border-[#171717] transition-colors">
+                                <a href="{{ route('blog.show', $post->slug) }}" class="block relative w-full h-52 sm:h-56 overflow-hidden bg-white border-b border-[#E5E5E0]">
+                                    @if($post->thumbnail)
+                                        <img src="{{ asset($post->thumbnail) }}" alt="{{ $post->title }}" class="h-full w-full object-contain p-4 transition-transform duration-500 group-hover:scale-[1.03]">
+                                    @else
+                                        <div class="flex h-full w-full items-center justify-center bg-[#F1F1EF] text-[#737373]">
+                                            <i data-lucide="newspaper" class="h-10 w-10"></i>
+                                        </div>
+                                    @endif
+                                </a>
 
+                                <div class="flex flex-1 flex-col p-5 space-y-3">
+                                    <div class="flex flex-wrap items-center gap-2 text-[11px] text-[#737373]">
+                                        @if($post->category)
+                                            <span class="font-semibold uppercase tracking-wider text-[#D97745]">
+                                                {{ $post->category->name }}
+                                            </span>
+                                            <span class="text-[#D4D4CE]">•</span>
+                                        @endif
+                                        <span>{{ $post->created_at ? $post->created_at->format('d/m/Y') : 'N/A' }}</span>
+                                        <span class="text-[#D4D4CE]">•</span>
+                                        <span>{{ number_format($post->views) }} xem</span>
+                                    </div>
+
+                                    <h3 class="line-clamp-2 text-base font-bold leading-snug text-[#171717] group-hover:text-[#D97745] transition-colors">
+                                        <a href="{{ route('blog.show', $post->slug) }}">{{ $post->title }}</a>
+                                    </h3>
+
+                                    <p class="line-clamp-3 text-xs sm:text-sm leading-relaxed text-[#737373]">
+                                        {{ Str::limit(strip_tags($post->content), 130) }}
+                                    </p>
+
+                                    <div class="mt-auto pt-2">
+                                        <a href="{{ route('blog.show', $post->slug) }}"
+                                            class="inline-flex items-center gap-1.5 text-xs font-semibold text-[#171717] hover:text-[#D97745] transition-colors">
+                                            <span>Đọc tiếp</span>
+                                            <i data-lucide="arrow-right" class="h-3.5 w-3.5"></i>
+                                        </a>
+                                    </div>
+                                </div>
+                            </article>
+                        @endforeach
+                    </div>
+                @endif
+
+                {{-- Pagination --}}
+                @if($posts->hasPages())
+                    <div class="pt-4">
+                        {{ $posts->links() }}
+                    </div>
+                @endif
 
             @else
-
-
-                <!-- Không có bài viết -->
-
-                <div class="rounded-2xl border border-slate-200 bg-white px-6 py-14 text-center shadow-sm">
-
-                    <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600">
-
-                        <i data-lucide="newspaper" class="h-8 w-8"></i>
-
+                <div class="rounded-lg border border-[#E5E5E0] bg-white px-6 py-16 text-center">
+                    <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-full border border-[#E5E5E0] bg-[#F1F1EF] text-[#171717]">
+                        <i data-lucide="newspaper" class="h-6 w-6"></i>
                     </div>
-
-
-                    <h3 class="mt-5 text-lg font-black text-slate-800">
-
-                        Chưa có bài viết nào!
-
-                    </h3>
-
-
-                    <p class="mx-auto mt-2 max-w-sm text-xs leading-relaxed text-slate-500">
-
-                        Hiện tại chưa có bài viết tin tức nào được đăng tải.
-                        Vui lòng quay lại sau.
-
+                    <h3 class="mt-4 text-lg font-bold text-[#171717]">Chưa có bài viết nào</h3>
+                    <p class="mx-auto mt-1.5 max-w-sm text-xs sm:text-sm leading-relaxed text-[#737373]">
+                        Hiện tại chưa có bài viết phù hợp. Vui lòng thử lại với từ khóa khác.
                     </p>
-
-
                     @if(request()->anyFilled(['q', 'category']))
-
-                        <a
-                            href="{{ route('blog') }}"
-                            class="mt-5 inline-flex items-center gap-2 rounded-xl bg-indigo-50 px-4 py-2.5 text-xs font-bold text-indigo-600 transition hover:bg-indigo-100">
-
+                        <a href="{{ route('blog') }}"
+                            class="mt-5 inline-flex items-center gap-2 rounded-md bg-[#171717] hover:bg-[#D97745] px-5 py-2.5 text-xs font-semibold text-white transition-colors">
                             <i data-lucide="rotate-ccw" class="h-3.5 w-3.5"></i>
-
-                            Xóa bộ lọc
-
+                            <span>Xóa bộ lọc</span>
                         </a>
-
                     @endif
-
                 </div>
-
-
             @endif
-
-
         </div>
 
     </div>
 
 </div>
 
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const urlParams = new URLSearchParams(window.location.search);
+    const apiUrl = '/api/client/news' + (urlParams.toString() ? '?' + urlParams.toString() : '');
+
+    fetch(apiUrl, {
+        headers: { 'Accept': 'application/json' }
+    })
+    .then(res => res.json())
+    .then(data => {
+        console.log('[API Client News List]', data);
+    })
+    .catch(err => {
+        console.warn('Lỗi API Tin tức:', err);
+    });
+});
+</script>
 @endsection

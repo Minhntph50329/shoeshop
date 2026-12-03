@@ -22,6 +22,8 @@ use App\Http\Controllers\Client\WishlistController;
 use App\Http\Controllers\Client\CompareController;
 use App\Http\Controllers\Client\ProfileController;
 use App\Http\Controllers\Client\BlogController;
+use App\Http\Controllers\Client\PolicyController;
+use App\Http\Controllers\Client\SearchController;
 use App\Http\Controllers\Client\OrderController as ClientOrderController;
 
 /*
@@ -105,6 +107,14 @@ Route::middleware('maintenance')->group(function () {
     Route::post('/contact', [\App\Http\Controllers\Client\ContactController::class, 'store'])->name('contact.store');
     Route::get('/my-contacts', [\App\Http\Controllers\Client\ContactController::class, 'myContacts'])->middleware('auth')->name('my-contacts');
 
+    // Policy Routes
+    Route::get('/chinh-sach-doi-tra', [PolicyController::class, 'returns'])->name('policy.returns');
+    Route::get('/chinh-sach-bao-hanh', [PolicyController::class, 'warranty'])->name('policy.warranty');
+    Route::get('/dieu-khoan-su-dung', [PolicyController::class, 'terms'])->name('policy.terms');
+
+    // Live Search Suggest Route
+    Route::get('/search/suggest', [SearchController::class, 'suggest'])->name('search.suggest');
+
 });
 
 
@@ -126,11 +136,9 @@ Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
     Route::delete('/products/{id}/force-delete', [ProductController::class, 'forceDelete'])->name('products.forceDelete');
     Route::resource('products', ProductController::class);
 
-    // Brands (Soft Deletes + Resource)
+    // Brands (Soft Deletes + Resource qua API)
     Route::get('/brand/trash', [BrandController::class, 'trash'])->name('brand.trash');
-    Route::post('/brand/{id}/restore', [BrandController::class, 'restore'])->name('brand.restore');
-    Route::delete('/brand/{id}/force-delete', [BrandController::class, 'forceDelete'])->name('brand.forceDelete');
-    Route::resource('brand', BrandController::class);
+    Route::resource('brand', BrandController::class)->only(['index', 'create', 'show', 'edit']);
 
     // Categories (Soft Deletes + Resource)
     Route::get('/category/trash', [CategoryController::class, 'trash'])->name('category.trash');
@@ -138,39 +146,26 @@ Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
     Route::delete('/category/{id}/force-delete', [CategoryController::class, 'forceDelete'])->name('category.forceDelete');
     Route::resource('category', CategoryController::class);
 
-    // Attributes (Soft Deletes + Values + Resource)
+    // Attributes (Soft Deletes + Values + Resource qua API)
     Route::get('/attributes/trash', [AttributeController::class, 'trash'])->name('attributes.trash');
-    Route::post('/attributes/{id}/restore', [AttributeController::class, 'restore'])->name('attributes.restore');
-    Route::delete('/attributes/{id}/force-delete', [AttributeController::class, 'forceDelete'])->name('attributes.forceDelete');
-    Route::post('/attributes/{attribute}/values', [AttributeController::class, 'storeValue'])->name('attributes.values.store');
-    Route::delete('/attributes/values/{id}', [AttributeController::class, 'destroyValue'])->name('attributes.values.destroy');
     Route::get('/attributes/values/trash', [AttributeController::class, 'valueTrash'])->name('attributes.values.trash');
-    Route::post('/attributes/values/{id}/restore', [AttributeController::class, 'valueRestore'])->name('attributes.values.restore');
-    Route::delete('/attributes/values/{id}/force-delete', [AttributeController::class, 'valueForceDelete'])->name('attributes.values.forceDelete');
-    Route::resource('attributes', AttributeController::class);
+    Route::get('/attributes', [AttributeController::class, 'index'])->name('attributes.index');
 
-    // Orders
+    // Orders (Views handled here, mutations handled by API)
     Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
     Route::get('/orders/{id}', [OrderController::class, 'show'])->name('orders.show');
-    Route::post('/orders/{id}/status', [OrderController::class, 'updateStatus'])->name('orders.updateStatus');
-    Route::post('/orders/{id}/update-address', [OrderController::class, 'updateAddress'])->name('orders.updateAddress');
 
-    // Refund Management
+    // Refund Management (Views rendered via Web Controller, mutations handled by RESTful API)
     Route::get('/refunds', [\App\Http\Controllers\Admin\RefundController::class, 'index'])->name('refunds.index');
     Route::get('/refunds/{id}', [\App\Http\Controllers\Admin\RefundController::class, 'show'])->name('refunds.show');
-    Route::post('/refunds/{id}/action', [\App\Http\Controllers\Admin\RefundController::class, 'handleAction'])->name('refunds.action');
 
     // Shipping Rates
     Route::get('/shipping-rates', [\App\Http\Controllers\Admin\ShippingRateController::class, 'index'])->name('shipping-rates.index');
     Route::post('/shipping-rates', [\App\Http\Controllers\Admin\ShippingRateController::class, 'store'])->name('shipping-rates.store');
 
-    // Customers (Users Management: CRUD + Soft Delete + Trash + Restore + Force Delete)
+    // Customers (Views rendered via Web Controller, mutations handled by RESTful API)
     Route::get('/customers/trash', [CustomerController::class, 'trash'])->name('customers.trash');
-    Route::post('/customers/{id}/restore', [CustomerController::class, 'restore'])->name('customers.restore');
-    Route::delete('/customers/{id}/force-delete', [CustomerController::class, 'forceDelete'])->name('customers.forceDelete');
-    Route::put('/customers/{id}/toggle-status', [CustomerController::class, 'toggleStatus'])->name('customers.toggle');
-    Route::put('/customers/{id}/role', [CustomerController::class, 'updateRole'])->name('customers.updateRole');
-    Route::resource('customers', CustomerController::class);
+    Route::resource('customers', CustomerController::class)->only(['index', 'create', 'show', 'edit']);
 
     // Staffs (Super Admin, Admin, Staff Management: CRUD + Soft Delete + Trash + Restore + Force Delete)
     Route::get('/staffs/trash', [StaffController::class, 'trash'])->name('staffs.trash');

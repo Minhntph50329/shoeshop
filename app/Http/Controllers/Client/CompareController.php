@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Product;
 use App\Models\ProductVariant;
+use Illuminate\Support\Facades\Auth;
 
 class CompareController extends Controller
 {
@@ -134,6 +135,18 @@ class CompareController extends Controller
      */
     public function add(Request $request, $id)
     {
+        // Yêu cầu đăng nhập trước khi thêm sản phẩm vào so sánh
+        if (!Auth::check()) {
+            if ($request->wantsJson() || $request->ajax()) {
+                return response()->json([
+                    'status' => 'error',
+                    'message' => 'Vui lòng đăng nhập để thêm sản phẩm vào danh sách so sánh.',
+                    'redirect' => route('login'),
+                ], 401);
+            }
+            return redirect()->route('login')->with('error', 'Vui lòng đăng nhập để thêm sản phẩm vào danh sách so sánh.');
+        }
+
         $product = Product::with('variants')->findOrFail($id);
         
         $variantId = $request->input('variant_id');

@@ -66,7 +66,9 @@ class CheckoutController extends Controller
         $addresses    = $allAddresses->where('is_default', true)->first()
                      ?? $allAddresses->first();
 
-        return view('client.checkout.index', compact('cart', 'payments', 'addresses', 'allAddresses', 'user'));
+        $allowNationalShipping = \App\Models\Setting::get('allow_national_shipping', '1') == '1';
+
+        return view('client.checkout.index', compact('cart', 'payments', 'addresses', 'allAddresses', 'user', 'allowNationalShipping'));
     }
 
     /**
@@ -74,7 +76,8 @@ class CheckoutController extends Controller
      */
     public function createAddress()
     {
-        return view('client.checkout.create-address');
+        $allowNationalShipping = \App\Models\Setting::get('allow_national_shipping', '1') == '1';
+        return view('client.checkout.create-address', compact('allowNationalShipping'));
     }
 
     /**
@@ -135,6 +138,11 @@ class CheckoutController extends Controller
 
         $shippingService = app(\App\Services\ShippingService::class);
         $province = $request->input('province', 'Hà Nội'); // Fallback to Hanoi if not provided
+
+        if (!$shippingService->isShippingAllowed($province)) {
+            return redirect()->back()->with('error', 'Hiện tại cửa hàng chỉ hỗ trợ giao hàng tại khu vực Hà Nội. Vui lòng chọn địa chỉ nhận hàng tại Hà Nội.');
+        }
+
         $baseShippingFee = $shippingService->calculateFee($province);
         
         $freeShippingMin = (int) \App\Models\Setting::get('free_shipping_min', 500000);
@@ -148,15 +156,20 @@ class CheckoutController extends Controller
 
         // Apply coupon
         if ($request->filled('coupon_code')) {
-            $coupon = Coupon::where('code', $request->coupon_code)->first();
-            if ($coupon && $coupon->isValid()) {
-                if ($coupon->discount_type === 'percent') {
-                    $discountAmount = $subtotal * ($coupon->discount_value / 100);
-                } else {
-                    $discountAmount = min($coupon->discount_value, $subtotal);
-                }
-                $couponId = $coupon->id;
+            $couponCode = trim($request->coupon_code);
+            $coupon = Coupon::where('code', $couponCode)->first();
+            if (!$coupon) {
+                return back()->withInput()->with('error', 'Mã giảm giá không tồn tại. Vui lòng kiểm tra lại hoặc xóa mã trước khi đặt hàng.');
             }
+            if (!$coupon->isValid()) {
+                return back()->withInput()->with('error', 'Mã giảm giá đã hết hạn, bị vô hiệu hóa hoặc đã vượt quá lượt sử dụng. Vui lòng kiểm tra lại hoặc xóa mã trước khi đặt hàng.');
+            }
+            if ($coupon->discount_type === 'percent') {
+                $discountAmount = $subtotal * ($coupon->discount_value / 100);
+            } else {
+                $discountAmount = min($coupon->discount_value, $subtotal);
+            }
+            $couponId = $coupon->id;
         }
 
         DB::beginTransaction();
@@ -454,6 +467,14 @@ class CheckoutController extends Controller
         $province = $request->input('province');
         if (!$province) {
             return response()->json(['success' => false, 'message' => 'Vui lòng chọn tỉnh/thành.']);
+        }
+
+        if (!$shippingService->isShippingAllowed($province)) {
+            return response()->json([
+                'success' => false,
+                'not_allowed' => true,
+                'message' => 'Hiện tại cửa hàng chỉ hỗ trợ giao hàng tại khu vực Hà Nội. Vui lòng chọn địa chỉ nhận hàng tại Hà Nội.',
+            ], 422);
         }
 
         $fee = $shippingService->calculateFee($province);

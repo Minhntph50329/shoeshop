@@ -53,6 +53,11 @@ class Product extends Model
         return $this->hasMany(ProductVariant::class);
     }
 
+    public function orderItems()
+    {
+        return $this->hasMany(OrderItem::class);
+    }
+
     public function images()
     {
         return $this->hasMany(ProductImage::class);
@@ -96,6 +101,11 @@ class Product extends Model
     public function getReviewsCountAttribute()
     {
         return $this->activeReviews()->count();
+    }
+
+    public function wishlists()
+    {
+        return $this->hasMany(Wishlist::class);
     }
 }
 

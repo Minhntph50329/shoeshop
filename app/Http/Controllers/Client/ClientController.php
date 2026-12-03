@@ -34,23 +34,37 @@ class ClientController extends Controller
             ->get();
 
         $latestProducts = Product::where('status', 'active')
-            ->with(['brand', 'categories'])
+            ->with(['brand', 'categories', 'activeReviews'])
             ->latest()
             ->take(8)
             ->get();
 
         $discountProducts = Product::where('status', 'active')
             ->where('discount', '>', 0)
-            ->with(['brand', 'categories'])
+            ->with(['brand', 'categories', 'activeReviews'])
             ->latest()
             ->take(8)
             ->get();
+
+        $latestNews = \App\Models\BlogPost::where('is_active', '!=', 0)
+            ->with(['category', 'author'])
+            ->latest()
+            ->take(4)
+            ->get();
+
+        $blogCategories = \App\Models\BlogCategory::where('is_active', true)
+            ->withCount(['posts' => function($q) {
+                $q->where('is_active', '!=', 0);
+            }])
+            ->get()
+            ->filter(fn($c) => $c->posts_count > 0)
+            ->values();
 
         $wishlistIds = Auth::check()
             ? Wishlist::where('user_id', Auth::id())->pluck('product_id')->toArray()
             : [];
 
-        return view('client.home', compact('banners', 'categories', 'brands', 'latestProducts', 'discountProducts', 'wishlistIds'));
+        return view('client.home', compact('banners', 'categories', 'brands', 'latestProducts', 'discountProducts', 'wishlistIds', 'latestNews', 'blogCategories'));
     }
 
     /**
@@ -58,7 +72,7 @@ class ClientController extends Controller
      */
     public function shop(Request $request)
     {
-        $query = Product::where('status', 'active')->with(['brand', 'categories']);
+        $query = Product::where('status', 'active')->with(['brand', 'categories', 'activeReviews']);
 
         // Tìm kiếm theo từ khóa
         if ($request->filled('q')) {
@@ -69,16 +83,29 @@ class ClientController extends Controller
             });
         }
 
-        // Lọc theo danh mục (ID hoặc Slug)
+        // Lọc theo danh mục (ID hoặc Slug, bao gồm cả danh mục con)
         if ($request->filled('category')) {
             $catParam = $request->category;
-            $query->whereHas('categories', function($q) use ($catParam) {
-                if (is_numeric($catParam)) {
-                    $q->where('categories.id', $catParam);
-                } else {
-                    $q->where('categories.slug', $catParam);
-                }
-            });
+            $targetCat = is_numeric($catParam)
+                ? Category::find($catParam)
+                : Category::where('slug', $catParam)->first();
+
+            if ($targetCat) {
+                $categoryIds = Category::where('id', $targetCat->id)
+                    ->orWhere('parent_id', $targetCat->id)
+                    ->pluck('id');
+                $query->whereHas('categories', function($q) use ($categoryIds) {
+                    $q->whereIn('categories.id', $categoryIds);
+                });
+            } else {
+                $query->whereHas('categories', function($q) use ($catParam) {
+                    if (is_numeric($catParam)) {
+                        $q->where('categories.id', $catParam);
+                    } else {
+                        $q->where('categories.slug', $catParam);
+                    }
+                });
+            }
         }
 
         // Lọc theo thương hiệu (ID hoặc Slug)
@@ -100,6 +127,49 @@ class ClientController extends Controller
         if ($request->filled('max_price')) {
             $query->where('price', '<=', $request->max_price);
         }
+
+        // Lọc theo kích thước (Size)
+        if ($request->filled('size')) {
+            $sizeParams = is_array($request->size) ? $request->size : explode(',', $request->size);
+            $sizeParams = array_filter(array_map('trim', $sizeParams));
+            if (!empty($sizeParams)) {
+                $query->whereHas('variants', function ($qv) use ($sizeParams) {
+                    $qv->where('is_active', true)
+                       ->whereNull('deleted_at')
+                       ->whereHas('attributeValues', function ($qa) use ($sizeParams) {
+                           $qa->where(function($sub) use ($sizeParams) {
+                               foreach ($sizeParams as $s) {
+                                   $sub->orWhere('attribute_values.value', (string) $s)
+                                       ->orWhere('attribute_values.id', (string) $s);
+                               }
+                           });
+                       });
+                });
+            }
+        }
+
+        // Lọc theo màu sắc (Color) dựa trên bảng biến thể sản phẩm (product_variants)
+        if ($request->filled('color')) {
+            $colorParams = is_array($request->color) ? $request->color : explode(',', $request->color);
+            $colorParams = array_filter(array_map('trim', $colorParams));
+            if (!empty($colorParams)) {
+                $query->whereHas('variants', function ($qv) use ($colorParams) {
+                    $qv->where('is_active', true)
+                       ->whereNull('deleted_at')
+                       ->whereHas('attributeValues', function ($qa) use ($colorParams) {
+                           $qa->where(function($sub) use ($colorParams) {
+                               foreach ($colorParams as $c) {
+                                   $sub->orWhere('attribute_values.value', (string) $c)
+                                       ->orWhere('attribute_values.id', (string) $c);
+                               }
+                           });
+                       });
+                });
+            }
+        }
+
+        // Đảm bảo không trùng sản phẩm
+        $query->distinct();
 
         // Sắp xếp
         $sort = $request->input('sort', 'latest');
@@ -134,11 +204,88 @@ class ClientController extends Controller
             ->withCount('products')
             ->get();
 
+        // Danh sách màu & kích thước: chỉ lấy những màu/size thực sự tồn tại trong các biến thể sản phẩm đang được hiển thị
+        $productQueryForAttrs = Product::where('status', 'active');
+        if ($request->filled('q')) {
+            $keyword = trim($request->q);
+            $productQueryForAttrs->where(function($q) use ($keyword) {
+                $q->where('name', 'like', "%{$keyword}%")
+                  ->orWhere('sku', 'like', "%{$keyword}%");
+            });
+        }
+        if ($request->filled('category')) {
+            $catParam = $request->category;
+            $targetCat = is_numeric($catParam)
+                ? Category::find($catParam)
+                : Category::where('slug', $catParam)->first();
+
+            if ($targetCat) {
+                $categoryIds = Category::where('id', $targetCat->id)
+                    ->orWhere('parent_id', $targetCat->id)
+                    ->pluck('id');
+                $productQueryForAttrs->whereHas('categories', function($q) use ($categoryIds) {
+                    $q->whereIn('categories.id', $categoryIds);
+                });
+            } else {
+                $productQueryForAttrs->whereHas('categories', function($q) use ($catParam) {
+                    if (is_numeric($catParam)) {
+                        $q->where('categories.id', $catParam);
+                    } else {
+                        $q->where('categories.slug', $catParam);
+                    }
+                });
+            }
+        }
+        if ($request->filled('brand')) {
+            $brandParam = $request->brand;
+            if (is_numeric($brandParam)) {
+                $productQueryForAttrs->where('brand_id', $brandParam);
+            } else {
+                $productQueryForAttrs->whereHas('brand', function($q) use ($brandParam) {
+                    $q->where('slug', $brandParam);
+                });
+            }
+        }
+        if ($request->filled('min_price')) {
+            $productQueryForAttrs->where('price', '>=', $request->min_price);
+        }
+        if ($request->filled('max_price')) {
+            $productQueryForAttrs->where('price', '<=', $request->max_price);
+        }
+
+        $activeProductIds = $productQueryForAttrs->pluck('id');
+
+        $sizes = \App\Models\AttributeValue::whereHas('attribute', function($q) {
+            $q->where('name', 'like', '%size%')
+              ->orWhere('name', 'like', '%kích thước%');
+        })
+        ->whereHas('variants', function($qv) use ($activeProductIds) {
+            $qv->where('is_active', true)
+               ->whereNull('deleted_at')
+               ->whereIn('product_id', $activeProductIds);
+        })
+        ->distinct()
+        ->orderBy('value')
+        ->get();
+
+        $colors = \App\Models\AttributeValue::whereHas('attribute', function($q) {
+            $q->where('name', 'like', '%màu%')
+              ->orWhere('name', 'like', '%color%');
+        })
+        ->whereHas('variants', function($qv) use ($activeProductIds) {
+            $qv->where('is_active', true)
+               ->whereNull('deleted_at')
+               ->whereIn('product_id', $activeProductIds);
+        })
+        ->distinct()
+        ->orderBy('value')
+        ->get();
+
         $wishlistIds = Auth::check()
             ? Wishlist::where('user_id', Auth::id())->pluck('product_id')->toArray()
             : [];
 
-        return view('client.products.index', compact('products', 'categories', 'brands', 'wishlistIds'));
+        return view('client.products.index', compact('products', 'categories', 'brands', 'wishlistIds', 'sizes', 'colors'));
     }
 
     /**

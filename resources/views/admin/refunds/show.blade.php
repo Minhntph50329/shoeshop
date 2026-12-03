@@ -18,17 +18,8 @@
         </a>
     </div>
 
-    {{-- Alerts --}}
-    @if(session('success'))
-        <div class="p-4 bg-emerald-50 border border-emerald-200 text-emerald-700 rounded-xl text-xs flex items-center gap-2">
-            <i data-lucide="check-circle" class="w-5 h-5"></i> {{ session('success') }}
-        </div>
-    @endif
-    @if(session('error'))
-        <div class="p-4 bg-rose-50 border border-rose-200 text-rose-700 rounded-xl text-xs flex items-center gap-2">
-            <i data-lucide="alert-circle" class="w-5 h-5"></i> {{ session('error') }}
-        </div>
-    @endif
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
     <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
 
@@ -97,7 +88,6 @@
                     @foreach($refund->items as $item)
                         @php
                             $variant = $item->productVariant;
-                            // Ưu tiên: ảnh biến thể > ảnh sản phẩm > placeholder
                             if ($variant && $variant->image) {
                                 $img = asset($variant->image);
                             } elseif ($item->product && $item->product->images->first()) {
@@ -105,7 +95,6 @@
                             } else {
                                 $img = 'https://placehold.co/80x80/f1f5f9/94a3b8?text=No+Img';
                             }
-                            // Lấy tên thuộc tính biến thể (VD: Xanh, 42)
                             $variantAttributes = $variant ? $variant->attributeValues->map(fn($av) => $av->value)->implode(', ') : null;
                         @endphp
                         <div class="flex items-center gap-4 px-6 py-4">
@@ -164,61 +153,60 @@
                 </div>
             </div>
 
-            {{-- State Machine Actions --}}
+            {{-- State Machine Actions (API Driven) --}}
             @if(in_array($refund->status, [\App\Models\Refund::STATUS_PENDING, \App\Models\Refund::STATUS_APPROVED]))
                 <div class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden p-5 space-y-4">
                     <h3 class="font-bold text-sm text-slate-800 border-b border-slate-100 pb-2">Xử lý yêu cầu</h3>
-                    
-                    @if($refund->status === \App\Models\Refund::STATUS_PENDING)
-                        <form action="{{ route('admin.refunds.action', $refund->id) }}" method="POST" class="space-y-4">
-                            @csrf
-                            <input type="hidden" name="action" id="action-input" value="approve">
 
+                    {{-- Pending State: Approve or Reject --}}
+                    @if($refund->status === \App\Models\Refund::STATUS_PENDING)
+                        <div class="space-y-4">
                             <div class="space-y-1">
                                 <label class="text-[10px] font-bold text-slate-500 uppercase tracking-wide">Phản hồi của Admin (Bắt buộc nếu Từ chối)</label>
-                                <textarea name="aadmin_reason" rows="3" placeholder="Lý do từ chối hoặc lời nhắn gửi đến khách hàng..."
+                                <textarea id="aadmin_reason" rows="3" placeholder="Lý do từ chối hoặc lời nhắn gửi đến khách hàng..."
                                           class="w-full text-xs border border-slate-200 rounded-xl px-3 py-2 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 outline-none resize-none"></textarea>
+                                <p id="reason-error" class="text-xs text-rose-500 mt-1 hidden"></p>
                             </div>
 
                             <div class="grid grid-cols-2 gap-2">
-                                <button type="submit" onclick="setAction('reject')"
-                                        class="py-2 px-3 border border-red-200 text-red-600 rounded-xl text-xs font-bold hover:bg-red-50 transition text-center">
-                                    Từ chối
+                                <button type="button" id="btn-reject" onclick="window.handleRefundAction('reject')"
+                                        class="py-2 px-3 border border-red-200 text-red-600 rounded-xl text-xs font-bold hover:bg-red-50 transition text-center flex items-center justify-center gap-1">
+                                    <i data-lucide="x-circle" class="w-3.5 h-3.5"></i>
+                                    <span>Từ chối</span>
                                 </button>
-                                <button type="submit" onclick="setAction('approve')"
-                                        class="py-2 px-3 bg-indigo-600 text-white rounded-xl text-xs font-bold hover:bg-indigo-700 transition text-center shadow-lg shadow-indigo-100">
-                                    Phê duyệt
+                                <button type="button" id="btn-approve" onclick="window.handleRefundAction('approve')"
+                                        class="py-2 px-3 bg-indigo-600 text-white rounded-xl text-xs font-bold hover:bg-indigo-700 transition text-center shadow-lg shadow-indigo-100 flex items-center justify-center gap-1">
+                                    <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                                    <span>Phê duyệt</span>
                                 </button>
                             </div>
-                        </form>
+                        </div>
                     @endif
 
+                    {{-- Approved State: Complete (Restock & Refund) --}}
                     @if($refund->status === \App\Models\Refund::STATUS_APPROVED)
-                        <form action="{{ route('admin.refunds.action', $refund->id) }}" method="POST" enctype="multipart/form-data" class="space-y-4"
-                              onsubmit="return confirm('Bạn xác nhận đã nhận lại hàng và hoàn tiền cho khách hàng thành công?')">
-                            @csrf
-                            <input type="hidden" name="action" value="complete">
-                            
+                        <div class="space-y-4">
                             <div class="space-y-1">
                                 <label class="text-[10px] font-bold text-slate-500 uppercase tracking-wide">Ảnh giao dịch hoàn tiền</label>
-                                <input type="file" name="img_refunded_money" accept="image/*"
+                                <input type="file" id="img_refunded_money" accept="image/*"
                                        class="w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100">
                             </div>
 
-                            <div class="p-3 bg-blue-50 border border-blue-100 text-blue-800 rounded-xl text-xs">
-                                <strong>Lưu ý:</strong> Xác nhận này sẽ tự động chuyển trạng thái đơn hàng thành <strong>Hoàn tiền</strong>, cập nhật số lượng tồn kho sản phẩm, và gửi email thông báo cho khách hàng.
+                            <div class="p-3 bg-blue-50 border border-blue-100 text-blue-800 rounded-xl text-xs leading-relaxed">
+                                <strong>Lưu ý quan trọng:</strong> Xác nhận này sẽ chuyển trạng thái đơn hàng thành <strong>Hoàn tiền</strong>, cập nhật số lượng tồn kho sản phẩm, và gửi email thông báo cho khách hàng.
                             </div>
 
-                            <button type="submit"
-                                    class="w-full py-2.5 bg-emerald-600 text-white rounded-xl text-xs font-bold hover:bg-emerald-700 transition text-center shadow-lg shadow-emerald-100">
-                                Xác nhận hoàn thành
+                            <button type="button" id="btn-complete" onclick="window.handleRefundAction('complete')"
+                                    class="w-full py-2.5 bg-emerald-600 text-white rounded-xl text-xs font-bold hover:bg-emerald-700 transition text-center shadow-lg shadow-emerald-100 flex items-center justify-center gap-1.5">
+                                <i data-lucide="check-circle" class="w-4 h-4"></i>
+                                <span>Xác nhận hoàn thành</span>
                             </button>
-                        </form>
+                        </div>
                     @endif
                 </div>
             @endif
 
-            {{-- Logs/Admin feedback history display --}}
+            {{-- Logs / Admin feedback history display --}}
             @if($refund->status === \App\Models\Refund::STATUS_REJECTED || $refund->status === \App\Models\Refund::STATUS_COMPLETED)
                 <div class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden p-5 space-y-4">
                     <h3 class="font-bold text-sm text-slate-800 border-b border-slate-100 pb-2">Lịch sử phản hồi</h3>
@@ -247,8 +235,117 @@
 </div>
 
 <script>
-    function setAction(actionVal) {
-        document.getElementById('action-input').value = actionVal;
+(function() {
+    const REFUND_ID = {{ $refund->id }};
+    const API_ACTION_URL = "{{ url('/api/refunds') }}/" + REFUND_ID + "/action";
+    const CSRF_TOKEN = '{{ csrf_token() }}';
+
+    window.showToast = function(type, message) {
+        const container = document.getElementById('toast-container');
+        if (!container) return;
+        const toast = document.createElement('div');
+        toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg border text-xs font-semibold transition-all duration-300 transform translate-y-2 opacity-0 ${
+            type === 'success' ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-rose-50 border-rose-200 text-rose-800'
+        }`;
+        const iconName = type === 'success' ? 'check-circle' : 'alert-circle';
+        toast.innerHTML = `<i data-lucide="${iconName}" class="w-4 h-4 shrink-0"></i><span>${message}</span>`;
+        container.appendChild(toast);
+        if (window.lucide) lucide.createIcons();
+
+        setTimeout(() => toast.classList.remove('translate-y-2', 'opacity-0'), 10);
+        setTimeout(() => {
+            toast.classList.add('opacity-0', 'translate-y-2');
+            setTimeout(() => toast.remove(), 300);
+        }, 3500);
+    };
+
+    function setLoading(btn, loading, defaultText) {
+        if (!btn) return;
+        const span = btn.querySelector('span');
+        btn.disabled = loading;
+        btn.style.opacity = loading ? '0.6' : '';
+        btn.style.cursor = loading ? 'not-allowed' : '';
+        if (span) span.textContent = loading ? 'Đang xử lý...' : defaultText;
     }
+
+    window.handleRefundAction = async function(action) {
+        const reasonEl = document.getElementById('aadmin_reason');
+        const reasonError = document.getElementById('reason-error');
+        const reason = reasonEl ? reasonEl.value.trim() : '';
+
+        if (reasonError) {
+            reasonError.textContent = '';
+            reasonError.classList.add('hidden');
+        }
+
+        if (action === 'reject') {
+            if (!reason) {
+                if (reasonError) {
+                    reasonError.textContent = 'Vui lòng cung cấp lý do từ chối yêu cầu trả hàng.';
+                    reasonError.classList.remove('hidden');
+                }
+                if (reasonEl) reasonEl.focus();
+                return;
+            }
+            if (!confirm('Bạn có chắc chắn muốn TỪ CHỐI yêu cầu trả hàng này?')) return;
+        } else if (action === 'approve') {
+            if (!confirm('Bạn có chắc chắn muốn PHÊ DUYỆT yêu cầu trả hàng?')) return;
+        } else if (action === 'complete') {
+            if (!confirm('Bạn xác nhận đã nhận lại hàng và hoàn tiền cho khách hàng thành công?')) return;
+        }
+
+        const btnApprove = document.getElementById('btn-approve');
+        const btnReject = document.getElementById('btn-reject');
+        const btnComplete = document.getElementById('btn-complete');
+
+        if (action === 'approve') setLoading(btnApprove, true, 'Phê duyệt');
+        if (action === 'reject') setLoading(btnReject, true, 'Từ chối');
+        if (action === 'complete') setLoading(btnComplete, true, 'Xác nhận hoàn thành');
+
+        const formData = new FormData();
+        formData.append('action', action);
+        if (reason) formData.append('aadmin_reason', reason);
+
+        const imgInput = document.getElementById('img_refunded_money');
+        if (imgInput && imgInput.files[0]) {
+            formData.append('img_refunded_money', imgInput.files[0]);
+        }
+
+        try {
+            const res = await fetch(API_ACTION_URL, {
+                method: 'POST',
+                headers: {
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': CSRF_TOKEN
+                },
+                body: formData
+            });
+
+            const json = await res.json();
+
+            if (json.success) {
+                showToast('success', json.message || 'Thao tác thành công!');
+                setTimeout(() => {
+                    window.location.reload();
+                }, 1200);
+            } else {
+                if (action === 'approve') setLoading(btnApprove, false, 'Phê duyệt');
+                if (action === 'reject') setLoading(btnReject, false, 'Từ chối');
+                if (action === 'complete') setLoading(btnComplete, false, 'Xác nhận hoàn thành');
+
+                if (res.status === 422 && json.errors && json.errors.aadmin_reason && reasonError) {
+                    reasonError.textContent = json.errors.aadmin_reason[0];
+                    reasonError.classList.remove('hidden');
+                }
+                showToast('error', json.message || 'Có lỗi xảy ra khi xử lý yêu cầu.');
+            }
+        } catch (err) {
+            if (action === 'approve') setLoading(btnApprove, false, 'Phê duyệt');
+            if (action === 'reject') setLoading(btnReject, false, 'Từ chối');
+            if (action === 'complete') setLoading(btnComplete, false, 'Xác nhận hoàn thành');
+            showToast('error', 'Lỗi kết nối đến máy chủ.');
+        }
+    };
+})();
 </script>
 @endsection

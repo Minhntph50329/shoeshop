@@ -29,17 +29,8 @@ $csColors = $cs && isset($statusColors[$cs->id]) ? $statusColors[$cs->id] : ['bg
         </a>
     </div>
 
-    {{-- Alerts --}}
-    @if(session('success'))
-        <div class="p-4 bg-emerald-50 border border-emerald-200 text-emerald-700 rounded-xl text-xs flex items-center gap-2">
-            <i data-lucide="check-circle" class="w-5 h-5"></i> {{ session('success') }}
-        </div>
-    @endif
-    @if(session('error'))
-        <div class="p-4 bg-red-50 border border-red-200 text-red-700 rounded-xl text-xs flex items-center gap-2">
-            <i data-lucide="alert-circle" class="w-5 h-5"></i> {{ session('error') }}
-        </div>
-    @endif
+    {{-- Toast notification (API-driven) --}}
+    <div id="order-toast" class="hidden fixed top-5 right-5 z-50 max-w-sm w-full"></div>
 
     <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
 
@@ -229,19 +220,17 @@ $csColors = $cs && isset($statusColors[$cs->id]) ? $statusColors[$cs->id] : ['bg
         {{-- RIGHT COLUMN (1/3) --}}
         <div class="space-y-6">
 
-            {{-- Update Status --}}
+            {{-- Update Status (API) --}}
             <div class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
                 <div class="px-6 py-4 border-b border-slate-100 flex items-center gap-2">
                     <i data-lucide="refresh-ccw" class="w-4 h-4 text-slate-400"></i>
                     <h3 class="font-bold text-sm text-slate-800">Cập nhật trạng thái</h3>
                 </div>
                 <div class="p-5">
-                    <form action="{{ route('admin.orders.updateStatus', $order->id) }}" method="POST" class="space-y-4">
-                        @csrf
-                        @method('POST')
+                    <div class="space-y-4">
                         <div>
                             <label class="block text-xs font-semibold text-slate-600 mb-1.5">Trạng thái mới</label>
-                            <select name="status_id"
+                            <select id="status-select"
                                 class="w-full py-2.5 px-3 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition bg-white">
                                 @foreach($allStatuses as $status)
                                     <option value="{{ $status->id }}" {{ $cs && $cs->id == $status->id ? 'selected' : '' }}>
@@ -252,16 +241,42 @@ $csColors = $cs && isset($statusColors[$cs->id]) ? $statusColors[$cs->id] : ['bg
                         </div>
                         <div>
                             <label class="block text-xs font-semibold text-slate-600 mb-1.5">Ghi chú (tuỳ chọn)</label>
-                            <textarea name="note" rows="3" placeholder="Nhập ghi chú..."
+                            <textarea id="status-note" rows="3" placeholder="Nhập ghi chú..."
                                 class="w-full py-2.5 px-3 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition resize-none"></textarea>
                         </div>
-                        <button type="submit"
+                        <button id="btn-update-status"
                             class="w-full py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold shadow-lg shadow-indigo-200 transition flex items-center justify-center gap-2">
-                            <i data-lucide="save" class="w-4 h-4"></i> Cập nhật trạng thái
+                            <i data-lucide="save" class="w-4 h-4"></i>
+                            <span>Cập nhật trạng thái</span>
                         </button>
-                    </form>
+                    </div>
                 </div>
             </div>
+
+            {{-- Cancel Order (show only when status allows) --}}
+            @if($cs && !in_array($cs->id, [4, 5, 6, 7, 8, 10]))
+            <div class="bg-white rounded-2xl border border-red-100 shadow-sm overflow-hidden" id="cancel-order-card">
+                <div class="px-6 py-4 border-b border-red-100 flex items-center gap-2">
+                    <i data-lucide="x-circle" class="w-4 h-4 text-red-400"></i>
+                    <h3 class="font-bold text-sm text-red-700">Hủy đơn hàng</h3>
+                </div>
+                <div class="p-5">
+                    <div class="space-y-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Lý do hủy <span class="text-red-500">*</span></label>
+                            <textarea id="cancel-reason" rows="3" placeholder="Nhập lý do hủy đơn..."
+                                class="w-full py-2.5 px-3 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-red-400 transition resize-none"></textarea>
+                            <p id="cancel-reason-error" class="text-red-500 text-[11px] mt-1 hidden"></p>
+                        </div>
+                        <button id="btn-cancel-order"
+                            class="w-full py-2.5 bg-red-600 hover:bg-red-700 text-white rounded-xl text-xs font-bold shadow-lg shadow-red-200 transition flex items-center justify-center gap-2">
+                            <i data-lucide="x-circle" class="w-4 h-4"></i>
+                            <span>Xác nhận hủy đơn</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            @endif
 
             {{-- Customer Info --}}
             <div class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
@@ -333,4 +348,114 @@ $csColors = $cs && isset($statusColors[$cs->id]) ? $statusColors[$cs->id] : ['bg
         </div>
     </div>
 </div>
+
+<script>
+(function () {
+    const ORDER_ID   = {{ $order->id }};
+    const API_BASE   = '{{ url('/api/orders') }}';
+    const CSRF_TOKEN = '{{ csrf_token() }}';
+
+    /* ── Helpers ─────────────────────────────────── */
+    function showToast(msg, type = 'success') {
+        const wrap = document.getElementById('order-toast');
+        const colors = type === 'success'
+            ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
+            : 'bg-red-50 border-red-200 text-red-700';
+        const icon = type === 'success' ? 'check-circle' : 'x-circle';
+        wrap.innerHTML = `
+            <div class="flex items-start gap-3 p-4 rounded-xl border shadow-lg ${colors}">
+                <i data-lucide="${icon}" class="w-5 h-5 flex-shrink-0 mt-0.5"></i>
+                <p class="text-xs font-medium leading-relaxed">${msg}</p>
+            </div>`;
+        wrap.classList.remove('hidden');
+        if (window.lucide) lucide.createIcons();
+        clearTimeout(wrap._timer);
+        wrap._timer = setTimeout(() => wrap.classList.add('hidden'), 4000);
+    }
+
+    function setLoading(btn, loading) {
+        const span = btn.querySelector('span');
+        btn.disabled = loading;
+        btn.style.opacity = loading ? '0.6' : '';
+        btn.style.cursor  = loading ? 'not-allowed' : '';
+        if (span) span.textContent = loading ? 'Đang xử lý...' : btn.dataset.label;
+    }
+
+    /* ── Cập nhật trạng thái ─────────────────────── */
+    const btnUpdate = document.getElementById('btn-update-status');
+    if (btnUpdate) {
+        btnUpdate.dataset.label = btnUpdate.querySelector('span').textContent;
+        btnUpdate.addEventListener('click', async function () {
+            const statusId = document.getElementById('status-select').value;
+            const note     = document.getElementById('status-note').value.trim();
+            setLoading(btnUpdate, true);
+            try {
+                const res = await fetch(`${API_BASE}/${ORDER_ID}/status`, {
+                    method : 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept'      : 'application/json',
+                        'X-CSRF-TOKEN': CSRF_TOKEN,
+                    },
+                    body: JSON.stringify({ status_id: statusId, note }),
+                });
+                const json = await res.json();
+                if (json.success) {
+                    showToast(json.message || 'Cập nhật trạng thái thành công!', 'success');
+                    // Reload trang để cập nhật timeline và badge trạng thái
+                    setTimeout(() => window.location.reload(), 1200);
+                } else {
+                    showToast(json.message || 'Có lỗi xảy ra.', 'error');
+                    setLoading(btnUpdate, false);
+                }
+            } catch (e) {
+                showToast('Lỗi kết nối đến server.', 'error');
+                setLoading(btnUpdate, false);
+            }
+        });
+    }
+
+    /* ── Hủy đơn hàng ───────────────────────────── */
+    const btnCancel = document.getElementById('btn-cancel-order');
+    if (btnCancel) {
+        btnCancel.dataset.label = btnCancel.querySelector('span').textContent;
+        btnCancel.addEventListener('click', async function () {
+            const reason      = document.getElementById('cancel-reason').value.trim();
+            const reasonError = document.getElementById('cancel-reason-error');
+            if (!reason) {
+                reasonError.textContent = 'Vui lòng nhập lý do hủy đơn.';
+                reasonError.classList.remove('hidden');
+                return;
+            }
+            reasonError.classList.add('hidden');
+
+            if (!confirm('Bạn có chắc muốn hủy đơn hàng này không?')) return;
+
+            setLoading(btnCancel, true);
+            try {
+                const res = await fetch(`${API_BASE}/${ORDER_ID}/cancel`, {
+                    method : 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept'      : 'application/json',
+                        'X-CSRF-TOKEN': CSRF_TOKEN,
+                    },
+                    body: JSON.stringify({ cancel_reason: reason }),
+                });
+                const json = await res.json();
+                if (json.success) {
+                    showToast(json.message || 'Đơn hàng đã được hủy!', 'success');
+                    setTimeout(() => window.location.reload(), 1200);
+                } else {
+                    showToast(json.message || 'Không thể hủy đơn hàng.', 'error');
+                    setLoading(btnCancel, false);
+                }
+            } catch (e) {
+                showToast('Lỗi kết nối đến server.', 'error');
+                setLoading(btnCancel, false);
+            }
+        });
+    }
+})();
+</script>
 @endsection

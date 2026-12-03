@@ -47,7 +47,10 @@ class ProductController extends Controller
         $perPage = \App\Models\Setting::get('products_per_page', 10);
         $products = $query->paginate($perPage);
 
-        return view('admin.products.index', compact('products'));
+        $brands = Brand::where('is_active', true)->get();
+        $categories = Category::where('is_active', true)->whereNull('parent_id')->with('children')->get();
+
+        return view('admin.products.index', compact('products', 'brands', 'categories'));
     }
 
     /**

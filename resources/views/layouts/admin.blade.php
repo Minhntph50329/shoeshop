@@ -38,6 +38,195 @@
             scrollbar-color: #334155 transparent;
         }
     </style>
+
+    <script>
+        // Admin Live Search Suggest Helper (Định nghĩa sớm trong <head> để mọi trang con gọi được ngay)
+        window.initAdminSearchSuggest = function(config) {
+            const input = document.getElementById(config.inputId);
+            if (!input) return;
+
+            if (input.dataset.suggestInit === '1') return;
+            input.dataset.suggestInit = '1';
+            input.setAttribute('autocomplete', 'off');
+
+            const dropdown = document.createElement('div');
+            dropdown.className = 'hidden fixed bg-white border border-slate-200 rounded-2xl shadow-2xl shadow-slate-300/60 overflow-hidden z-[9999] text-slate-700';
+            document.body.appendChild(dropdown);
+
+            let debounceTimer = null;
+            let currentRequest = 0;
+
+            function escapeHtml(str) {
+                if (str === null || str === undefined) return '';
+                return String(str).replace(/[&<>"']/g, m => ({
+                    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;'
+                })[m]);
+            }
+
+            function positionDropdown() {
+                const rect = input.getBoundingClientRect();
+                dropdown.style.top = (rect.bottom + 6) + 'px';
+                dropdown.style.left = rect.left + 'px';
+                dropdown.style.width = rect.width + 'px';
+            }
+
+            function showDropdown() {
+                positionDropdown();
+                dropdown.classList.remove('hidden');
+            }
+
+            function hideDropdown() {
+                dropdown.classList.add('hidden');
+            }
+
+            function renderSuggestions(items, query) {
+                if (!items || items.length === 0) {
+                    dropdown.innerHTML = `
+                        <div class="p-5 text-center text-slate-400 text-xs">
+                            <i data-lucide="search-x" class="w-7 h-7 mx-auto mb-1.5 text-slate-300"></i>
+                            <p>Không tìm thấy gợi ý nào cho "<span class="text-slate-700 font-bold">${escapeHtml(query)}</span>"</p>
+                        </div>
+                    `;
+                    if (window.lucide) lucide.createIcons();
+                    return;
+                }
+
+                const headerTitle = escapeHtml(config.headerTitle || 'Gợi ý kết quả');
+                const rowsHtml = items.map((raw, idx) => {
+                    const item = config.mapItem(raw);
+                    const thumbHtml = item.image
+                        ? `<img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.title)}" class="w-10 h-10 rounded-xl object-cover border border-slate-100 shrink-0 bg-slate-50">`
+                        : `<div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0 border border-indigo-100/60">
+                               <i data-lucide="${escapeHtml(item.icon || 'search')}" class="w-4 h-4"></i>
+                           </div>`;
+
+                    const badgeHtml = item.badge
+                        ? `<span class="shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold ${item.badgeClass || 'bg-slate-100 text-slate-600'}">${escapeHtml(item.badge)}</span>`
+                        : '';
+
+                    const rightTextHtml = item.rightText
+                        ? `<span class="shrink-0 text-[11px] font-bold text-indigo-600">${escapeHtml(item.rightText)}</span>`
+                        : '';
+
+                    return `
+                        <button type="button" data-suggest-idx="${idx}"
+                            class="w-full text-left px-3.5 py-2.5 flex items-center gap-3 hover:bg-indigo-50/70 transition-colors border-b border-slate-50 last:border-b-0 group">
+                            ${thumbHtml}
+                            <div class="min-w-0 flex-1">
+                                <div class="flex items-center gap-2">
+                                    <p class="text-xs font-bold text-slate-800 group-hover:text-indigo-600 truncate">${escapeHtml(item.title)}</p>
+                                    ${badgeHtml}
+                                </div>
+                                ${item.subtitle ? `<p class="text-[11px] text-slate-400 truncate mt-0.5">${escapeHtml(item.subtitle)}</p>` : ''}
+                            </div>
+                            ${rightTextHtml}
+                            <i data-lucide="arrow-up-left" class="w-3.5 h-3.5 text-slate-300 group-hover:text-indigo-500 shrink-0"></i>
+                        </button>
+                    `;
+                }).join('');
+
+                dropdown.innerHTML = `
+                    <div class="px-3.5 py-2 bg-slate-50/80 border-b border-slate-100 flex items-center justify-between">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+                            <i data-lucide="sparkles" class="w-3 h-3 text-indigo-500"></i>
+                            ${headerTitle}
+                        </span>
+                        <span class="text-[10px] text-slate-400">${items.length} kết quả</span>
+                    </div>
+                    <div class="max-h-72 overflow-y-auto divide-y divide-slate-50">
+                        ${rowsHtml}
+                    </div>
+                `;
+
+                if (window.lucide) lucide.createIcons();
+
+                dropdown.querySelectorAll('[data-suggest-idx]').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const idx = parseInt(this.getAttribute('data-suggest-idx'));
+                        const mapped = config.mapItem(items[idx]);
+                        input.value = mapped.fillValue !== undefined ? mapped.fillValue : mapped.title;
+                        hideDropdown();
+                        if (typeof config.onSelect === 'function') {
+                            config.onSelect(items[idx], mapped);
+                        }
+                    });
+                });
+            }
+
+            input.addEventListener('input', function() {
+                const query = this.value.trim();
+                clearTimeout(debounceTimer);
+
+                if (query.length < 1) {
+                    hideDropdown();
+                    dropdown.innerHTML = '';
+                    return;
+                }
+
+                showDropdown();
+                dropdown.innerHTML = `
+                    <div class="p-4 text-center text-slate-400 text-xs flex items-center justify-center gap-2">
+                        <svg class="animate-spin h-4 w-4 text-indigo-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                        </svg>
+                        <span>Đang tìm kiếm...</span>
+                    </div>
+                `;
+
+                const reqId = ++currentRequest;
+                debounceTimer = setTimeout(async () => {
+                    try {
+                        const params = new URLSearchParams({ per_page: 6 });
+                        params.append(config.paramName || 'search', query);
+
+                        const res = await fetch(`${config.apiUrl}?${params.toString()}`, {
+                            headers: { 'Accept': 'application/json' }
+                        });
+                        const json = await res.json();
+                        if (reqId !== currentRequest) return;
+
+                        const items = Array.isArray(json.data) ? json.data : (json.data?.data || []);
+                        renderSuggestions(items, query);
+                        positionDropdown();
+                    } catch (err) {
+                        if (reqId !== currentRequest) return;
+                        dropdown.innerHTML = `<div class="p-4 text-center text-xs text-rose-500">Không thể tải gợi ý.</div>`;
+                    }
+                }, 220);
+            });
+
+            input.addEventListener('focus', function() {
+                if (this.value.trim().length >= 1 && dropdown.innerHTML.trim() !== '') {
+                    showDropdown();
+                }
+            });
+
+            window.addEventListener('resize', () => {
+                if (!dropdown.classList.contains('hidden')) positionDropdown();
+            });
+
+            window.addEventListener('scroll', () => {
+                if (!dropdown.classList.contains('hidden')) positionDropdown();
+            }, true);
+
+            input.closest('form')?.addEventListener('submit', function() {
+                hideDropdown();
+            });
+
+            document.addEventListener('click', function(e) {
+                if (!input.contains(e.target) && !dropdown.contains(e.target)) {
+                    hideDropdown();
+                }
+            });
+
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') {
+                    hideDropdown();
+                }
+            });
+        };
+    </script>
 </head>
 
 <body class="min-h-screen overflow-x-hidden bg-slate-50 text-slate-800 antialiased">
@@ -181,17 +370,18 @@
                     <span class="font-medium">Khách hàng</span>
                 </a>
 
-                <a href="{{ route('admin.shipping-rates.index') }}"
+                 <a href="{{ route('admin.staffs.index') }}"
                     class="group flex items-center gap-3 rounded-xl px-3 py-3 transition-all duration-200
-                    {{ request()->routeIs('admin.shipping-rates.*')
+                    {{ request()->routeIs('admin.staffs.*')
                         ? 'bg-slate-800 text-white shadow-md'
                         : 'text-slate-400 hover:bg-slate-800 hover:text-white' }}">
 
-                    <i data-lucide="truck"
+                    <i data-lucide="shield-check"
                         class="h-5 w-5 transition-transform group-hover:scale-110"></i>
 
-                    <span class="font-medium">Phí vận chuyển</span>
+                    <span class="font-medium">Nhân viên</span>
                 </a>
+               
             </div>
 
             {{-- NỘI DUNG --}}
@@ -256,17 +446,16 @@
             </p>
 
             <div class="space-y-1 pb-5">
-
-                <a href="{{ route('admin.staffs.index') }}"
+                 <a href="{{ route('admin.shipping-rates.index') }}"
                     class="group flex items-center gap-3 rounded-xl px-3 py-3 transition-all duration-200
-                    {{ request()->routeIs('admin.staffs.*')
+                    {{ request()->routeIs('admin.shipping-rates.*')
                         ? 'bg-slate-800 text-white shadow-md'
                         : 'text-slate-400 hover:bg-slate-800 hover:text-white' }}">
 
-                    <i data-lucide="shield-check"
+                    <i data-lucide="truck"
                         class="h-5 w-5 transition-transform group-hover:scale-110"></i>
 
-                    <span class="font-medium">Nhân viên</span>
+                    <span class="font-medium">Phí vận chuyển</span>
                 </a>
 
                 <a href="{{ route('admin.contacts.index') }}"
@@ -455,6 +644,7 @@
     </script>
 
     @yield('scripts')
+    @stack('scripts')
 
 </body>
 </html>
