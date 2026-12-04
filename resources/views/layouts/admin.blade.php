@@ -50,7 +50,7 @@
             input.setAttribute('autocomplete', 'off');
 
             const dropdown = document.createElement('div');
-            dropdown.className = 'hidden fixed bg-white border border-slate-200 rounded-2xl shadow-2xl shadow-slate-300/60 overflow-hidden z-[9999] text-slate-700';
+            dropdown.className = 'hidden fixed bg-white border border-[#EAEAE7] rounded-lg shadow-xl shadow-black/10 overflow-hidden z-[9999] text-[#171717]';
             document.body.appendChild(dropdown);
 
             let debounceTimer = null;
@@ -95,8 +95,8 @@
                 const rowsHtml = items.map((raw, idx) => {
                     const item = config.mapItem(raw);
                     const thumbHtml = item.image
-                        ? `<img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.title)}" class="w-10 h-10 rounded-xl object-cover border border-slate-100 shrink-0 bg-slate-50">`
-                        : `<div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0 border border-indigo-100/60">
+                        ? `<img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.title)}" class="w-10 h-10 rounded-lg object-cover border border-slate-100 shrink-0 bg-slate-50">`
+                        : `<div class="w-10 h-10 rounded-lg bg-indigo-50 text-[#D97745] flex items-center justify-center shrink-0 border border-indigo-100/60">
                                <i data-lucide="${escapeHtml(item.icon || 'search')}" class="w-4 h-4"></i>
                            </div>`;
 
@@ -105,22 +105,22 @@
                         : '';
 
                     const rightTextHtml = item.rightText
-                        ? `<span class="shrink-0 text-[11px] font-bold text-indigo-600">${escapeHtml(item.rightText)}</span>`
+                        ? `<span class="shrink-0 text-[11px] font-bold text-[#D97745]">${escapeHtml(item.rightText)}</span>`
                         : '';
 
                     return `
                         <button type="button" data-suggest-idx="${idx}"
-                            class="w-full text-left px-3.5 py-2.5 flex items-center gap-3 hover:bg-indigo-50/70 transition-colors border-b border-slate-50 last:border-b-0 group">
+                            class="w-full text-left px-3.5 py-2.5 flex items-center gap-3 hover:bg-[#FAF1EC] transition-colors border-b border-slate-50 last:border-b-0 group">
                             ${thumbHtml}
                             <div class="min-w-0 flex-1">
                                 <div class="flex items-center gap-2">
-                                    <p class="text-xs font-bold text-slate-800 group-hover:text-indigo-600 truncate">${escapeHtml(item.title)}</p>
+                                    <p class="text-xs font-bold text-slate-800 group-hover:text-[#D97745] truncate">${escapeHtml(item.title)}</p>
                                     ${badgeHtml}
                                 </div>
                                 ${item.subtitle ? `<p class="text-[11px] text-slate-400 truncate mt-0.5">${escapeHtml(item.subtitle)}</p>` : ''}
                             </div>
                             ${rightTextHtml}
-                            <i data-lucide="arrow-up-left" class="w-3.5 h-3.5 text-slate-300 group-hover:text-indigo-500 shrink-0"></i>
+                            <i data-lucide="arrow-up-left" class="w-3.5 h-3.5 text-slate-300 group-hover:text-[#D97745] shrink-0"></i>
                         </button>
                     `;
                 }).join('');
@@ -128,7 +128,7 @@
                 dropdown.innerHTML = `
                     <div class="px-3.5 py-2 bg-slate-50/80 border-b border-slate-100 flex items-center justify-between">
                         <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
-                            <i data-lucide="sparkles" class="w-3 h-3 text-indigo-500"></i>
+                            <i data-lucide="sparkles" class="w-3 h-3 text-[#D97745]"></i>
                             ${headerTitle}
                         </span>
                         <span class="text-[10px] text-slate-400">${items.length} kết quả</span>
@@ -166,7 +166,7 @@
                 showDropdown();
                 dropdown.innerHTML = `
                     <div class="p-4 text-center text-slate-400 text-xs flex items-center justify-center gap-2">
-                        <svg class="animate-spin h-4 w-4 text-indigo-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                        <svg class="animate-spin h-4 w-4 text-[#D97745]" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                             <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                         </svg>
@@ -229,7 +229,7 @@
     </script>
 </head>
 
-<body class="min-h-screen overflow-x-hidden bg-slate-50 text-slate-800 antialiased">
+<body class="min-h-screen overflow-x-hidden bg-[#FAFAF8] text-[#171717] antialiased">
 
     {{-- Overlay Mobile --}}
     <div id="sidebar-overlay"
@@ -238,11 +238,11 @@
 
     {{-- Sidebar --}}
     <aside id="admin-sidebar"
-        class="fixed inset-y-0 left-0 z-50 flex h-screen w-64 flex-col border-r border-slate-800 bg-slate-900 text-white -translate-x-full transition-transform duration-300 ease-in-out md:translate-x-0">
+        class="fixed inset-y-0 left-0 z-50 flex h-screen w-64 flex-col border-r border-[#2B2B2B] bg-[#171717] text-white -translate-x-full transition-transform duration-300 ease-in-out md:translate-x-0">
 
         {{-- Logo --}}
         <div class="flex h-16 shrink-0 items-center justify-between border-b border-slate-800 px-5">
-            <span class="text-lg font-black tracking-[0.12em] text-indigo-300">
+            <span class="text-lg font-black tracking-[0.12em] text-[#D97745]">
                 VELOCE ADMIN
             </span>
 
@@ -263,9 +263,9 @@
             <div class="space-y-1">
 
                 <a href="{{ route('admin.dashboard') }}"
-                    class="group relative flex items-center gap-3 rounded-xl px-3 py-3 transition-all duration-200
+                    class="group relative flex items-center gap-3 rounded-lg px-3 py-3 transition-all duration-200
                     {{ request()->routeIs('admin.dashboard')
-                        ? 'bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-lg shadow-indigo-900/30'
+                        ? 'bg-[#D97745] text-white'
                         : 'text-slate-400 hover:bg-slate-800 hover:text-white' }}">
 
                     <i data-lucide="layout-dashboard"
@@ -279,7 +279,7 @@
                 </a>
 
                 <a href="{{ route('admin.products.index') }}"
-                    class="group flex items-center gap-3 rounded-xl px-3 py-3 transition-all duration-200
+                    class="group flex items-center gap-3 rounded-lg px-3 py-3 transition-all duration-200
                     {{ request()->routeIs('admin.products.*')
                         ? 'bg-slate-800 text-white shadow-md'
                         : 'text-slate-400 hover:bg-slate-800 hover:text-white' }}">
@@ -291,7 +291,7 @@
                 </a>
 
                 <a href="{{ route('admin.category.index') }}"
-                    class="group flex items-center gap-3 rounded-xl px-3 py-3 transition-all duration-200
+                    class="group flex items-center gap-3 rounded-lg px-3 py-3 transition-all duration-200
                     {{ request()->routeIs('admin.category.*')
                         ? 'bg-slate-800 text-white shadow-md'
                         : 'text-slate-400 hover:bg-slate-800 hover:text-white' }}">
@@ -303,7 +303,7 @@
                 </a>
 
                 <a href="{{ route('admin.brand.index') }}"
-                    class="group flex items-center gap-3 rounded-xl px-3 py-3 transition-all duration-200
+                    class="group flex items-center gap-3 rounded-lg px-3 py-3 transition-all duration-200
                     {{ request()->routeIs('admin.brand.*')
                         ? 'bg-slate-800 text-white shadow-md'
                         : 'text-slate-400 hover:bg-slate-800 hover:text-white' }}">
@@ -315,7 +315,7 @@
                 </a>
 
                 <a href="{{ route('admin.attributes.index') }}"
-                    class="group flex items-center gap-3 rounded-xl px-3 py-3 transition-all duration-200
+                    class="group flex items-center gap-3 rounded-lg px-3 py-3 transition-all duration-200
                     {{ request()->routeIs('admin.attributes.*')
                         ? 'bg-slate-800 text-white shadow-md'
                         : 'text-slate-400 hover:bg-slate-800 hover:text-white' }}">
@@ -335,7 +335,7 @@
             <div class="space-y-1">
 
                 <a href="{{ route('admin.orders.index') }}"
-                    class="group flex items-center gap-3 rounded-xl px-3 py-3 transition-all duration-200
+                    class="group flex items-center gap-3 rounded-lg px-3 py-3 transition-all duration-200
                     {{ request()->routeIs('admin.orders.*')
                         ? 'bg-slate-800 text-white shadow-md'
                         : 'text-slate-400 hover:bg-slate-800 hover:text-white' }}">
@@ -347,9 +347,9 @@
                 </a>
 
                 <a href="{{ route('admin.refunds.index') }}"
-                    class="group flex items-center gap-3 rounded-xl px-3 py-3 transition-all duration-200
+                    class="group flex items-center gap-3 rounded-lg px-3 py-3 transition-all duration-200
                     {{ request()->routeIs('admin.refunds.*')
-                        ? 'bg-gradient-to-r from-violet-600 to-purple-600 text-white shadow-lg shadow-purple-900/30'
+                        ? 'bg-[#D97745] text-white'
                         : 'text-slate-400 hover:bg-slate-800 hover:text-white' }}">
 
                     <i data-lucide="refresh-cw"
@@ -359,7 +359,7 @@
                 </a>
 
                 <a href="{{ route('admin.customers.index') }}"
-                    class="group flex items-center gap-3 rounded-xl px-3 py-3 transition-all duration-200
+                    class="group flex items-center gap-3 rounded-lg px-3 py-3 transition-all duration-200
                     {{ request()->routeIs('admin.customers.*')
                         ? 'bg-slate-800 text-white shadow-md'
                         : 'text-slate-400 hover:bg-slate-800 hover:text-white' }}">
@@ -371,7 +371,7 @@
                 </a>
 
                  <a href="{{ route('admin.staffs.index') }}"
-                    class="group flex items-center gap-3 rounded-xl px-3 py-3 transition-all duration-200
+                    class="group flex items-center gap-3 rounded-lg px-3 py-3 transition-all duration-200
                     {{ request()->routeIs('admin.staffs.*')
                         ? 'bg-slate-800 text-white shadow-md'
                         : 'text-slate-400 hover:bg-slate-800 hover:text-white' }}">
@@ -392,7 +392,7 @@
             <div class="space-y-1">
 
                 <a href="{{ route('admin.banner.index') }}"
-                    class="group flex items-center gap-3 rounded-xl px-3 py-3 transition-all duration-200
+                    class="group flex items-center gap-3 rounded-lg px-3 py-3 transition-all duration-200
                     {{ request()->routeIs('admin.banner.*')
                         ? 'bg-slate-800 text-white shadow-md'
                         : 'text-slate-400 hover:bg-slate-800 hover:text-white' }}">
@@ -404,7 +404,7 @@
                 </a>
 
                 <a href="{{ route('admin.voucher.index') }}"
-                    class="group flex items-center gap-3 rounded-xl px-3 py-3 transition-all duration-200
+                    class="group flex items-center gap-3 rounded-lg px-3 py-3 transition-all duration-200
                     {{ request()->routeIs('admin.voucher.*')
                         ? 'bg-slate-800 text-white shadow-md'
                         : 'text-slate-400 hover:bg-slate-800 hover:text-white' }}">
@@ -416,7 +416,7 @@
                 </a>
 
                 <a href="{{ route('admin.news.index') }}"
-                    class="group flex items-center gap-3 rounded-xl px-3 py-3 transition-all duration-200
+                    class="group flex items-center gap-3 rounded-lg px-3 py-3 transition-all duration-200
                     {{ request()->routeIs('admin.news.*')
                         ? 'bg-slate-800 text-white shadow-md'
                         : 'text-slate-400 hover:bg-slate-800 hover:text-white' }}">
@@ -428,7 +428,7 @@
                 </a>
 
                 <a href="{{ route('admin.reviews.index') }}"
-                    class="group flex items-center gap-3 rounded-xl px-3 py-3 transition-all duration-200
+                    class="group flex items-center gap-3 rounded-lg px-3 py-3 transition-all duration-200
                     {{ request()->routeIs('admin.reviews.*')
                         ? 'bg-slate-800 text-white shadow-md'
                         : 'text-slate-400 hover:bg-slate-800 hover:text-white' }}">
@@ -447,7 +447,7 @@
 
             <div class="space-y-1 pb-5">
                  <a href="{{ route('admin.shipping-rates.index') }}"
-                    class="group flex items-center gap-3 rounded-xl px-3 py-3 transition-all duration-200
+                    class="group flex items-center gap-3 rounded-lg px-3 py-3 transition-all duration-200
                     {{ request()->routeIs('admin.shipping-rates.*')
                         ? 'bg-slate-800 text-white shadow-md'
                         : 'text-slate-400 hover:bg-slate-800 hover:text-white' }}">
@@ -459,7 +459,7 @@
                 </a>
 
                 <a href="{{ route('admin.contacts.index') }}"
-                    class="group flex items-center gap-3 rounded-xl px-3 py-3 transition-all duration-200
+                    class="group flex items-center gap-3 rounded-lg px-3 py-3 transition-all duration-200
                     {{ request()->routeIs('admin.contacts.*')
                         ? 'bg-slate-800 text-white shadow-md'
                         : 'text-slate-400 hover:bg-slate-800 hover:text-white' }}">
@@ -471,7 +471,7 @@
                 </a>
 
                 <a href="{{ route('admin.settings.index') }}"
-                    class="group flex items-center gap-3 rounded-xl px-3 py-3 transition-all duration-200
+                    class="group flex items-center gap-3 rounded-lg px-3 py-3 transition-all duration-200
                     {{ request()->routeIs('admin.settings.*')
                         ? 'bg-slate-800 text-white shadow-md'
                         : 'text-slate-400 hover:bg-slate-800 hover:text-white' }}">
@@ -495,7 +495,7 @@
             <div class="flex min-w-0 items-center gap-3">
 
                 <button id="mobile-menu-btn" type="button"
-                    class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 md:hidden">
+                    class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 md:hidden">
 
                     <i data-lucide="menu" class="h-6 w-6"></i>
                 </button>
@@ -509,14 +509,14 @@
             <div class="relative">
 
                 <button id="user-menu-btn" type="button"
-                    class="flex h-10 w-10 items-center justify-center rounded-full bg-slate-100 text-slate-600 transition hover:bg-indigo-100 hover:text-indigo-600">
+                    class="flex h-10 w-10 items-center justify-center rounded-full bg-slate-100 text-slate-600 transition hover:bg-[#F8E8DF] hover:text-[#D97745]">
 
                     <i data-lucide="user" class="h-5 w-5"></i>
                 </button>
 
                 {{-- User Dropdown --}}
                 <div id="user-dropdown"
-                    class="absolute right-0 top-12 z-50 hidden w-52 overflow-hidden rounded-xl border border-slate-200 bg-white py-2 shadow-xl">
+                    class="absolute right-0 top-12 z-50 hidden w-52 overflow-hidden rounded-lg border border-slate-200 bg-white py-2 shadow-xl">
 
                     <div class="border-b border-slate-100 px-4 py-3">
                         <p class="text-xs text-slate-500">
@@ -529,7 +529,7 @@
                     </div>
 
                     <a href="{{ route('home') }}"
-                        class="flex items-center gap-2 px-4 py-3 text-sm font-medium text-slate-600 transition hover:bg-slate-50 hover:text-indigo-600">
+                        class="flex items-center gap-2 px-4 py-3 text-sm font-medium text-slate-600 transition hover:bg-slate-50 hover:text-[#D97745]">
 
                         <i data-lucide="house" class="h-4 w-4"></i>
                         Trang chủ

@@ -6,86 +6,87 @@
 @section('content')
 <div class="w-full max-w-full space-y-6 overflow-x-hidden">
     <!-- Header Actions -->
-    <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+    <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div class="min-w-0">
-            <h2 class="text-xl font-bold text-slate-800">Quản lý Bài viết & Tin tức</h2>
-            <p class="mt-1 text-sm leading-5 text-slate-500">Đăng bài viết mới, quản lý bài viết, lượt xem và phân loại tin tức</p>
+            <p class="text-[11px] font-semibold uppercase tracking-widest text-[#D97745]">VELOCE / CONTENT</p>
+            <h2 class="mt-1 text-2xl font-bold tracking-tight text-[#171717]">Quản lý Bài viết & Tin tức</h2>
+            <p class="mt-1 text-xs text-[#737373]">Đăng bài viết mới, quản lý bài viết, lượt xem và phân loại tin tức trên cửa hàng.</p>
         </div>
-        <div class="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center sm:gap-3">
-            <a href="{{ route('admin.news.trash') }}" class="flex min-w-0 items-center justify-center gap-2 rounded-xl bg-slate-100 px-3 py-2.5 text-xs font-bold text-slate-700 transition hover:bg-slate-200 sm:px-4">
-                <i data-lucide="trash-2" class="w-4 h-4 text-rose-500 shrink-0"></i> 
+        <div class="grid grid-cols-2 gap-2.5 sm:flex sm:flex-wrap sm:items-center sm:gap-3">
+            <a href="{{ route('admin.news.trash') }}" class="inline-flex min-w-0 items-center justify-center gap-2 rounded-lg border border-[#EAEAE7] bg-[#FFFFFF] px-3.5 py-2 text-xs font-medium text-[#171717] transition hover:bg-[#FAFAF8] sm:px-4">
+                <i data-lucide="trash-2" class="h-3.5 w-3.5 shrink-0 text-[#737373]"></i>
                 <span>Thùng rác</span>
-                <span id="trash-badge-count" class="hidden ml-1 px-1.5 py-0.5 rounded-full text-[10px] bg-rose-100 text-rose-700 font-bold">0</span>
+                <span id="trash-badge-count" class="ml-0.5 hidden rounded bg-[#FAFAF8] px-1.5 py-0.5 text-[10px] font-semibold text-[#D97745] border border-[#EAEAE7]">0</span>
             </a>
-            <a href="{{ route('admin.news.comments') }}" class="flex min-w-0 items-center justify-center gap-2 rounded-xl bg-amber-50 px-3 py-2.5 text-xs font-bold text-amber-700 border border-amber-200 transition hover:bg-amber-100 sm:px-4">
-                <i data-lucide="message-circle" class="w-4 h-4 shrink-0"></i> 
+            <a href="{{ route('admin.news.comments') }}" class="inline-flex min-w-0 items-center justify-center gap-2 rounded-lg border border-[#EAEAE7] bg-[#FFFFFF] px-3.5 py-2 text-xs font-medium text-[#171717] transition hover:bg-[#FAFAF8] sm:px-4">
+                <i data-lucide="message-circle" class="h-3.5 w-3.5 shrink-0 text-[#737373]"></i>
                 <span>Bình luận</span>
             </a>
-            <a href="{{ route('admin.news.create') }}" class="flex min-w-0 items-center justify-center gap-2 rounded-xl bg-indigo-600 px-3 py-2.5 text-xs font-bold text-white shadow-lg shadow-indigo-200 transition hover:bg-indigo-700 sm:px-4 col-span-2 sm:col-span-1">
-                <i data-lucide="file-plus" class="w-4 h-4 shrink-0"></i> 
+            <a href="{{ route('admin.news.create') }}" class="col-span-2 inline-flex min-w-0 items-center justify-center gap-2 rounded-lg bg-[#D97745] px-4 py-2 text-xs font-medium text-[#FFFFFF] transition hover:bg-[#C66838] sm:col-span-1 sm:px-4">
+                <i data-lucide="plus" class="h-3.5 w-3.5 shrink-0"></i>
                 <span>Tạo bài viết</span>
             </a>
         </div>
     </div>
 
     <!-- Toast Notification Container -->
-    <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+    <div id="toast-container" class="pointer-events-none fixed top-5 right-5 z-50 flex flex-col gap-2"></div>
 
     <!-- Quick Stats Cards -->
-    <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <div class="rounded-2xl border border-slate-100 bg-white p-3.5 shadow-sm">
+    <div class="grid grid-cols-2 gap-4 sm:grid-cols-4">
+        <div class="rounded-xl border border-[#EAEAE7] bg-[#FFFFFF] p-4">
             <div class="flex items-center justify-between">
-                <span class="text-xs font-semibold text-slate-500">Tổng bài viết</span>
-                <div class="flex h-8 w-8 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
-                    <i data-lucide="newspaper" class="h-4 w-4"></i>
-                </div>
+                <span class="text-xs font-medium text-[#737373]">Tổng bài viết</span>
+                <i data-lucide="newspaper" class="h-4 w-4 text-[#737373]"></i>
             </div>
-            <p id="stat-total" class="mt-2 text-xl font-black text-slate-800">--</p>
+            <p id="stat-total" class="mt-2.5 text-2xl font-bold text-[#171717]">--</p>
+            <p class="mt-1 text-[11px] text-[#737373]">Tất cả bài viết</p>
         </div>
-        <div class="rounded-2xl border border-slate-100 bg-white p-3.5 shadow-sm">
+        <div class="rounded-xl border border-[#EAEAE7] bg-[#FFFFFF] p-4">
             <div class="flex items-center justify-between">
-                <span class="text-xs font-semibold text-slate-500">Đã xuất bản</span>
-                <div class="flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
-                    <i data-lucide="check-circle" class="h-4 w-4"></i>
-                </div>
+                <span class="text-xs font-medium text-[#737373]">Đã xuất bản</span>
+                <i data-lucide="check-circle" class="h-4 w-4 text-emerald-600"></i>
             </div>
-            <p id="stat-published" class="mt-2 text-xl font-black text-emerald-600">--</p>
+            <p id="stat-published" class="mt-2.5 text-2xl font-bold text-emerald-600">--</p>
+            <p class="mt-1 text-[11px] text-[#737373]">Bài viết đang hiển thị</p>
         </div>
-        <div class="rounded-2xl border border-slate-100 bg-white p-3.5 shadow-sm">
+        <div class="rounded-xl border border-[#EAEAE7] bg-[#FFFFFF] p-4">
             <div class="flex items-center justify-between">
-                <span class="text-xs font-semibold text-slate-500">Bản nháp / Ẩn</span>
-                <div class="flex h-8 w-8 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
-                    <i data-lucide="edit-3" class="h-4 w-4"></i>
-                </div>
+                <span class="text-xs font-medium text-[#737373]">Bản nháp / Ẩn</span>
+                <i data-lucide="edit-3" class="h-4 w-4 text-[#D97745]"></i>
             </div>
-            <p id="stat-draft" class="mt-2 text-xl font-black text-amber-600">--</p>
+            <p id="stat-draft" class="mt-2.5 text-2xl font-bold text-[#D97745]">--</p>
+            <p class="mt-1 text-[11px] text-[#737373]">Chưa xuất bản</p>
         </div>
-        <div class="rounded-2xl border border-slate-100 bg-white p-3.5 shadow-sm">
+        <div class="rounded-xl border border-[#EAEAE7] bg-[#FFFFFF] p-4">
             <div class="flex items-center justify-between">
-                <span class="text-xs font-semibold text-slate-500">Tổng lượt xem</span>
-                <div class="flex h-8 w-8 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
-                    <i data-lucide="eye" class="h-4 w-4"></i>
-                </div>
+                <span class="text-xs font-medium text-[#737373]">Tổng lượt xem</span>
+                <i data-lucide="eye" class="h-4 w-4 text-[#737373]"></i>
             </div>
-            <p id="stat-views" class="mt-2 text-xl font-black text-blue-600">--</p>
+            <p id="stat-views" class="mt-2.5 text-2xl font-bold text-[#171717]">--</p>
+            <p class="mt-1 text-[11px] text-[#737373]">Lượt đọc tích lũy</p>
         </div>
     </div>
 
     <!-- Category Quick Add & Filter -->
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+    <div class="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <!-- Filter Form -->
-        <div class="lg:col-span-2 bg-white p-4 rounded-2xl border border-slate-100 shadow-sm">
-            <form id="news-filter-form" class="grid grid-cols-1 sm:grid-cols-4 gap-2.5" onsubmit="event.preventDefault(); window.submitNewsFilter();">
-                <div class="relative sm:col-span-2 min-w-0">
-                    <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
-                        <i data-lucide="search" class="w-4 h-4"></i>
+        <div class="rounded-xl border border-[#EAEAE7] bg-[#FFFFFF] p-4 lg:col-span-2">
+            <div class="mb-3 flex items-center gap-2 text-xs font-semibold text-[#171717]">
+                <i data-lucide="sliders-horizontal" class="h-3.5 w-3.5 text-[#737373]"></i>
+                <span>Bộ lọc bài viết</span>
+            </div>
+            <form id="news-filter-form" class="grid grid-cols-1 gap-2.5 sm:grid-cols-4" onsubmit="event.preventDefault(); window.submitNewsFilter();">
+                <div class="relative min-w-0 sm:col-span-2">
+                    <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-[#737373]">
+                        <i data-lucide="search" class="h-3.5 w-3.5"></i>
                     </span>
-                    <input type="text" id="filter-search" name="search" value="{{ request('search') }}" placeholder="Tìm theo tiêu đề bài viết..." 
-                        class="w-full pl-9 pr-4 py-2.5 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition min-w-0">
+                    <input type="text" id="filter-search" name="search" value="{{ request('search') }}" placeholder="Tìm theo tiêu đề bài viết..."
+                        class="w-full min-w-0 rounded-lg border border-[#EAEAE7] bg-[#FAFAF8] py-2 pl-9 pr-3.5 text-xs text-[#171717] placeholder-[#737373] transition focus:border-[#D97745] focus:bg-[#FFFFFF] focus:outline-none">
                 </div>
                 <div class="min-w-0">
-                    <select id="filter-category" name="category_id" class="w-full py-2.5 px-3 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition min-w-0">
-                        <option value="">-- Tất cả danh mục --</option>
+                    <select id="filter-category" name="category_id" class="w-full min-w-0 rounded-lg border border-[#EAEAE7] bg-[#FFFFFF] px-3 py-2 text-xs text-[#171717] transition focus:border-[#D97745] focus:outline-none">
+                        <option value="">Tất cả danh mục</option>
                         @if(isset($categories))
                             @foreach($categories as $cat)
                                 <option value="{{ $cat->id }}" {{ request('category_id') == $cat->id ? 'selected' : '' }}>{{ $cat->name }}</option>
@@ -94,26 +95,30 @@
                     </select>
                 </div>
                 <div class="flex items-center gap-2">
-                    <button type="submit" id="btn-submit-filter" class="flex-1 px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-sm">
-                        <i data-lucide="filter" class="w-3.5 h-3.5"></i>
-                        <span>Lọc</span>
+                    <button type="submit" id="btn-submit-filter" class="flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-[#171717] px-3.5 py-2 text-xs font-medium text-[#FFFFFF] transition hover:bg-[#2A2A2A]">
+                        <i data-lucide="filter" class="h-3.5 w-3.5"></i>
+                        <span>Lọc dữ liệu</span>
                     </button>
-                    <button type="button" id="btn-reset-filter" class="px-3 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl text-xs font-semibold transition shrink-0" title="Đặt lại bộ lọc">
-                        <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                    <button type="button" id="btn-reset-filter" class="shrink-0 rounded-lg border border-[#EAEAE7] bg-[#FFFFFF] px-3 py-2 text-xs font-medium text-[#737373] transition hover:bg-[#FAFAF8] hover:text-[#171717]" title="Đặt lại bộ lọc">
+                        <i data-lucide="rotate-ccw" class="h-3.5 w-3.5"></i>
                     </button>
                 </div>
             </form>
         </div>
 
         <!-- Quick Add Category Form -->
-        <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm">
-            <form id="quick-add-category-form" onsubmit="event.preventDefault(); window.quickAddCategory();" class="flex flex-col sm:flex-row items-start sm:items-center gap-2">
-                <div class="w-full relative">
-                    <input type="text" id="quick-category-name" placeholder="Tên danh mục tin mới..." 
-                        class="w-full py-2.5 px-3 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition min-w-0">
+        <div class="flex flex-col justify-between rounded-xl border border-[#EAEAE7] bg-[#FFFFFF] p-4">
+            <div class="mb-3 flex items-center gap-2 text-xs font-semibold text-[#171717]">
+                <i data-lucide="folder-plus" class="h-3.5 w-3.5 text-[#737373]"></i>
+                <span>Thêm nhanh danh mục</span>
+            </div>
+            <form id="quick-add-category-form" onsubmit="event.preventDefault(); window.quickAddCategory();" class="flex flex-col items-start gap-2 sm:flex-row sm:items-center">
+                <div class="relative w-full min-w-0">
+                    <input type="text" id="quick-category-name" placeholder="Tên danh mục tin mới..."
+                        class="w-full min-w-0 rounded-lg border border-[#EAEAE7] bg-[#FAFAF8] px-3.5 py-2 text-xs text-[#171717] placeholder-[#737373] transition focus:border-[#D97745] focus:bg-[#FFFFFF] focus:outline-none">
                 </div>
-                <button type="submit" id="btn-quick-cat" class="w-full sm:w-auto px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold shrink-0 transition flex items-center justify-center gap-1">
-                    <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                <button type="submit" id="btn-quick-cat" class="flex w-full shrink-0 items-center justify-center gap-1 rounded-lg bg-[#171717] px-4 py-2 text-xs font-medium text-[#FFFFFF] transition hover:bg-[#2A2A2A] sm:w-auto">
+                    <i data-lucide="plus" class="h-3.5 w-3.5"></i>
                     <span>Thêm DM</span>
                 </button>
             </form>
@@ -121,52 +126,52 @@
     </div>
 
     <!-- Loading Skeleton -->
-    <div id="loading-state" class="w-full py-12 flex flex-col items-center justify-center text-slate-400">
-        <div class="w-8 h-8 border-3 border-indigo-600 border-t-transparent rounded-full animate-spin"></div>
-        <span class="mt-3 text-xs font-semibold">Đang tải bài viết tin tức từ API...</span>
+    <div id="loading-state" class="flex w-full flex-col items-center justify-center rounded-xl border border-[#EAEAE7] bg-[#FFFFFF] py-14 text-[#737373]">
+        <div class="h-6 w-6 animate-spin rounded-full border-2 border-[#D97745] border-t-transparent"></div>
+        <span class="mt-3 text-xs font-medium">Đang tải bài viết tin tức từ API...</span>
     </div>
 
     <!-- DATA CONTAINER (MOBILE CARDS & DESKTOP TABLE) -->
-    <div id="news-data-container" class="space-y-4 hidden">
+    <div id="news-data-container" class="hidden space-y-4">
         <!-- MOBILE CARDS -->
         <div id="mobile-news-list" class="space-y-3 md:hidden">
             <!-- Rendered via JS -->
         </div>
 
-        <!-- DESKTOP TABLE -->
-        <div id="desktop-news-table-container" class="overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm hidden md:block">
+        <!-- DESKTOP TABLE + INTEGRATED PAGINATION -->
+        <div id="desktop-news-table-container" class="hidden overflow-hidden rounded-xl border border-[#EAEAE7] bg-[#FFFFFF] md:block">
             <div class="w-full overflow-x-auto">
-                <table class="w-full min-w-[800px] text-left border-collapse">
+                <table class="w-full min-w-[800px] border-collapse text-left">
                     <thead>
-                        <tr class="bg-slate-50/80 border-b border-slate-100 text-xs font-bold text-slate-500 uppercase tracking-wider">
-                            <th class="p-4">Ảnh Thumbnail</th>
-                            <th class="p-4">Tiêu đề bài viết</th>
-                            <th class="p-4">Danh mục</th>
-                            <th class="p-4">Lượt xem</th>
-                            <th class="p-4">Trạng thái</th>
-                            <th class="p-4 text-right">Hành động</th>
+                        <tr class="border-b border-[#EAEAE7] bg-[#FAFAF8] text-[11px] font-semibold uppercase tracking-wider text-[#737373]">
+                            <th class="px-5 py-3.5">Hình ảnh</th>
+                            <th class="px-5 py-3.5">Tiêu đề bài viết</th>
+                            <th class="px-5 py-3.5">Danh mục</th>
+                            <th class="px-5 py-3.5">Lượt xem</th>
+                            <th class="px-5 py-3.5">Trạng thái</th>
+                            <th class="px-5 py-3.5 text-right">Hành động</th>
                         </tr>
                     </thead>
-                    <tbody id="desktop-news-tbody" class="divide-y divide-slate-100 text-xs text-slate-600">
+                    <tbody id="desktop-news-tbody" class="divide-y divide-[#EAEAE7] text-xs text-[#171717]">
                         <!-- Rendered via JS -->
                     </tbody>
                 </table>
+            </div>
+
+            <!-- Pagination Container -->
+            <div id="pagination-container" class="hidden flex flex-col items-center justify-between gap-3 border-t border-[#EAEAE7] bg-[#FAFAF8] px-5 py-3 text-xs sm:flex-row">
+                <!-- Rendered via JS -->
             </div>
         </div>
     </div>
 
     <!-- Empty State (Only shows when data is empty) -->
-    <div id="empty-state" class="hidden rounded-2xl border border-slate-100 bg-white p-12 text-center shadow-sm">
-        <div class="w-12 h-12 mx-auto rounded-full bg-slate-100 flex items-center justify-center text-slate-400 mb-3">
-            <i data-lucide="newspaper" class="w-6 h-6"></i>
+    <div id="empty-state" class="hidden rounded-xl border border-[#EAEAE7] bg-[#FFFFFF] p-12 text-center">
+        <div class="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-lg border border-[#EAEAE7] bg-[#FAFAF8] text-[#737373]">
+            <i data-lucide="newspaper" class="h-5 w-5"></i>
         </div>
-        <h4 class="text-sm font-bold text-slate-700">Chưa có bài viết tin tức nào</h4>
-        <p class="text-xs text-slate-400 mt-1">Không tìm thấy bài viết tin tức phù hợp với tiêu chí lọc.</p>
-    </div>
-
-    <!-- Pagination Container -->
-    <div id="pagination-container" class="hidden rounded-2xl border border-slate-100 bg-white p-3 shadow-sm sm:p-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
-        <!-- Rendered via JS -->
+        <h4 class="text-sm font-semibold text-[#171717]">Chưa có bài viết tin tức nào</h4>
+        <p class="mt-1 text-xs text-[#737373]">Không tìm thấy bài viết tin tức phù hợp với tiêu chí lọc.</p>
     </div>
 </div>
 
@@ -181,12 +186,15 @@
         const container = document.getElementById('toast-container');
         if (!container) return;
         const toast = document.createElement('div');
-        toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg border text-xs font-semibold transition-all duration-300 transform translate-y-2 opacity-0 ${
-            type === 'success' ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-rose-50 border-rose-200 text-rose-800'
+        toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-lg border text-xs font-medium transition-all duration-300 transform translate-y-2 opacity-0 ${
+            type === 'success'
+                ? 'bg-[#FFFFFF] border-[#EAEAE7] text-[#171717]'
+                : 'bg-[#FFFFFF] border-[#D97745] text-[#D97745]'
         }`;
         
         const iconName = type === 'success' ? 'check-circle' : 'alert-circle';
-        toast.innerHTML = `<i data-lucide="${iconName}" class="w-4 h-4 shrink-0"></i><span>${message}</span>`;
+        const iconColor = type === 'success' ? 'text-emerald-600' : 'text-[#D97745]';
+        toast.innerHTML = `<i data-lucide="${iconName}" class="w-4 h-4 shrink-0 ${iconColor}"></i><span class="text-[#171717]">${message}</span>`;
         container.appendChild(toast);
         if (window.lucide) lucide.createIcons();
 
@@ -319,54 +327,57 @@
         tbody.innerHTML = posts.map(p => {
             const editUrl = `{{ url('/admin/news') }}/${p.id}/edit`;
             const thumbHtml = p.thumbnail_url 
-                ? `<img src="${p.thumbnail_url}" alt="${escapeHtml(p.title)}" class="w-20 h-12 object-cover rounded-xl border border-slate-200 bg-slate-50">`
-                : `<div class="w-20 h-12 rounded-xl bg-slate-100 text-slate-400 flex items-center justify-center text-[10px] font-bold">No Image</div>`;
+                ? `<img src="${p.thumbnail_url}" alt="${escapeHtml(p.title)}" class="h-11 w-20 rounded-lg border border-[#EAEAE7] bg-[#FAFAF8] object-cover">`
+                : `<div class="flex h-11 w-20 items-center justify-center rounded-lg border border-[#EAEAE7] bg-[#FAFAF8] text-[10px] font-medium text-[#737373]">No Image</div>`;
 
             const statusBtn = p.is_active
                 ? `<button onclick="window.toggleNewsStatus(${p.id})" 
-                           class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 rounded-full text-[11px] font-bold border border-emerald-200 transition"
+                           class="inline-flex items-center gap-1.5 rounded-md border border-emerald-200/80 bg-emerald-50/80 px-2.5 py-1 text-[11px] font-medium text-emerald-700 transition hover:bg-emerald-100/70"
                            title="Nhấp để chuyển sang Bản nháp/Ẩn">
-                       <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                       <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
                        <span>Hiển thị</span>
                    </button>`
                 : `<button onclick="window.toggleNewsStatus(${p.id})" 
-                           class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-slate-100 text-slate-600 hover:bg-slate-200 rounded-full text-[11px] font-semibold border border-slate-200 transition"
+                           class="inline-flex items-center gap-1.5 rounded-md border border-[#EAEAE7] bg-[#FAFAF8] px-2.5 py-1 text-[11px] font-medium text-[#737373] transition hover:text-[#171717]"
                            title="Nhấp để Xuất bản">
-                       <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
+                       <span class="h-1.5 w-1.5 rounded-full bg-[#737373]"></span>
                        <span>Bản nháp / Ẩn</span>
                    </button>`;
 
             return `
-                <tr class="hover:bg-slate-50/50 transition">
-                    <td class="p-4">
-                        <a href="${editUrl}">${thumbHtml}</a>
+                <tr class="transition hover:bg-[#FAFAF8]">
+                    <td class="px-5 py-4">
+                        <a href="${editUrl}" class="block w-fit">${thumbHtml}</a>
                     </td>
-                    <td class="p-4">
-                        <a href="${editUrl}" class="font-bold text-slate-900 text-sm leading-snug hover:text-indigo-600 transition line-clamp-1 block">
+                    <td class="px-5 py-4">
+                        <a href="${editUrl}" class="block line-clamp-1 text-xs font-semibold leading-snug text-[#171717] transition hover:text-[#D97745]">
                             ${escapeHtml(p.title)}
                         </a>
-                        <p class="text-slate-400 text-[11px] mt-0.5">
-                            Đăng bởi: <strong class="text-slate-600 font-semibold">${escapeHtml(p.author_name)}</strong> | ${p.created_at || ''}
+                        <p class="mt-0.5 text-[11px] text-[#737373]">
+                            Đăng bởi: <span class="font-medium text-[#171717]">${escapeHtml(p.author_name)}</span> • ${p.created_at || ''}
                         </p>
                     </td>
-                    <td class="p-4 font-bold text-slate-700">
-                        <span class="px-2.5 py-1 bg-slate-100 rounded-lg text-slate-700">
+                    <td class="px-5 py-4 text-xs font-medium text-[#171717]">
+                        <span class="inline-block rounded-md border border-[#EAEAE7] bg-[#FAFAF8] px-2.5 py-1 text-[11px] font-medium text-[#171717]">
                             ${escapeHtml(p.category_name)}
                         </span>
                     </td>
-                    <td class="p-4 font-bold text-slate-800">
-                        <span class="flex items-center gap-1"><i data-lucide="eye" class="w-3.5 h-3.5 text-slate-400"></i> ${p.views_fmt}</span>
+                    <td class="px-5 py-4 font-medium text-[#171717]">
+                        <span class="inline-flex items-center gap-1.5">
+                            <i data-lucide="eye" class="h-3.5 w-3.5 text-[#737373]"></i>
+                            <span>${p.views_fmt}</span>
+                        </span>
                     </td>
-                    <td class="p-4">
+                    <td class="px-5 py-4">
                         ${statusBtn}
                     </td>
-                    <td class="p-4 text-right">
-                        <div class="flex items-center justify-end gap-1.5">
-                            <a href="${editUrl}" class="p-1.5 text-slate-500 hover:text-amber-600 hover:bg-amber-50 rounded-lg transition" title="Chỉnh sửa">
-                                <i data-lucide="edit-3" class="w-4 h-4"></i>
+                    <td class="px-5 py-4 text-right">
+                        <div class="flex items-center justify-end gap-2">
+                            <a href="${editUrl}" class="rounded-md p-1.5 text-[#737373] transition hover:bg-[#FAFAF8] hover:text-[#171717]" title="Chỉnh sửa">
+                                <i data-lucide="pencil" class="h-3.5 w-3.5"></i>
                             </a>
-                            <button onclick="window.deleteNews(${p.id}, '${escapeHtml(p.title)}')" class="p-1.5 text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition" title="Xóa mềm">
-                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            <button onclick="window.deleteNews(${p.id}, '${escapeHtml(p.title)}')" class="rounded-md p-1.5 text-[#737373] transition hover:bg-[#FAFAF8] hover:text-[#D97745]" title="Xóa mềm">
+                                <i data-lucide="trash-2" class="h-3.5 w-3.5"></i>
                             </button>
                         </div>
                     </td>
@@ -383,53 +394,53 @@
         container.innerHTML = posts.map(p => {
             const editUrl = `{{ url('/admin/news') }}/${p.id}/edit`;
             const thumbHtml = p.thumbnail_url 
-                ? `<img src="${p.thumbnail_url}" alt="${escapeHtml(p.title)}" class="h-16 w-24 rounded-xl border border-slate-200 bg-slate-50 object-cover">`
-                : `<div class="flex h-16 w-24 items-center justify-center rounded-xl bg-slate-100 text-[10px] font-bold text-slate-400 border border-slate-200">No Img</div>`;
+                ? `<img src="${p.thumbnail_url}" alt="${escapeHtml(p.title)}" class="h-14 w-24 rounded-lg border border-[#EAEAE7] bg-[#FAFAF8] object-cover">`
+                : `<div class="flex h-14 w-24 items-center justify-center rounded-lg border border-[#EAEAE7] bg-[#FAFAF8] text-[10px] font-medium text-[#737373]">No Img</div>`;
 
             return `
-                <div class="w-full overflow-hidden rounded-2xl border border-slate-100 bg-white p-4 shadow-sm">
+                <div class="w-full overflow-hidden rounded-xl border border-[#EAEAE7] bg-[#FFFFFF] p-4">
                     <div class="flex min-w-0 items-start gap-3">
                         <a href="${editUrl}" class="block shrink-0">${thumbHtml}</a>
                         <div class="min-w-0 flex-1">
-                            <a href="${editUrl}" class="block text-sm font-bold text-slate-800 hover:text-indigo-600 transition leading-snug line-clamp-2">
+                            <a href="${editUrl}" class="block line-clamp-2 text-xs font-semibold leading-snug text-[#171717] transition hover:text-[#D97745]">
                                 ${escapeHtml(p.title)}
                             </a>
-                            <p class="mt-1 text-[11px] text-slate-400">Đăng bởi: ${escapeHtml(p.author_name)}</p>
-                            <p class="text-[11px] text-slate-400">${p.created_at || ''}</p>
+                            <p class="mt-1 text-[11px] text-[#737373]">Đăng bởi: ${escapeHtml(p.author_name)}</p>
+                            <p class="text-[11px] text-[#737373]">${p.created_at || ''}</p>
                         </div>
                     </div>
 
-                    <div class="mt-4 grid grid-cols-2 gap-3 border-t border-slate-100 pt-4">
+                    <div class="mt-3.5 grid grid-cols-2 gap-3 border-t border-[#EAEAE7] pt-3.5">
                         <div class="min-w-0">
-                            <p class="text-[10px] font-bold uppercase tracking-wide text-slate-400">Danh mục</p>
-                            <p class="mt-1 truncate text-xs font-semibold text-slate-700 bg-slate-50 px-2 py-0.5 rounded inline-block">
+                            <p class="text-[11px] font-medium text-[#737373]">Danh mục</p>
+                            <p class="mt-1 inline-block max-w-full truncate rounded-md border border-[#EAEAE7] bg-[#FAFAF8] px-2 py-0.5 text-[11px] font-medium text-[#171717]">
                                 ${escapeHtml(p.category_name)}
                             </p>
                         </div>
                         <div class="min-w-0">
-                            <p class="text-[10px] font-bold uppercase tracking-wide text-slate-400">Lượt xem</p>
-                            <p class="mt-1 text-xs font-bold text-slate-800 flex items-center gap-1">
-                                <i data-lucide="eye" class="w-3.5 h-3.5 text-slate-400"></i> ${p.views_fmt}
+                            <p class="text-[11px] font-medium text-[#737373]">Lượt xem</p>
+                            <p class="mt-1 flex items-center gap-1 text-xs font-medium text-[#171717]">
+                                <i data-lucide="eye" class="h-3.5 w-3.5 text-[#737373]"></i> ${p.views_fmt}
                             </p>
                         </div>
-                        <div class="min-w-0 col-span-2">
-                            <p class="text-[10px] font-bold uppercase tracking-wide text-slate-400">Trạng thái</p>
+                        <div class="col-span-2 min-w-0">
+                            <p class="text-[11px] font-medium text-[#737373]">Trạng thái</p>
                             <button onclick="window.toggleNewsStatus(${p.id})" 
-                                    class="mt-1 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold ${
-                                        p.is_active ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-slate-100 text-slate-600 border border-slate-200'
+                                    class="mt-1 inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-[11px] font-medium ${
+                                        p.is_active ? 'border-emerald-200/80 bg-emerald-50/80 text-emerald-700' : 'border-[#EAEAE7] bg-[#FAFAF8] text-[#737373]'
                                     }">
-                                <span class="w-1.5 h-1.5 rounded-full ${p.is_active ? 'bg-emerald-500' : 'bg-slate-400'}"></span>
+                                <span class="h-1.5 w-1.5 rounded-full ${p.is_active ? 'bg-emerald-500' : 'bg-[#737373]'}"></span>
                                 <span>${p.is_active ? 'Hiển thị' : 'Bản nháp / Ẩn'}</span>
                             </button>
                         </div>
                     </div>
 
-                    <div class="mt-4 flex items-center justify-end gap-2 border-t border-slate-100 pt-3">
-                        <a href="${editUrl}" class="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-slate-50 text-slate-500 transition hover:bg-amber-50 hover:text-amber-600" title="Chỉnh sửa">
-                            <i data-lucide="edit-3" class="h-4 w-4"></i>
+                    <div class="mt-3.5 flex items-center justify-end gap-2 border-t border-[#EAEAE7] pt-3">
+                        <a href="${editUrl}" class="inline-flex h-8 w-8 items-center justify-center rounded-md border border-[#EAEAE7] bg-[#FFFFFF] text-[#737373] transition hover:bg-[#FAFAF8] hover:text-[#171717]" title="Chỉnh sửa">
+                            <i data-lucide="pencil" class="h-3.5 w-3.5"></i>
                         </a>
-                        <button onclick="window.deleteNews(${p.id}, '${escapeHtml(p.title)}')" class="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-slate-50 text-slate-500 transition hover:bg-rose-50 hover:text-rose-600" title="Xóa mềm">
-                            <i data-lucide="trash-2" class="h-4 w-4"></i>
+                        <button onclick="window.deleteNews(${p.id}, '${escapeHtml(p.title)}')" class="inline-flex h-8 w-8 items-center justify-center rounded-md border border-[#EAEAE7] bg-[#FFFFFF] text-[#737373] transition hover:bg-[#FAFAF8] hover:text-[#D97745]" title="Xóa mềm">
+                            <i data-lucide="trash-2" class="h-3.5 w-3.5"></i>
                         </button>
                     </div>
                 </div>
@@ -454,16 +465,16 @@
         const to = Math.min(currentPage * per_page, total);
 
         let paginationHtml = `
-            <div class="text-slate-500 text-center sm:text-left">
-                Hiển thị từ <span class="font-bold text-slate-700">${from}</span> đến <span class="font-bold text-slate-700">${to}</span> trong tổng số <span class="font-bold text-slate-700">${total}</span> bài viết
+            <div class="text-center text-[#737373] sm:text-left">
+                Hiển thị <span class="font-semibold text-[#171717]">${from}-${to}</span> trong tổng số <span class="font-semibold text-[#171717]">${total}</span> bài viết
             </div>
-            <div class="flex items-center gap-1">
+            <div class="flex items-center gap-1.5">
         `;
 
         if (current_page > 1) {
             paginationHtml += `
-                <button type="button" onclick="window.goToPage(${current_page - 1})" class="p-2 border border-slate-200 rounded-lg hover:bg-slate-50 transition text-slate-600">
-                    <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                <button type="button" onclick="window.goToPage(${current_page - 1})" class="rounded-md border border-[#EAEAE7] bg-[#FFFFFF] p-1.5 text-[#171717] transition hover:bg-[#FAFAF8]">
+                    <i data-lucide="chevron-left" class="h-3.5 w-3.5"></i>
                 </button>
             `;
         }
@@ -471,19 +482,19 @@
         for (let i = 1; i <= last_page; i++) {
             if (i === 1 || i === last_page || (i >= current_page - 1 && i <= current_page + 1)) {
                 if (i === current_page) {
-                    paginationHtml += `<span class="px-3 py-1.5 bg-indigo-600 text-white rounded-lg font-bold">${i}</span>`;
+                    paginationHtml += `<span class="rounded-md bg-[#171717] px-2.5 py-1 font-medium text-[#FFFFFF]">${i}</span>`;
                 } else {
-                    paginationHtml += `<button type="button" onclick="window.goToPage(${i})" class="px-3 py-1.5 border border-slate-200 rounded-lg hover:bg-slate-50 transition font-medium text-slate-600">${i}</button>`;
+                    paginationHtml += `<button type="button" onclick="window.goToPage(${i})" class="rounded-md border border-[#EAEAE7] bg-[#FFFFFF] px-2.5 py-1 font-medium text-[#171717] transition hover:bg-[#FAFAF8]">${i}</button>`;
                 }
             } else if (i === current_page - 2 || i === current_page + 2) {
-                paginationHtml += `<span class="px-2 py-1 text-slate-400">...</span>`;
+                paginationHtml += `<span class="px-1.5 py-1 text-[#737373]">...</span>`;
             }
         }
 
         if (current_page < last_page) {
             paginationHtml += `
-                <button type="button" onclick="window.goToPage(${current_page + 1})" class="p-2 border border-slate-200 rounded-lg hover:bg-slate-50 transition text-slate-600">
-                    <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                <button type="button" onclick="window.goToPage(${current_page + 1})" class="rounded-md border border-[#EAEAE7] bg-[#FFFFFF] p-1.5 text-[#171717] transition hover:bg-[#FAFAF8]">
+                    <i data-lucide="chevron-right" class="h-3.5 w-3.5"></i>
                 </button>
             `;
         }
@@ -632,7 +643,7 @@
                 image: n.thumbnail_url,
                 icon: 'newspaper',
                 badge: n.status_label,
-                badgeClass: n.is_active ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500',
+                badgeClass: n.is_active ? 'bg-emerald-50 text-emerald-700' : 'bg-[#FAFAF8] text-[#737373]',
                 fillValue: n.title
             }),
             onSelect: () => window.submitNewsFilter()

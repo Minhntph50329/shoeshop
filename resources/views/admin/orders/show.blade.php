@@ -11,20 +11,20 @@ $statusLabels = [
     7 => 'Hoàn tiền', 8 => 'Đã hủy', 9 => 'Gửi hàng', 10 => 'Nhận hàng thành công',
 ];
 $cs = $currentStatus;
-$csColors = $cs && isset($statusColors[$cs->id]) ? $statusColors[$cs->id] : ['bg'=>'bg-slate-100','text'=>'text-slate-600','border'=>'border-slate-200'];
+$csColors = $cs && isset($statusColors[$cs->id]) ? $statusColors[$cs->id] : ['bg'=>'bg-[#F5F5F2]','text'=>'text-[#525252]','border'=>'border-[#EAEAE7]'];
 @endphp
 
 @section('content')
-<div class="space-y-6">
+<div class="w-full min-w-0 space-y-5 sm:space-y-6">
 
     {{-- Breadcrumb + Back --}}
-    <div class="flex items-center justify-between">
-        <div class="flex items-center gap-2 text-sm text-slate-500">
-            <a href="{{ route('admin.orders.index') }}" class="hover:text-indigo-600 transition font-medium">Đơn hàng</a>
+    <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2 text-sm text-[#737373]">
+            <a href="{{ route('admin.orders.index') }}" class="hover:text-[#C26738] transition font-medium">Đơn hàng</a>
             <i data-lucide="chevron-right" class="w-4 h-4"></i>
-            <span class="font-black text-slate-800">#{{ $order->code }}</span>
+            <span class="font-black text-[#262626]">#{{ $order->code }}</span>
         </div>
-        <a href="{{ route('admin.orders.index') }}" class="flex items-center gap-1.5 text-xs text-slate-500 hover:text-slate-800 transition">
+        <a href="{{ route('admin.orders.index') }}" class="flex items-center gap-1.5 text-xs text-[#737373] hover:text-[#262626] transition">
             <i data-lucide="arrow-left" class="w-4 h-4"></i> Quay lại
         </a>
     </div>
@@ -32,17 +32,17 @@ $csColors = $cs && isset($statusColors[$cs->id]) ? $statusColors[$cs->id] : ['bg
     {{-- Toast notification (API-driven) --}}
     <div id="order-toast" class="hidden fixed top-5 right-5 z-50 max-w-sm w-full"></div>
 
-    <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+    <div class="grid min-w-0 grid-cols-1 gap-5 xl:grid-cols-3 xl:gap-6">
 
         {{-- LEFT COLUMN (2/3) --}}
         <div class="xl:col-span-2 space-y-6">
 
             {{-- Order Header Card --}}
-            <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-6">
+            <div class="bg-white rounded-xl border border-[#EAEAE7]  p-6">
                 <div class="flex flex-wrap items-start justify-between gap-4 mb-4">
                     <div>
-                        <h2 class="text-xl font-black text-slate-800">#{{ $order->code }}</h2>
-                        <p class="text-xs text-slate-400 mt-0.5">Đặt lúc {{ $order->created_at->format('H:i d/m/Y') }}</p>
+                        <h2 class="text-xl font-black text-[#262626]">#{{ $order->code }}</h2>
+                        <p class="text-xs text-[#8A8A86] mt-0.5">Đặt lúc {{ $order->created_at->format('H:i d/m/Y') }}</p>
                     </div>
                     @if($cs)
                     <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold border {{ $csColors['bg'] }} {{ $csColors['text'] }} {{ $csColors['border'] }}">
@@ -51,13 +51,13 @@ $csColors = $cs && isset($statusColors[$cs->id]) ? $statusColors[$cs->id] : ['bg
                     </span>
                     @endif
                 </div>
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-4 border-t border-slate-100">
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-4 border-t border-[#EAEAE7]">
                     <div>
-                        <p class="text-[11px] text-slate-400 font-medium uppercase tracking-wide">Thanh toán</p>
-                        <p class="text-xs font-semibold text-slate-800 mt-1">{{ $order->payment->name ?? 'N/A' }}</p>
+                        <p class="text-[11px] text-[#8A8A86] font-medium uppercase tracking-wide">Thanh toán</p>
+                        <p class="text-xs font-semibold text-[#262626] mt-1">{{ $order->payment->name ?? 'N/A' }}</p>
                     </div>
                     <div>
-                        <p class="text-[11px] text-slate-400 font-medium uppercase tracking-wide">Tình trạng TT</p>
+                        <p class="text-[11px] text-[#8A8A86] font-medium uppercase tracking-wide">Tình trạng TT</p>
                         @if($order->is_paid)
                             <span class="inline-flex items-center gap-1 mt-1 text-[11px] font-bold text-emerald-600"><i data-lucide="check-circle" class="w-3.5 h-3.5"></i> Đã thanh toán</span>
                         @else
@@ -65,21 +65,21 @@ $csColors = $cs && isset($statusColors[$cs->id]) ? $statusColors[$cs->id] : ['bg
                         @endif
                     </div>
                     <div>
-                        <p class="text-[11px] text-slate-400 font-medium uppercase tracking-wide">Vận chuyển</p>
-                        <p class="text-xs font-semibold text-slate-800 mt-1">{{ $order->shipping_type == 'express' ? 'Nhanh' : 'Tiêu chuẩn' }}</p>
+                        <p class="text-[11px] text-[#8A8A86] font-medium uppercase tracking-wide">Vận chuyển</p>
+                        <p class="text-xs font-semibold text-[#262626] mt-1">{{ $order->shipping_type == 'express' ? 'Nhanh' : 'Tiêu chuẩn' }}</p>
                     </div>
                     <div>
-                        <p class="text-[11px] text-slate-400 font-medium uppercase tracking-wide">Phí ship</p>
-                        <p class="text-xs font-semibold text-slate-800 mt-1">{{ format_price($order->shipping_fee) }}</p>
+                        <p class="text-[11px] text-[#8A8A86] font-medium uppercase tracking-wide">Phí ship</p>
+                        <p class="text-xs font-semibold text-[#262626] mt-1">{{ format_price($order->shipping_fee) }}</p>
                     </div>
                 </div>
             </div>
 
             {{-- Products --}}
-            <div class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
-                <div class="px-6 py-4 border-b border-slate-100 flex items-center gap-2">
-                    <i data-lucide="shopping-bag" class="w-4 h-4 text-slate-400"></i>
-                    <h3 class="font-bold text-sm text-slate-800">Sản phẩm ({{ $order->items->count() }})</h3>
+            <div class="bg-white rounded-xl border border-[#EAEAE7]  overflow-hidden">
+                <div class="px-6 py-4 border-b border-[#EAEAE7] flex items-center gap-2">
+                    <i data-lucide="shopping-bag" class="w-4 h-4 text-[#8A8A86]"></i>
+                    <h3 class="font-bold text-sm text-[#262626]">Sản phẩm ({{ $order->items->count() }})</h3>
                 </div>
                 <div class="divide-y divide-slate-50">
                     @foreach($order->items as $item)
@@ -96,36 +96,36 @@ $csColors = $cs && isset($statusColors[$cs->id]) ? $statusColors[$cs->id] : ['bg
                         // Lấy tên thuộc tính biến thể (VD: Xanh, 42)
                         $variantAttributes = $variant ? $variant->attributeValues->map(fn($av) => $av->value)->implode(', ') : null;
                     @endphp
-                    <div class="flex items-center gap-4 px-6 py-4">
-                        <div class="w-16 h-16 rounded-xl overflow-hidden border border-slate-100 flex-shrink-0 bg-slate-50">
+                    <div class="flex flex-wrap items-center gap-3 px-4 py-4 sm:flex-nowrap sm:gap-4 sm:px-6">
+                        <div class="w-16 h-16 rounded-xl overflow-hidden border border-[#EAEAE7] flex-shrink-0 bg-[#FAFAF8]">
                             <img src="{{ $img }}" alt="{{ $item->name }}" class="w-full h-full object-cover">
                         </div>
                         <div class="flex-1 min-w-0">
-                            <h4 class="font-semibold text-sm text-slate-800 line-clamp-1">{{ $item->name }}</h4>
+                            <h4 class="font-semibold text-sm text-[#262626] line-clamp-1">{{ $item->name }}</h4>
                             @if($variantAttributes)
-                                <p class="text-[11px] text-slate-400 mt-0.5">
-                                    <span class="inline-flex items-center gap-1 px-1.5 py-0.5 bg-slate-100 rounded text-[10px] font-semibold text-slate-600">{{ $variantAttributes }}</span>
+                                <p class="text-[11px] text-[#8A8A86] mt-0.5">
+                                    <span class="inline-flex items-center gap-1 px-1.5 py-0.5 bg-[#F5F5F2] rounded text-[10px] font-semibold text-[#525252]">{{ $variantAttributes }}</span>
                                 </p>
                             @elseif($item->name_variant)
-                                <p class="text-[11px] text-slate-400 mt-0.5">{{ $item->name_variant }}: {{ $item->attributes_variant }}</p>
+                                <p class="text-[11px] text-[#8A8A86] mt-0.5">{{ $item->name_variant }}: {{ $item->attributes_variant }}</p>
                             @endif
                         </div>
                         <div class="text-center flex-shrink-0 w-16">
-                            <span class="text-xs text-slate-500 font-medium">x{{ $item->quantity }}</span>
+                            <span class="text-xs text-[#737373] font-medium">x{{ $item->quantity }}</span>
                         </div>
                         <div class="text-right flex-shrink-0 w-28">
                             @if($item->old_price && $item->old_price > $item->price)
-                                <p class="text-[11px] text-slate-300 line-through">{{ format_price($item->old_price) }}</p>
+                                <p class="text-[11px] text-[#A3A3A0] line-through">{{ format_price($item->old_price) }}</p>
                             @endif
-                            <p class="font-bold text-indigo-600 text-sm">{{ format_price($item->effective_price) }}</p>
-                            <p class="text-[11px] text-slate-400">= {{ format_price($item->line_total) }}</p>
+                            <p class="font-bold text-[#D97745] text-sm">{{ format_price($item->effective_price) }}</p>
+                            <p class="text-[11px] text-[#8A8A86]">= {{ format_price($item->line_total) }}</p>
                         </div>
                     </div>
                     @endforeach
                 </div>
                 {{-- Totals --}}
-                <div class="px-6 py-4 bg-slate-50 border-t border-slate-100 space-y-2">
-                    <div class="flex justify-between text-xs text-slate-600">
+                <div class="px-6 py-4 bg-[#FAFAF8] border-t border-[#EAEAE7] space-y-2">
+                    <div class="flex justify-between text-xs text-[#525252]">
                         <span>Tạm tính</span>
                         <span class="font-semibold">{{ format_price($order->total_amount) }}</span>
                     </div>
@@ -135,33 +135,33 @@ $csColors = $cs && isset($statusColors[$cs->id]) ? $statusColors[$cs->id] : ['bg
                         <span class="font-semibold">-{{ format_price($order->discount_amount) }}</span>
                     </div>
                     @endif
-                    <div class="flex justify-between text-xs text-slate-600">
+                    <div class="flex justify-between text-xs text-[#525252]">
                         <span>Phí vận chuyển</span>
                         <span class="font-semibold">{{ format_price($order->shipping_fee) }}</span>
                     </div>
-                    <div class="flex justify-between font-black text-sm text-slate-800 pt-2 border-t border-slate-200">
+                    <div class="flex justify-between font-black text-sm text-[#262626] pt-2 border-t border-[#EAEAE7]">
                         <span>Tổng cộng</span>
-                        <span class="text-indigo-600">{{ format_price($order->grand_total) }}</span>
+                        <span class="text-[#D97745]">{{ format_price($order->grand_total) }}</span>
                     </div>
                 </div>
             </div>
 
             {{-- Status Timeline --}}
-            <div class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
-                <div class="px-6 py-4 border-b border-slate-100 flex items-center gap-2">
-                    <i data-lucide="git-branch" class="w-4 h-4 text-slate-400"></i>
-                    <h3 class="font-bold text-sm text-slate-800">Lịch sử trạng thái</h3>
+            <div class="bg-white rounded-xl border border-[#EAEAE7]  overflow-hidden">
+                <div class="px-6 py-4 border-b border-[#EAEAE7] flex items-center gap-2">
+                    <i data-lucide="git-branch" class="w-4 h-4 text-[#8A8A86]"></i>
+                    <h3 class="font-bold text-sm text-[#262626]">Lịch sử trạng thái</h3>
                 </div>
                 <div class="px-6 py-5">
                     @if($order->statusHistories->count())
-                    <ol class="relative border-l border-slate-200 ml-3 space-y-6">
+                    <ol class="relative border-l border-[#EAEAE7] ml-3 space-y-6">
                         @foreach($order->statusHistories->sortByDesc('created_at') as $history)
                         @php
-                            $hColors = isset($statusColors[$history->order_status_id]) ? $statusColors[$history->order_status_id] : ['bg'=>'bg-slate-100','text'=>'text-slate-600','border'=>'border-slate-200'];
+                            $hColors = isset($statusColors[$history->order_status_id]) ? $statusColors[$history->order_status_id] : ['bg'=>'bg-[#F5F5F2]','text'=>'text-[#525252]','border'=>'border-[#EAEAE7]'];
                         @endphp
                         <li class="ml-6">
-                            <span class="absolute -left-3 flex items-center justify-center w-6 h-6 rounded-full ring-4 ring-white {{ $history->is_current ? 'bg-indigo-600' : 'bg-slate-200' }}">
-                                <i data-lucide="{{ $history->is_current ? 'check' : 'circle' }}" class="w-3 h-3 {{ $history->is_current ? 'text-white' : 'text-slate-400' }}"></i>
+                            <span class="absolute -left-3 flex items-center justify-center w-6 h-6 rounded-full ring-4 ring-white {{ $history->is_current ? 'bg-[#D97745]' : 'bg-[#EAEAE7]' }}">
+                                <i data-lucide="{{ $history->is_current ? 'check' : 'circle' }}" class="w-3 h-3 {{ $history->is_current ? 'text-white' : 'text-[#8A8A86]' }}"></i>
                             </span>
                             <div class="flex items-start justify-between gap-4">
                                 <div>
@@ -169,42 +169,42 @@ $csColors = $cs && isset($statusColors[$cs->id]) ? $statusColors[$cs->id] : ['bg
                                         {{ $history->status->name ?? 'N/A' }}
                                     </span>
                                     @if($history->note)
-                                        <p class="text-xs text-slate-500 mt-1">{{ $history->note }}</p>
+                                        <p class="text-xs text-[#737373] mt-1">{{ $history->note }}</p>
                                     @endif
                                     @if($history->modifier)
-                                        <p class="text-[11px] text-slate-400 mt-0.5">bởi {{ $history->modifier->fullname ?? $history->modifier->email }}</p>
+                                        <p class="text-[11px] text-[#8A8A86] mt-0.5">bởi {{ $history->modifier->fullname ?? $history->modifier->email }}</p>
                                     @endif
                                 </div>
-                                <time class="text-[11px] text-slate-400 whitespace-nowrap">{{ $history->created_at->format('H:i d/m/Y') }}</time>
+                                <time class="text-[11px] text-[#8A8A86] whitespace-nowrap">{{ $history->created_at->format('H:i d/m/Y') }}</time>
                             </div>
                         </li>
                         @endforeach
                     </ol>
                     @else
-                        <p class="text-xs text-slate-400 text-center py-4">Chưa có lịch sử cập nhật trạng thái</p>
+                        <p class="text-xs text-[#8A8A86] text-center py-4">Chưa có lịch sử cập nhật trạng thái</p>
                     @endif
                 </div>
             </div>
 
             {{-- Payment Logs --}}
             @if($order->paymentLogs->count())
-            <div class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
-                <div class="px-6 py-4 border-b border-slate-100 flex items-center gap-2">
-                    <i data-lucide="credit-card" class="w-4 h-4 text-slate-400"></i>
-                    <h3 class="font-bold text-sm text-slate-800">Log thanh toán</h3>
+            <div class="bg-white rounded-xl border border-[#EAEAE7]  overflow-hidden">
+                <div class="px-6 py-4 border-b border-[#EAEAE7] flex items-center gap-2">
+                    <i data-lucide="credit-card" class="w-4 h-4 text-[#8A8A86]"></i>
+                    <h3 class="font-bold text-sm text-[#262626]">Log thanh toán</h3>
                 </div>
                 <div class="divide-y divide-slate-50">
                     @foreach($order->paymentLogs as $log)
                     <div class="px-6 py-4 text-xs">
                         <div class="flex items-center justify-between mb-2">
-                            <span class="font-semibold text-slate-700">TxnRef: {{ $log->txn_ref ?? 'N/A' }}</span>
+                            <span class="font-semibold text-[#404040]">TxnRef: {{ $log->txn_ref ?? 'N/A' }}</span>
                             @if($log->response_code == '00')
                                 <span class="px-2 py-0.5 bg-emerald-100 text-emerald-700 rounded-full font-bold text-[11px]">Thành công</span>
                             @else
                                 <span class="px-2 py-0.5 bg-red-100 text-red-700 rounded-full font-bold text-[11px]">Lỗi ({{ $log->response_code }})</span>
                             @endif
                         </div>
-                        <div class="grid grid-cols-3 gap-3 text-[11px] text-slate-500">
+                        <div class="grid grid-cols-3 gap-3 text-[11px] text-[#737373]">
                             <div><span class="font-medium">Số tiền:</span> {{ format_price($log->amount) }}</div>
                             <div><span class="font-medium">Ngân hàng:</span> {{ $log->bank_code ?? 'N/A' }}</div>
                             <div><span class="font-medium">Thời gian:</span> {{ $log->created_at->format('d/m/Y H:i') }}</div>
@@ -221,17 +221,17 @@ $csColors = $cs && isset($statusColors[$cs->id]) ? $statusColors[$cs->id] : ['bg
         <div class="space-y-6">
 
             {{-- Update Status (API) --}}
-            <div class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
-                <div class="px-6 py-4 border-b border-slate-100 flex items-center gap-2">
-                    <i data-lucide="refresh-ccw" class="w-4 h-4 text-slate-400"></i>
-                    <h3 class="font-bold text-sm text-slate-800">Cập nhật trạng thái</h3>
+            <div class="bg-white rounded-xl border border-[#EAEAE7]  overflow-hidden">
+                <div class="px-6 py-4 border-b border-[#EAEAE7] flex items-center gap-2">
+                    <i data-lucide="refresh-ccw" class="w-4 h-4 text-[#8A8A86]"></i>
+                    <h3 class="font-bold text-sm text-[#262626]">Cập nhật trạng thái</h3>
                 </div>
                 <div class="p-5">
                     <div class="space-y-4">
                         <div>
-                            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Trạng thái mới</label>
+                            <label class="block text-xs font-semibold text-[#525252] mb-1.5">Trạng thái mới</label>
                             <select id="status-select"
-                                class="w-full py-2.5 px-3 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition bg-white">
+                                class="w-full py-2.5 px-3 border border-[#EAEAE7] rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-[#D97745]/20 focus:border-[#D97745] transition bg-white">
                                 @foreach($allStatuses as $status)
                                     <option value="{{ $status->id }}" {{ $cs && $cs->id == $status->id ? 'selected' : '' }}>
                                         {{ $status->name }}
@@ -240,12 +240,12 @@ $csColors = $cs && isset($statusColors[$cs->id]) ? $statusColors[$cs->id] : ['bg
                             </select>
                         </div>
                         <div>
-                            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Ghi chú (tuỳ chọn)</label>
+                            <label class="block text-xs font-semibold text-[#525252] mb-1.5">Ghi chú (tuỳ chọn)</label>
                             <textarea id="status-note" rows="3" placeholder="Nhập ghi chú..."
-                                class="w-full py-2.5 px-3 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition resize-none"></textarea>
+                                class="w-full py-2.5 px-3 border border-[#EAEAE7] rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-[#D97745]/20 focus:border-[#D97745] transition resize-none"></textarea>
                         </div>
                         <button id="btn-update-status"
-                            class="w-full py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold shadow-lg shadow-indigo-200 transition flex items-center justify-center gap-2">
+                            class="w-full py-2.5 bg-[#D97745] hover:bg-[#C26738] text-white rounded-xl text-xs font-bold  shadow-indigo-200 transition flex items-center justify-center gap-2">
                             <i data-lucide="save" class="w-4 h-4"></i>
                             <span>Cập nhật trạng thái</span>
                         </button>
@@ -255,7 +255,7 @@ $csColors = $cs && isset($statusColors[$cs->id]) ? $statusColors[$cs->id] : ['bg
 
             {{-- Cancel Order (show only when status allows) --}}
             @if($cs && !in_array($cs->id, [4, 5, 6, 7, 8, 10]))
-            <div class="bg-white rounded-2xl border border-red-100 shadow-sm overflow-hidden" id="cancel-order-card">
+            <div class="bg-white rounded-xl border border-red-100  overflow-hidden" id="cancel-order-card">
                 <div class="px-6 py-4 border-b border-red-100 flex items-center gap-2">
                     <i data-lucide="x-circle" class="w-4 h-4 text-red-400"></i>
                     <h3 class="font-bold text-sm text-red-700">Hủy đơn hàng</h3>
@@ -263,13 +263,13 @@ $csColors = $cs && isset($statusColors[$cs->id]) ? $statusColors[$cs->id] : ['bg
                 <div class="p-5">
                     <div class="space-y-3">
                         <div>
-                            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Lý do hủy <span class="text-red-500">*</span></label>
+                            <label class="block text-xs font-semibold text-[#525252] mb-1.5">Lý do hủy <span class="text-red-500">*</span></label>
                             <textarea id="cancel-reason" rows="3" placeholder="Nhập lý do hủy đơn..."
-                                class="w-full py-2.5 px-3 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-red-400 transition resize-none"></textarea>
+                                class="w-full py-2.5 px-3 border border-[#EAEAE7] rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-red-400/20 focus:border-red-400 transition resize-none"></textarea>
                             <p id="cancel-reason-error" class="text-red-500 text-[11px] mt-1 hidden"></p>
                         </div>
                         <button id="btn-cancel-order"
-                            class="w-full py-2.5 bg-red-600 hover:bg-red-700 text-white rounded-xl text-xs font-bold shadow-lg shadow-red-200 transition flex items-center justify-center gap-2">
+                            class="w-full py-2.5 bg-red-600 hover:bg-red-700 text-white rounded-xl text-xs font-bold  transition flex items-center justify-center gap-2">
                             <i data-lucide="x-circle" class="w-4 h-4"></i>
                             <span>Xác nhận hủy đơn</span>
                         </button>
@@ -279,36 +279,36 @@ $csColors = $cs && isset($statusColors[$cs->id]) ? $statusColors[$cs->id] : ['bg
             @endif
 
             {{-- Customer Info --}}
-            <div class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
-                <div class="px-6 py-4 border-b border-slate-100 flex items-center gap-2">
-                    <i data-lucide="user" class="w-4 h-4 text-slate-400"></i>
-                    <h3 class="font-bold text-sm text-slate-800">Thông tin khách hàng</h3>
+            <div class="bg-white rounded-xl border border-[#EAEAE7]  overflow-hidden">
+                <div class="px-6 py-4 border-b border-[#EAEAE7] flex items-center gap-2">
+                    <i data-lucide="user" class="w-4 h-4 text-[#8A8A86]"></i>
+                    <h3 class="font-bold text-sm text-[#262626]">Thông tin khách hàng</h3>
                 </div>
                 <div class="p-5 space-y-3 text-xs">
                     <div class="flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-full bg-indigo-100 text-indigo-600 font-black flex items-center justify-center text-sm uppercase flex-shrink-0">
+                        <div class="w-10 h-10 rounded-full bg-[#D97745]/15 text-[#D97745] font-black flex items-center justify-center text-sm uppercase flex-shrink-0">
                             {{ substr($order->fullname ?? 'K', 0, 1) }}
                         </div>
                         <div>
-                            <p class="font-semibold text-slate-800">{{ $order->fullname ?? 'Khách vãng lai' }}</p>
+                            <p class="font-semibold text-[#262626]">{{ $order->fullname ?? 'Khách vãng lai' }}</p>
                             @if($order->user)
-                                <a href="{{ route('admin.customers.show', $order->user_id) }}" class="text-indigo-500 hover:underline text-[11px]">Xem tài khoản</a>
+                                <a href="{{ route('admin.customers.show', $order->user_id) }}" class="text-[#D97745] hover:underline text-[11px]">Xem tài khoản</a>
                             @else
-                                <p class="text-slate-400 text-[11px]">Khách không đăng nhập</p>
+                                <p class="text-[#8A8A86] text-[11px]">Khách không đăng nhập</p>
                             @endif
                         </div>
                     </div>
-                    <div class="space-y-2 pt-2 border-t border-slate-100">
-                        <div class="flex items-center gap-2 text-slate-600">
-                            <i data-lucide="phone" class="w-3.5 h-3.5 text-slate-400 flex-shrink-0"></i>
+                    <div class="space-y-2 pt-2 border-t border-[#EAEAE7]">
+                        <div class="flex items-center gap-2 text-[#525252]">
+                            <i data-lucide="phone" class="w-3.5 h-3.5 text-[#8A8A86] flex-shrink-0"></i>
                             <span>{{ $order->phone_number ?? 'N/A' }}</span>
                         </div>
-                        <div class="flex items-center gap-2 text-slate-600">
-                            <i data-lucide="mail" class="w-3.5 h-3.5 text-slate-400 flex-shrink-0"></i>
+                        <div class="flex items-center gap-2 text-[#525252]">
+                            <i data-lucide="mail" class="w-3.5 h-3.5 text-[#8A8A86] flex-shrink-0"></i>
                             <span class="break-all">{{ $order->email ?? 'N/A' }}</span>
                         </div>
-                        <div class="flex items-start gap-2 text-slate-600">
-                            <i data-lucide="map-pin" class="w-3.5 h-3.5 text-slate-400 flex-shrink-0 mt-0.5"></i>
+                        <div class="flex items-start gap-2 text-[#525252]">
+                            <i data-lucide="map-pin" class="w-3.5 h-3.5 text-[#8A8A86] flex-shrink-0 mt-0.5"></i>
                             <span>{{ $order->address ?? 'N/A' }}</span>
                         </div>
                     </div>
@@ -317,27 +317,27 @@ $csColors = $cs && isset($statusColors[$cs->id]) ? $statusColors[$cs->id] : ['bg
 
             {{-- Note / Cancel Info --}}
             @if($order->note || $order->cancel_reason)
-            <div class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
-                <div class="px-6 py-4 border-b border-slate-100 flex items-center gap-2">
-                    <i data-lucide="message-square" class="w-4 h-4 text-slate-400"></i>
-                    <h3 class="font-bold text-sm text-slate-800">Ghi chú</h3>
+            <div class="bg-white rounded-xl border border-[#EAEAE7]  overflow-hidden">
+                <div class="px-6 py-4 border-b border-[#EAEAE7] flex items-center gap-2">
+                    <i data-lucide="message-square" class="w-4 h-4 text-[#8A8A86]"></i>
+                    <h3 class="font-bold text-sm text-[#262626]">Ghi chú</h3>
                 </div>
                 <div class="p-5 space-y-3 text-xs">
                     @if($order->note)
                     <div>
-                        <p class="text-slate-400 font-medium mb-1">Ghi chú đơn hàng:</p>
-                        <p class="text-slate-700 bg-slate-50 rounded-lg p-3">{{ $order->note }}</p>
+                        <p class="text-[#8A8A86] font-medium mb-1">Ghi chú đơn hàng:</p>
+                        <p class="text-[#404040] bg-[#FAFAF8] rounded-lg p-3">{{ $order->note }}</p>
                     </div>
                     @endif
                     @if($order->cancel_reason)
                     <div>
                         <p class="text-red-400 font-medium mb-1">Lý do hủy:</p>
-                        <p class="text-slate-700 bg-red-50 rounded-lg p-3">{{ $order->cancel_reason }}</p>
+                        <p class="text-[#404040] bg-red-50 rounded-lg p-3">{{ $order->cancel_reason }}</p>
                         @if($order->cancel_note)
-                            <p class="text-slate-500 mt-1">{{ $order->cancel_note }}</p>
+                            <p class="text-[#737373] mt-1">{{ $order->cancel_note }}</p>
                         @endif
                         @if($order->cancelled_at)
-                            <p class="text-[11px] text-slate-400 mt-1">{{ $order->cancelled_at->format('H:i d/m/Y') }}</p>
+                            <p class="text-[11px] text-[#8A8A86] mt-1">{{ $order->cancelled_at->format('H:i d/m/Y') }}</p>
                         @endif
                     </div>
                     @endif
@@ -363,7 +363,7 @@ $csColors = $cs && isset($statusColors[$cs->id]) ? $statusColors[$cs->id] : ['bg
             : 'bg-red-50 border-red-200 text-red-700';
         const icon = type === 'success' ? 'check-circle' : 'x-circle';
         wrap.innerHTML = `
-            <div class="flex items-start gap-3 p-4 rounded-xl border shadow-lg ${colors}">
+            <div class="flex items-start gap-3 p-4 rounded-xl border  ${colors}">
                 <i data-lucide="${icon}" class="w-5 h-5 flex-shrink-0 mt-0.5"></i>
                 <p class="text-xs font-medium leading-relaxed">${msg}</p>
             </div>`;

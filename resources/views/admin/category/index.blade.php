@@ -4,43 +4,48 @@
 @section('page_title', 'Danh sách Danh mục')
 
 @section('content')
-<div class="w-full max-w-full space-y-6 overflow-x-hidden">
-    <!-- Header Actions -->
-    <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-        <div class="min-w-0">
-            <h2 class="text-xl font-bold text-slate-800">Danh mục sản phẩm</h2>
-            <p class="mt-1 text-sm leading-5 text-slate-500">Quản lý các phân loại danh mục sản phẩm</p>
+<div class="w-full max-w-full space-y-3.5 overflow-x-hidden">
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="pointer-events-none fixed top-5 right-5 z-50 flex flex-col gap-2"></div>
+
+    <!-- Top Section: Breadcrumb, Title & Action Buttons -->
+    <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+       <div class="min-w-0">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-[#D97745]">VELOCE / DANH MỤC & THƯƠNG HIỆU</p>
+            <h2 class="mt-0.5 text-xl font-bold text-[#171717]">Danh mục sản phẩm</h2>
+            <p class="mt-1 text-xs text-[#737373]">Quản lý các danh mục sản phẩm và cấu trúc phân cấp trên hệ thống.</p>
         </div>
-        <div class="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center sm:gap-3">
-            <a href="{{ route('admin.category.trash') }}" class="flex min-w-0 items-center justify-center gap-2 rounded-xl bg-slate-100 px-3 py-2.5 text-xs font-bold text-slate-700 transition hover:bg-slate-200 sm:px-4">
-                <i data-lucide="trash-2" class="w-4 h-4 text-red-500 shrink-0"></i>
+        <div class="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
+            <a href="{{ route('admin.category.trash') }}" class="flex min-w-0 items-center justify-center gap-1.5 rounded-md border border-[#EAEAE7] bg-white px-3.5 py-2 text-xs font-medium text-[#404040] transition-colors hover:bg-[#FAFAF8]">
+                <i data-lucide="trash-2" class="h-3.5 w-3.5 shrink-0 text-[#737373]"></i>
                 <span>Thùng rác</span>
             </a>
-            <a href="{{ route('admin.category.create') }}" class="flex min-w-0 items-center justify-center gap-2 rounded-xl bg-indigo-600 px-3 py-2.5 text-xs font-bold text-white shadow-lg shadow-indigo-200 transition hover:bg-indigo-700 sm:px-4">
-                <i data-lucide="plus" class="w-4 h-4 shrink-0"></i>
+            <a href="{{ route('admin.category.create') }}" class="flex min-w-0 items-center justify-center gap-1.5 rounded-md bg-[#D97745] px-3.5 py-2 text-xs font-medium text-white transition-colors hover:bg-[#C26536]">
+                <i data-lucide="plus" class="h-3.5 w-3.5 shrink-0"></i>
                 <span>Thêm danh mục</span>
             </a>
         </div>
     </div>
 
-    <!-- Toast Notification Container -->
-    <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
-
-    <!-- Filter & Search Toolbar -->
-    <div class="w-full rounded-2xl border border-slate-100 bg-white p-3 shadow-sm sm:p-4">
-        <form id="category-filter-form" class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4" onsubmit="event.preventDefault(); window.submitCategoryFilter();">
+    <!-- Filter & Search Card -->
+    <div class="w-full rounded-lg border border-[#EAEAE7] bg-white p-4">
+        <div class="mb-2.5 flex items-center gap-1.5 text-xs font-semibold text-[#171717]">
+            <i data-lucide="sliders-horizontal" class="h-3.5 w-3.5 text-[#737373]"></i>
+            <span>Bộ lọc Danh mục</span>
+        </div>
+        <form id="category-filter-form" class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-12" onsubmit="event.preventDefault(); window.submitCategoryFilter();">
             <!-- Search -->
-            <div class="relative min-w-0">
-                <i data-lucide="search" class="h-4 w-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
+            <div class="relative min-w-0 lg:col-span-5">
+                <i data-lucide="search" class="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-[#737373]"></i>
                 <input type="text" id="filter-search" name="search" value="{{ request('search') }}"
-                       placeholder="Tìm kiếm theo tên danh mục hoặc slug..."
-                       class="w-full min-w-0 pl-9 pr-4 py-2.5 text-xs border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition">
+                       placeholder="Tìm kiếm danh mục hoặc slug..."
+                       class="w-full min-w-0 rounded-md border border-[#EAEAE7] bg-white py-2 pr-3 pl-8 text-xs text-[#171717] placeholder-[#737373] transition-colors focus:border-[#D97745] focus:outline-none">
             </div>
 
             <!-- Parent Category -->
-            <div class="min-w-0">
-                <select id="filter-parent" name="parent_id" class="w-full min-w-0 px-3 py-2.5 text-xs border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition">
-                    <option value="">-- Tất cả phân cấp --</option>
+            <div class="min-w-0 lg:col-span-3">
+                <select id="filter-parent" name="parent_id" class="w-full min-w-0 rounded-md border border-[#EAEAE7] bg-white px-3 py-2 text-xs text-[#171717] transition-colors focus:border-[#D97745] focus:outline-none">
+                    <option value="">Tất cả phân cấp</option>
                     <option value="root" {{ request('parent_id') === 'root' ? 'selected' : '' }}>Chỉ danh mục gốc</option>
                     @if(isset($parentCategories))
                         @foreach($parentCategories as $pCat)
@@ -51,74 +56,78 @@
             </div>
 
             <!-- Status -->
-            <div class="min-w-0">
-                <select id="filter-status" name="is_active" class="w-full min-w-0 px-3 py-2.5 text-xs border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition">
-                    <option value="">-- Tất cả trạng thái --</option>
+            <div class="min-w-0 lg:col-span-2">
+                <select id="filter-status" name="is_active" class="w-full min-w-0 rounded-md border border-[#EAEAE7] bg-white px-3 py-2 text-xs text-[#171717] transition-colors focus:border-[#D97745] focus:outline-none">
+                    <option value="">Tất cả trạng thái</option>
                     <option value="1" {{ request('is_active') === '1' ? 'selected' : '' }}>Đang hoạt động</option>
                     <option value="0" {{ request('is_active') === '0' ? 'selected' : '' }}>Tạm tắt</option>
                 </select>
             </div>
 
             <!-- Actions -->
-            <div class="flex items-center gap-2">
-                <button type="submit" id="btn-submit-filter" class="flex-1 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-sm">
-                    <i data-lucide="filter" class="w-3.5 h-3.5"></i>
-                    <span>Lọc</span>
+            <div class="flex items-center gap-2 lg:col-span-2">
+                <button type="submit" id="btn-submit-filter" class="flex flex-1 items-center justify-center gap-1.5 rounded-md bg-[#171717] px-3 py-2 text-xs font-medium text-white transition-colors hover:bg-[#2A2A2A]">
+                    <i data-lucide="filter" class="h-3.5 w-3.5"></i>
+                    <span>Lọc dữ liệu</span>
                 </button>
-                <button type="button" id="btn-reset-filter" class="px-3 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl text-xs font-semibold transition shrink-0" title="Đặt lại bộ lọc">
-                    <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                <button type="button" id="btn-reset-filter" class="inline-flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-md border border-[#EAEAE7] bg-white text-[#737373] transition-colors hover:bg-[#FAFAF8] hover:text-[#171717]" title="Đặt lại bộ lọc">
+                    <i data-lucide="rotate-ccw" class="h-3.5 w-3.5"></i>
                 </button>
             </div>
         </form>
     </div>
 
-    <!-- Loading Skeleton -->
-    <div id="loading-state" class="w-full py-12 flex flex-col items-center justify-center text-slate-400">
-        <div class="w-8 h-8 border-3 border-indigo-600 border-t-transparent rounded-full animate-spin"></div>
-        <span class="mt-3 text-xs font-semibold">Đang tải danh mục từ API...</span>
-    </div>
-
-    <!-- DATA CONTAINER (TABLE & MOBILE CARDS) -->
-    <div id="category-data-container" class="space-y-4 hidden">
-        <!-- MOBILE CARDS -->
-        <div id="mobile-category-list" class="space-y-3 md:hidden">
-            <!-- Rendered via JS -->
+    <!-- Table Card -->
+    <div class="rounded-lg border border-[#EAEAE7] bg-white">
+        <!-- Loading Skeleton -->
+        <div id="loading-state" class="flex w-full flex-col items-center justify-center py-12 text-[#737373]">
+            <div class="h-6 w-6 animate-spin rounded-full border-2 border-[#D97745] border-t-transparent"></div>
+            <span class="mt-2.5 text-xs font-medium">Đang tải danh mục từ API...</span>
         </div>
 
-        <!-- DESKTOP TABLE -->
-        <div id="desktop-category-table-container" class="overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm hidden md:block">
-            <div class="w-full overflow-x-auto">
-                <table class="w-full min-w-[700px] text-left border-collapse">
-                    <thead>
-                        <tr class="bg-slate-50 border-b border-slate-100 text-xs font-semibold uppercase text-slate-500 tracking-wider">
-                            <th class="py-3 px-6">ID</th>
-                            <th class="py-3 px-6">Tên danh mục</th>
-                            <th class="py-3 px-6">Danh mục cha</th>
-                            <th class="py-3 px-6">Số sản phẩm</th>
-                            <th class="py-3 px-6">Trạng thái</th>
-                            <th class="py-3 px-6 text-right">Hành động</th>
-                        </tr>
-                    </thead>
-                    <tbody id="desktop-category-tbody" class="divide-y divide-slate-100 text-sm text-slate-700">
-                        <!-- Rendered via JS -->
-                    </tbody>
-                </table>
+        <!-- DATA CONTAINER (TABLE & MOBILE CARDS) -->
+        <div id="category-data-container" class="hidden">
+            <!-- MOBILE CARDS -->
+            <div id="mobile-category-list" class="divide-y divide-[#EAEAE7] md:hidden">
+                <!-- Rendered via JS -->
+            </div>
+
+            <!-- DESKTOP TABLE -->
+            <div id="desktop-category-table-container" class="hidden md:block">
+                <div class="w-full overflow-x-auto">
+                    <table class="w-full min-w-[720px] border-collapse text-left">
+                        <thead>
+                            <tr class="border-b border-[#EAEAE7] bg-[#FAFAF8] text-[11px] font-semibold tracking-wider text-[#737373] uppercase">
+                                <th class="px-5 py-3">ID</th>
+                                <th class="px-5 py-3">Danh mục</th>
+                                <th class="px-5 py-3">Tên danh mục</th>
+                                <th class="px-5 py-3">Số sản phẩm</th>
+                                <th class="px-5 py-3">Trạng thái</th>
+                                <th class="px-5 py-3">Phân cấp</th>
+                                <th class="px-5 py-3 text-right">Hành động</th>
+                            </tr>
+                        </thead>
+                        <tbody id="desktop-category-tbody" class="divide-y divide-[#EAEAE7] text-xs text-[#171717]">
+                            <!-- Rendered via JS -->
+                        </tbody>
+                    </table>
+                </div>
             </div>
         </div>
-    </div>
 
-    <!-- Empty State -->
-    <div id="empty-state" class="hidden rounded-2xl border border-slate-100 bg-white p-12 text-center shadow-sm">
-        <div class="w-12 h-12 mx-auto rounded-full bg-slate-100 flex items-center justify-center text-slate-400 mb-3">
-            <i data-lucide="folder-x" class="w-6 h-6"></i>
+        <!-- Empty State -->
+        <div id="empty-state" class="hidden px-6 py-12 text-center">
+            <div class="mx-auto mb-2.5 flex h-10 w-10 items-center justify-center rounded-md border border-[#EAEAE7] bg-[#FAFAF8] text-[#737373]">
+                <i data-lucide="folder-x" class="h-5 w-5"></i>
+            </div>
+            <h4 class="text-sm font-medium text-[#171717]">Chưa có danh mục nào</h4>
+            <p class="mt-1 text-xs text-[#737373]">Không tìm thấy danh mục phù hợp với tiêu chí lọc.</p>
         </div>
-        <h4 class="text-sm font-bold text-slate-700">Chưa có danh mục nào</h4>
-        <p class="text-xs text-slate-400 mt-1">Không tìm thấy danh mục phù hợp với tiêu chí lọc.</p>
-    </div>
 
-    <!-- Pagination Container -->
-    <div id="pagination-container" class="hidden rounded-2xl border border-slate-100 bg-white p-3 shadow-sm sm:p-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
-        <!-- Rendered via JS -->
+        <!-- Pagination Container -->
+        <div id="pagination-container" class="hidden w-full flex-col items-center justify-between gap-3 bg-white px-5 py-3.5 text-xs sm:flex-row">
+            <!-- Rendered via JS -->
+        </div>
     </div>
 </div>
 
@@ -132,19 +141,19 @@
         const container = document.getElementById('toast-container');
         if (!container) return;
         const toast = document.createElement('div');
-        toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg border text-xs font-semibold transition-all duration-300 transform translate-y-2 opacity-0 ${
-            type === 'success' ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-rose-50 border-rose-200 text-rose-800'
+        toast.className = `pointer-events-auto flex items-center gap-2 rounded-md border bg-white px-3.5 py-2.5 text-xs font-medium transition-all duration-200 ${
+            type === 'success' ? 'border-[#EAEAE7] text-[#171717]' : 'border-[#D97745]/50 text-[#D97745]'
         }`;
-        
+
         const iconName = type === 'success' ? 'check-circle' : 'alert-circle';
-        toast.innerHTML = `<i data-lucide="${iconName}" class="w-4 h-4 shrink-0"></i><span>${message}</span>`;
+        toast.innerHTML = `<i data-lucide="${iconName}" class="h-4 w-4 shrink-0 text-[#D97745]"></i><span>${message}</span>`;
         container.appendChild(toast);
         if (window.lucide) lucide.createIcons();
 
         setTimeout(() => toast.classList.remove('translate-y-2', 'opacity-0'), 10);
         setTimeout(() => {
             toast.classList.add('opacity-0', 'translate-y-2');
-            setTimeout(() => toast.remove(), 300);
+            setTimeout(() => toast.remove(), 250);
         }, 3500);
     };
 
@@ -199,7 +208,10 @@
         if (loadingState) loadingState.classList.remove('hidden');
         if (dataContainer) dataContainer.classList.add('hidden');
         if (emptyState) emptyState.classList.add('hidden');
-        if (paginationContainer) paginationContainer.classList.add('hidden');
+        if (paginationContainer) {
+            paginationContainer.classList.add('hidden');
+            paginationContainer.classList.remove('flex');
+        }
 
         const search = document.getElementById('filter-search').value.trim();
         const status = document.getElementById('filter-status').value;
@@ -226,13 +238,19 @@
                 renderMobileList(result.data);
                 renderPagination(result.meta);
                 if (dataContainer) dataContainer.classList.remove('hidden');
-                if (paginationContainer) paginationContainer.classList.remove('hidden');
+                if (paginationContainer) {
+                    paginationContainer.classList.remove('hidden');
+                    paginationContainer.classList.add('flex');
+                }
                 if (emptyState) emptyState.classList.add('hidden');
             } else {
                 if (tbody) tbody.innerHTML = '';
                 if (mobileList) mobileList.innerHTML = '';
                 if (dataContainer) dataContainer.classList.add('hidden');
-                if (paginationContainer) paginationContainer.classList.add('hidden');
+                if (paginationContainer) {
+                    paginationContainer.classList.add('hidden');
+                    paginationContainer.classList.remove('flex');
+                }
                 if (emptyState) emptyState.classList.remove('hidden');
             }
             if (window.lucide) lucide.createIcons();
@@ -241,7 +259,10 @@
             if (tbody) tbody.innerHTML = '';
             if (mobileList) mobileList.innerHTML = '';
             if (dataContainer) dataContainer.classList.add('hidden');
-            if (paginationContainer) paginationContainer.classList.add('hidden');
+            if (paginationContainer) {
+                paginationContainer.classList.add('hidden');
+                paginationContainer.classList.remove('flex');
+            }
             if (emptyState) emptyState.classList.remove('hidden');
             showToast('error', 'Không thể kết nối đến máy chủ hoặc lỗi tải API.');
             console.error(error);
@@ -254,47 +275,55 @@
         if (!tbody) return;
 
         tbody.innerHTML = categories.map(cat => {
-            const iconHtml = cat.icon 
-                ? `<i data-lucide="${cat.icon}" class="w-4 h-4 text-indigo-500"></i>` 
-                : `<i data-lucide="folder" class="w-4 h-4 text-slate-400"></i>`;
-            
-            const parentHtml = cat.parent 
-                ? `<a href="/admin/category/${cat.parent.id}" class="px-2.5 py-1 bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-600 rounded-md text-xs font-medium transition">${escapeHtml(cat.parent.name)}</a>`
-                : `<span class="text-xs text-slate-400 italic">(Gốc)</span>`;
+            const iconHtml = cat.icon
+                ? `<i data-lucide="${cat.icon}" class="h-3.5 w-3.5 text-[#D97745]"></i>`
+                : `<i data-lucide="folder" class="h-3.5 w-3.5 text-[#737373]"></i>`;
+
+            const parentHtml = cat.parent
+                ? `<a href="/admin/category/${cat.parent.id}" class="inline-flex items-center gap-1 rounded-full border border-[#D97745]/30 bg-[#FDF6F2] px-2.5 py-0.5 text-[11px] font-medium text-[#D97745] transition-colors hover:bg-[#D97745] hover:text-white">${escapeHtml(cat.parent.name)}</a>`
+                : `<span class="inline-flex items-center rounded-full border border-[#EAEAE7] bg-[#FAFAF8] px-2.5 py-0.5 text-[11px] font-medium text-[#737373]">Danh mục gốc</span>`;
 
             const statusBadge = cat.is_active
-                ? `<button onclick="window.toggleCategoryStatus(${cat.id}, false)" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition" title="Nhấn để tắt">
-                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Hoạt động
+                ? `<button type="button" onclick="window.toggleCategoryStatus(${cat.id}, false)" class="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50/70 px-2.5 py-0.5 text-[11px] font-medium text-emerald-700 transition-colors hover:bg-emerald-100/80" title="Nhấn để tắt">
+                    <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+                    <span>Hoạt động</span>
                    </button>`
-                : `<button onclick="window.toggleCategoryStatus(${cat.id}, true)" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 border border-slate-200 hover:bg-slate-200 transition" title="Nhấn để bật">
-                    <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span> Tắt
+                : `<button type="button" onclick="window.toggleCategoryStatus(${cat.id}, true)" class="inline-flex items-center gap-1.5 rounded-full border border-[#EAEAE7] bg-[#FAFAF8] px-2.5 py-0.5 text-[11px] font-medium text-[#737373] transition-colors hover:text-[#171717]" title="Nhấn để bật">
+                    <span class="h-1.5 w-1.5 rounded-full bg-[#A3A3A3]"></span>
+                    <span>Tạm tắt</span>
                    </button>`;
 
             return `
-                <tr class="hover:bg-slate-50/50 transition">
-                    <td class="py-4 px-6 font-medium text-slate-500">#${cat.id}</td>
-                    <td class="py-4 px-6">
-                        <a href="/admin/category/${cat.id}" class="font-bold text-slate-800 hover:text-indigo-600 transition flex items-center gap-2">
+                <tr class="transition-colors hover:bg-[#FAFAF8]">
+                    <td class="px-5 py-3.5 font-mono text-xs text-[#737373]">#${cat.id}</td>
+                    <td class="px-5 py-3.5">
+                        <div class="flex h-9 w-9 items-center justify-center rounded-md border border-[#EAEAE7] bg-[#FAFAF8]">
                             ${iconHtml}
-                            <span>${escapeHtml(cat.name)}</span>
-                        </a>
-                        <span class="text-xs text-slate-400 font-mono">${escapeHtml(cat.slug)}</span>
+                        </div>
                     </td>
-                    <td class="py-4 px-6">${parentHtml}</td>
-                    <td class="py-4 px-6 font-semibold text-slate-700">
+                    <td class="px-5 py-3.5">
+                        <a href="/admin/category/${cat.id}" class="block font-medium text-[#171717] transition-colors hover:text-[#D97745]">
+                            ${escapeHtml(cat.name)}
+                        </a>
+                        <span class="mt-0.5 block font-mono text-[11px] text-[#737373]">${escapeHtml(cat.slug)}</span>
+                    </td>
+                    <td class="px-5 py-3.5 font-medium text-[#171717] tabular-nums">
                         ${cat.products_count ?? 0} sản phẩm
                     </td>
-                    <td class="py-4 px-6">${statusBadge}</td>
-                    <td class="py-4 px-6 text-right space-x-1">
-                        <a href="/admin/category/${cat.id}" class="inline-flex items-center p-2 bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-slate-900 rounded-lg transition" title="Xem chi tiết">
-                            <i data-lucide="eye" class="w-4 h-4"></i>
-                        </a>
-                        <a href="/admin/category/${cat.id}/edit" class="inline-flex items-center p-2 bg-slate-100 hover:bg-indigo-50 text-slate-600 hover:text-indigo-600 rounded-lg transition" title="Chỉnh sửa">
-                            <i data-lucide="edit-3" class="w-4 h-4"></i>
-                        </a>
-                        <button type="button" onclick="window.deleteCategory(${cat.id}, '${escapeHtml(cat.name)}')" class="inline-flex items-center p-2 bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-600 rounded-lg transition" title="Chuyển vào thùng rác">
-                            <i data-lucide="trash-2" class="w-4 h-4"></i>
-                        </button>
+                    <td class="px-5 py-3.5">${statusBadge}</td>
+                    <td class="px-5 py-3.5">${parentHtml}</td>
+                    <td class="px-5 py-3.5 text-right whitespace-nowrap">
+                        <div class="inline-flex items-center justify-end gap-1">
+                            <a href="/admin/category/${cat.id}" class="inline-flex h-7 w-7 items-center justify-center rounded-md text-[#737373] transition-colors hover:bg-[#F3F3F0] hover:text-[#171717]" title="Xem chi tiết">
+                                <i data-lucide="eye" class="h-3.5 w-3.5"></i>
+                            </a>
+                            <a href="/admin/category/${cat.id}/edit" class="inline-flex h-7 w-7 items-center justify-center rounded-md text-[#737373] transition-colors hover:bg-[#F3F3F0] hover:text-[#D97745]" title="Chỉnh sửa">
+                                <i data-lucide="edit-3" class="h-3.5 w-3.5"></i>
+                            </a>
+                            <button type="button" onclick="window.deleteCategory(${cat.id}, '${escapeHtml(cat.name)}')" class="inline-flex h-7 w-7 items-center justify-center rounded-md text-[#737373] transition-colors hover:bg-[#F3F3F0] hover:text-[#171717]" title="Chuyển vào thùng rác">
+                                <i data-lucide="trash-2" class="h-3.5 w-3.5"></i>
+                            </button>
+                        </div>
                     </td>
                 </tr>
             `;
@@ -307,54 +336,53 @@
         if (!container) return;
 
         container.innerHTML = categories.map(cat => {
-            const iconHtml = cat.icon 
-                ? `<i data-lucide="${cat.icon}" class="w-5 h-5 text-indigo-500"></i>` 
-                : `<i data-lucide="folder" class="w-5 h-5"></i>`;
+            const iconHtml = cat.icon
+                ? `<i data-lucide="${cat.icon}" class="h-4 w-4 text-[#D97745]"></i>`
+                : `<i data-lucide="folder" class="h-4 w-4 text-[#737373]"></i>`;
 
-            const parentText = cat.parent ? escapeHtml(cat.parent.name) : '<span class="italic text-slate-400">(Gốc)</span>';
+            const parentText = cat.parent ? escapeHtml(cat.parent.name) : 'Danh mục gốc';
 
             const statusBadge = cat.is_active
-                ? `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Hoạt động</span>`
-                : `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 border border-slate-200"><span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span> Tắt</span>`;
+                ? `<button type="button" onclick="window.toggleCategoryStatus(${cat.id}, false)" class="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50/70 px-2 py-0.5 text-[11px] font-medium text-emerald-700"><span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>Hoạt động</button>`
+                : `<button type="button" onclick="window.toggleCategoryStatus(${cat.id}, true)" class="inline-flex items-center gap-1.5 rounded-full border border-[#EAEAE7] bg-[#FAFAF8] px-2 py-0.5 text-[11px] font-medium text-[#737373]"><span class="h-1.5 w-1.5 rounded-full bg-[#A3A3A3]"></span>Tạm tắt</button>`;
 
             return `
-                <div class="w-full overflow-hidden rounded-2xl border border-slate-100 bg-white p-4 shadow-sm">
-                    <div class="flex min-w-0 items-start gap-3">
-                        <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-500 border border-slate-200">
-                            ${iconHtml}
+                <div class="w-full overflow-hidden bg-white p-4">
+                    <div class="flex min-w-0 items-start justify-between gap-2.5">
+                        <div class="flex min-w-0 items-start gap-2.5">
+                            <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-[#EAEAE7] bg-[#FAFAF8]">
+                                ${iconHtml}
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <a href="/admin/category/${cat.id}" class="block truncate text-xs font-semibold text-[#171717] transition-colors hover:text-[#D97745]">
+                                    ${escapeHtml(cat.name)}
+                                </a>
+                                <p class="mt-0.5 truncate font-mono text-[11px] text-[#737373]">#${cat.id} · ${escapeHtml(cat.slug)}</p>
+                            </div>
                         </div>
-                        <div class="min-w-0 flex-1">
-                            <a href="/admin/category/${cat.id}" class="block truncate text-sm font-bold text-slate-800 hover:text-indigo-600 transition">
-                                ${escapeHtml(cat.name)}
-                            </a>
-                            <p class="mt-0.5 text-[11px] text-slate-400 font-mono">Slug: ${escapeHtml(cat.slug)}</p>
+                        <div class="shrink-0">${statusBadge}</div>
+                    </div>
+
+                    <div class="mt-3 grid grid-cols-2 gap-2 border-t border-[#EAEAE7] pt-3 text-xs">
+                        <div class="min-w-0">
+                            <p class="text-[11px] text-[#737373]">Phân cấp</p>
+                            <p class="mt-0.5 truncate font-medium text-[#171717]">${parentText}</p>
+                        </div>
+                        <div class="min-w-0">
+                            <p class="text-[11px] text-[#737373]">Sản phẩm</p>
+                            <p class="mt-0.5 font-medium text-[#171717] tabular-nums">${cat.products_count ?? 0} sản phẩm</p>
                         </div>
                     </div>
 
-                    <div class="mt-4 grid grid-cols-2 gap-3 border-t border-slate-100 pt-4">
-                        <div class="min-w-0">
-                            <p class="text-[10px] font-bold uppercase tracking-wide text-slate-400">Danh mục cha</p>
-                            <p class="mt-1 truncate text-xs font-semibold text-slate-700">${parentText}</p>
-                        </div>
-                        <div class="min-w-0">
-                            <p class="text-[10px] font-bold uppercase tracking-wide text-slate-400">Sản phẩm</p>
-                            <p class="mt-1 text-xs font-bold text-slate-800">${cat.products_count ?? 0}</p>
-                        </div>
-                        <div class="min-w-0 col-span-2">
-                            <p class="text-[10px] font-bold uppercase tracking-wide text-slate-400">Trạng thái</p>
-                            <div class="mt-1">${statusBadge}</div>
-                        </div>
-                    </div>
-
-                    <div class="mt-4 flex items-center justify-end gap-2 border-t border-slate-100 pt-3">
-                        <a href="/admin/category/${cat.id}" class="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-slate-50 text-slate-500 transition hover:bg-indigo-50 hover:text-indigo-600" title="Xem chi tiết">
-                            <i data-lucide="eye" class="h-4 w-4"></i>
+                    <div class="mt-3 flex items-center justify-end gap-1 border-t border-[#EAEAE7] pt-2.5">
+                        <a href="/admin/category/${cat.id}" class="inline-flex h-7 w-7 items-center justify-center rounded-md text-[#737373] transition-colors hover:bg-[#F3F3F0] hover:text-[#171717]" title="Xem chi tiết">
+                            <i data-lucide="eye" class="h-3.5 w-3.5"></i>
                         </a>
-                        <a href="/admin/category/${cat.id}/edit" class="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-slate-50 text-slate-500 transition hover:bg-amber-50 hover:text-amber-600" title="Chỉnh sửa">
-                            <i data-lucide="edit-3" class="h-4 w-4"></i>
+                        <a href="/admin/category/${cat.id}/edit" class="inline-flex h-7 w-7 items-center justify-center rounded-md text-[#737373] transition-colors hover:bg-[#F3F3F0] hover:text-[#D97745]" title="Chỉnh sửa">
+                            <i data-lucide="edit-3" class="h-3.5 w-3.5"></i>
                         </a>
-                        <button type="button" onclick="window.deleteCategory(${cat.id}, '${escapeHtml(cat.name)}')" class="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-slate-50 text-slate-500 transition hover:bg-rose-50 hover:text-rose-600" title="Chuyển vào thùng rác">
-                            <i data-lucide="trash-2" class="h-4 w-4"></i>
+                        <button type="button" onclick="window.deleteCategory(${cat.id}, '${escapeHtml(cat.name)}')" class="inline-flex h-7 w-7 items-center justify-center rounded-md text-[#737373] transition-colors hover:bg-[#F3F3F0] hover:text-[#171717]" title="Chuyển vào thùng rác">
+                            <i data-lucide="trash-2" class="h-3.5 w-3.5"></i>
                         </button>
                     </div>
                 </div>
@@ -371,6 +399,7 @@
         currentPage = current_page || 1;
         if (!total || total === 0) {
             container.classList.add('hidden');
+            container.classList.remove('flex');
             return;
         }
 
@@ -379,16 +408,16 @@
         const to = Math.min(currentPage * per_page, total);
 
         let paginationHtml = `
-            <div class="text-slate-500 text-center sm:text-left">
-                Hiển thị từ <span class="font-bold text-slate-700">${from}</span> đến <span class="font-bold text-slate-700">${to}</span> trong tổng số <span class="font-bold text-slate-700">${total}</span> danh mục
+            <div class="text-center text-[11px] text-[#737373] sm:text-left tabular-nums">
+                Hiển thị <span class="font-medium text-[#171717]">${from}–${to}</span> trong tổng số <span class="font-medium text-[#171717]">${total}</span> danh mục
             </div>
             <div class="flex items-center gap-1">
         `;
 
         if (current_page > 1) {
             paginationHtml += `
-                <button type="button" onclick="window.goToPage(${current_page - 1})" class="p-2 border border-slate-200 rounded-lg hover:bg-slate-50 transition text-slate-600">
-                    <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                <button type="button" onclick="window.goToPage(${current_page - 1})" class="inline-flex h-7 w-7 items-center justify-center rounded bg-white text-[#404040] transition-colors hover:bg-[#FAFAF8]">
+                    <i data-lucide="chevron-left" class="h-3.5 w-3.5"></i>
                 </button>
             `;
         }
@@ -396,19 +425,19 @@
         for (let i = 1; i <= last_page; i++) {
             if (i === 1 || i === last_page || (i >= current_page - 1 && i <= current_page + 1)) {
                 if (i === current_page) {
-                    paginationHtml += `<span class="px-3 py-1.5 bg-indigo-600 text-white rounded-lg font-bold">${i}</span>`;
+                    paginationHtml += `<span class="inline-flex h-7 min-w-[1.75rem] items-center justify-center rounded bg-[#171717] px-2 text-[11px] font-medium text-white tabular-nums">${i}</span>`;
                 } else {
-                    paginationHtml += `<button type="button" onclick="window.goToPage(${i})" class="px-3 py-1.5 border border-slate-200 rounded-lg hover:bg-slate-50 transition font-medium text-slate-600">${i}</button>`;
+                    paginationHtml += `<button type="button" onclick="window.goToPage(${i})" class="inline-flex h-7 min-w-[1.75rem] items-center justify-center rounded bg-white px-2 text-[11px] font-medium text-[#404040] transition-colors hover:bg-[#FAFAF8] tabular-nums">${i}</button>`;
                 }
             } else if (i === current_page - 2 || i === current_page + 2) {
-                paginationHtml += `<span class="px-2 py-1 text-slate-400">...</span>`;
+                paginationHtml += `<span class="px-1 text-[#737373]">...</span>`;
             }
         }
 
         if (current_page < last_page) {
             paginationHtml += `
-                <button type="button" onclick="window.goToPage(${current_page + 1})" class="p-2 border border-slate-200 rounded-lg hover:bg-slate-50 transition text-slate-600">
-                    <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                <button type="button" onclick="window.goToPage(${current_page + 1})" class="inline-flex h-7 w-7 items-center justify-center rounded bg-white text-[#404040] transition-colors hover:bg-[#FAFAF8]">
+                    <i data-lucide="chevron-right" class="h-3.5 w-3.5"></i>
                 </button>
             `;
         }
@@ -416,6 +445,7 @@
         paginationHtml += `</div>`;
         container.innerHTML = paginationHtml;
         container.classList.remove('hidden');
+        container.classList.add('flex');
         if (window.lucide) lucide.createIcons();
     }
 
@@ -513,7 +543,7 @@
                 subtitle: `Slug: /${c.slug || ''}${c.parent ? ' • Thuộc: ' + c.parent.name : ''}`,
                 icon: 'folder-tree',
                 badge: c.is_active ? 'Hoạt động' : 'Tạm tắt',
-                badgeClass: c.is_active ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500',
+                badgeClass: c.is_active ? 'bg-emerald-50 text-emerald-700' : 'bg-[#F3F3F0] text-[#737373]',
                 fillValue: c.name
             }),
             onSelect: () => window.submitCategoryFilter()

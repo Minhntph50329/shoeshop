@@ -4,36 +4,44 @@
 @section('page_title', 'Chỉnh sửa bài viết Tin tức')
 
 @section('content')
-<div class="max-w-4xl mx-auto space-y-6">
-    <div class="flex items-center justify-between">
-        <div>
-            <h2 class="text-xl font-bold text-slate-800">Chỉnh sửa bài viết: <span class="text-indigo-600">#{{ $post->id }}</span></h2>
-            <p class="text-sm text-slate-500">Cập nhật nội dung bài viết và phân loại tin tức qua RESTful API</p>
+<div class="w-full max-w-full space-y-6">
+    <!-- Header Actions -->
+    <div class="mx-auto flex max-w-4xl flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div class="min-w-0">
+            <p class="text-[11px] font-semibold uppercase tracking-widest text-[#D97745]">VELOCE / CONTENT</p>
+            <h2 class="mt-1 text-2xl font-bold tracking-tight text-[#171717]">
+                Chỉnh sửa bài viết: <span class="font-mono text-[#D97745]">#{{ $post->id }}</span>
+            </h2>
+            <p class="mt-1 text-xs text-[#737373]">Cập nhật nội dung bài viết và phân loại tin tức qua RESTful API.</p>
         </div>
-        <a href="{{ route('admin.news.index') }}" class="flex items-center gap-2 px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition">
-            <i data-lucide="arrow-left" class="w-4 h-4"></i> Quay lại
+        <a href="{{ route('admin.news.index') }}" class="inline-flex shrink-0 items-center justify-center gap-2 self-start rounded-lg border border-[#EAEAE7] bg-[#FFFFFF] px-4 py-2 text-xs font-medium text-[#171717] transition hover:bg-[#FAFAF8] sm:self-auto">
+            <i data-lucide="arrow-left" class="h-3.5 w-3.5 text-[#737373]"></i>
+            <span>Quay lại</span>
         </a>
     </div>
 
     <!-- Toast Notification Container -->
-    <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+    <div id="toast-container" class="pointer-events-none fixed top-5 right-5 z-50 flex flex-col gap-2"></div>
 
-    <form id="edit-news-form" class="space-y-6 bg-white p-6 rounded-2xl border border-slate-100 shadow-sm" onsubmit="event.preventDefault(); window.submitUpdateNews();">
+    <form id="edit-news-form" class="mx-auto max-w-4xl space-y-6 rounded-xl border border-[#EAEAE7] bg-[#FFFFFF] p-5 sm:p-6" onsubmit="event.preventDefault(); window.submitUpdateNews();">
         @csrf
 
         <!-- Tiêu đề -->
         <div>
-            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Tiêu đề bài viết <span class="text-rose-500">*</span></label>
-            <input type="text" id="news-title" name="title" value="{{ $post->title }}" 
-                class="w-full py-2.5 px-3 border border-slate-200 rounded-xl text-xs font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition">
-            <p id="err-title" class="text-xs text-rose-500 mt-1 hidden"></p>
+            <label class="mb-1.5 block text-xs font-semibold text-[#171717]">
+                Tiêu đề bài viết <span class="text-[#D97745]">*</span>
+            </label>
+            <input type="text" id="news-title" name="title" value="{{ $post->title }}"
+                class="w-full rounded-lg border border-[#EAEAE7] bg-[#FAFAF8] px-3.5 py-2 text-xs font-semibold text-[#171717] transition focus:border-[#D97745] focus:bg-[#FFFFFF] focus:outline-none">
+            <p id="err-title" class="mt-1 hidden text-xs text-[#D97745]"></p>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
             <!-- Danh mục -->
             <div>
-                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Danh mục tin tức</label>
-                <select id="news-category-id" name="category_id" class="w-full py-2.5 px-3 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition">
+                <label class="mb-1.5 block text-xs font-semibold text-[#171717]">Danh mục tin tức</label>
+                <select id="news-category-id" name="category_id"
+                    class="w-full rounded-lg border border-[#EAEAE7] bg-[#FFFFFF] px-3.5 py-2 text-xs text-[#171717] transition focus:border-[#D97745] focus:outline-none">
                     <option value="">-- Chọn danh mục --</option>
                     @if(isset($categories))
                         @foreach($categories as $cat)
@@ -41,57 +49,65 @@
                         @endforeach
                     @endif
                 </select>
-                <p id="err-category_id" class="text-xs text-rose-500 mt-1 hidden"></p>
+                <p id="err-category_id" class="mt-1 hidden text-xs text-[#D97745]"></p>
             </div>
 
             <!-- Thumbnail -->
             <div>
-                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Ảnh Thumbnail bài viết</label>
-                <div class="flex items-center gap-3 mb-2">
+                <label class="mb-1.5 block text-xs font-semibold text-[#171717]">Ảnh Thumbnail bài viết</label>
+                <div class="mb-2.5 flex items-center gap-3">
                     @if($post->thumbnail)
-                        <img id="current-thumbnail" src="{{ asset($post->thumbnail) }}" alt="{{ $post->title }}" class="w-20 h-12 object-cover rounded-xl border border-slate-200 bg-slate-50">
+                        <img id="current-thumbnail" src="{{ asset($post->thumbnail) }}" alt="{{ $post->title }}" class="h-12 w-20 rounded-lg border border-[#EAEAE7] bg-[#FAFAF8] object-cover">
                     @endif
                     <div id="new-thumbnail-preview" class="hidden">
-                        <img id="new-thumbnail-img" src="" alt="New Preview" class="w-20 h-12 object-cover rounded-xl border border-indigo-200 bg-indigo-50">
+                        <img id="new-thumbnail-img" src="" alt="New Preview" class="h-12 w-20 rounded-lg border border-[#D97745] bg-[#FAFAF8] object-cover">
                     </div>
                 </div>
                 <input type="file" id="news-thumbnail" name="thumbnail" accept="image/*" onchange="window.previewThumbnail(this)"
-                    class="w-full py-2 px-3 border border-slate-200 rounded-xl text-xs text-slate-500 file:mr-4 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100">
-                <p id="err-thumbnail" class="text-xs text-rose-500 mt-1 hidden"></p>
+                    class="w-full rounded-lg border border-[#EAEAE7] bg-[#FAFAF8] px-3 py-1.5 text-xs text-[#737373] file:mr-3 file:rounded-md file:border file:border-[#EAEAE7] file:bg-[#FFFFFF] file:px-3 file:py-1 file:text-xs file:font-medium file:text-[#171717] hover:file:bg-[#FAFAF8] focus:border-[#D97745] focus:outline-none">
+                <p id="err-thumbnail" class="mt-1 hidden text-xs text-[#D97745]"></p>
             </div>
         </div>
 
         <!-- Nội dung -->
         <div>
-            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Nội dung bài viết <span class="text-rose-500">*</span></label>
-            <textarea id="news-content" name="content" rows="12" 
-                class="w-full py-3 px-4 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition">{{ $post->content }}</textarea>
-            <p id="err-content" class="text-xs text-rose-500 mt-1 hidden"></p>
+            <label class="mb-1.5 block text-xs font-semibold text-[#171717]">
+                Nội dung bài viết <span class="text-[#D97745]">*</span>
+            </label>
+            <textarea id="news-content" name="content" rows="12"
+                class="w-full rounded-lg border border-[#EAEAE7] bg-[#FAFAF8] px-3.5 py-2.5 text-xs font-normal leading-relaxed text-[#171717] transition focus:border-[#D97745] focus:bg-[#FFFFFF] focus:outline-none">{{ $post->content }}</textarea>
+            <p id="err-content" class="mt-1 hidden text-xs text-[#D97745]"></p>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 border-t border-slate-100 pt-4">
+        <div class="grid grid-cols-1 gap-4 border-t border-[#EAEAE7] pt-4 md:grid-cols-2">
             <!-- Trạng thái -->
             <div>
-                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Trạng thái bài viết</label>
-                <select id="news-is-active" name="is_active" class="w-full py-2.5 px-3 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition">
+                <label class="mb-1.5 block text-xs font-semibold text-[#171717]">Trạng thái bài viết</label>
+                <select id="news-is-active" name="is_active"
+                    class="w-full rounded-lg border border-[#EAEAE7] bg-[#FFFFFF] px-3.5 py-2 text-xs text-[#171717] transition focus:border-[#D97745] focus:outline-none">
                     <option value="1" {{ $post->is_active ? 'selected' : '' }}>Xuất bản (Active)</option>
                     <option value="0" {{ !$post->is_active ? 'selected' : '' }}>Bản nháp (Draft)</option>
                 </select>
-                <p id="err-is_active" class="text-xs text-rose-500 mt-1 hidden"></p>
+                <p id="err-is_active" class="mt-1 hidden text-xs text-[#D97745]"></p>
             </div>
 
             <!-- Cho phép bình luận -->
-            <div class="flex items-center gap-2 pt-6">
-                <input type="checkbox" id="news-alow-comments" name="alow_comments" value="1" {{ $post->alow_comments ? 'checked' : '' }} class="w-4 h-4 text-indigo-600 rounded">
-                <label for="news-alow-comments" class="text-xs font-bold text-slate-700 cursor-pointer">Cho phép bình luận (allow_comments)</label>
+            <div class="flex items-center gap-2.5 md:pt-6">
+                <input type="checkbox" id="news-alow-comments" name="alow_comments" value="1" {{ $post->alow_comments ? 'checked' : '' }}
+                    class="h-4 w-4 rounded border-[#EAEAE7] text-[#D97745] accent-[#D97745] focus:ring-[#D97745]">
+                <label for="news-alow-comments" class="cursor-pointer text-xs font-medium text-[#171717]">
+                    Cho phép bình luận (allow_comments)
+                </label>
             </div>
         </div>
 
-        <div class="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
-            <a href="{{ route('admin.news.index') }}" class="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition">Hủy bỏ</a>
-            <button type="submit" id="btn-submit" class="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold shadow-lg shadow-indigo-200 transition flex items-center gap-2">
+        <div class="flex flex-col-reverse gap-2.5 border-t border-[#EAEAE7] pt-4 sm:flex-row sm:items-center sm:justify-end sm:gap-3">
+            <a href="{{ route('admin.news.index') }}" class="inline-flex items-center justify-center rounded-lg border border-[#EAEAE7] bg-[#FFFFFF] px-5 py-2 text-xs font-medium text-[#737373] transition hover:bg-[#FAFAF8] hover:text-[#171717]">
+                Hủy bỏ
+            </a>
+            <button type="submit" id="btn-submit" class="inline-flex items-center justify-center gap-2 rounded-lg bg-[#D97745] px-5 py-2 text-xs font-medium text-[#FFFFFF] transition hover:bg-[#C66838] disabled:opacity-60">
                 <span id="btn-text">Cập nhật bài viết</span>
-                <div id="btn-spinner" class="hidden w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                <div id="btn-spinner" class="hidden h-3.5 w-3.5 animate-spin rounded-full border-2 border-[#FFFFFF] border-t-transparent"></div>
             </button>
         </div>
     </form>
@@ -106,11 +122,14 @@
         const container = document.getElementById('toast-container');
         if (!container) return;
         const toast = document.createElement('div');
-        toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg border text-xs font-semibold transition-all duration-300 transform translate-y-2 opacity-0 ${
-            type === 'success' ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-rose-50 border-rose-200 text-rose-800'
+        toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-lg border text-xs font-medium transition-all duration-300 transform translate-y-2 opacity-0 ${
+            type === 'success'
+                ? 'bg-[#FFFFFF] border-[#EAEAE7] text-[#171717]'
+                : 'bg-[#FFFFFF] border-[#D97745] text-[#D97745]'
         }`;
         const iconName = type === 'success' ? 'check-circle' : 'alert-circle';
-        toast.innerHTML = `<i data-lucide="${iconName}" class="w-4 h-4 shrink-0"></i><span>${message}</span>`;
+        const iconColor = type === 'success' ? 'text-emerald-600' : 'text-[#D97745]';
+        toast.innerHTML = `<i data-lucide="${iconName}" class="w-4 h-4 shrink-0 ${iconColor}"></i><span class="text-[#171717]">${message}</span>`;
         container.appendChild(toast);
         if (window.lucide) lucide.createIcons();
 

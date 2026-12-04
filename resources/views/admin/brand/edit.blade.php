@@ -5,67 +5,91 @@
 
 @section('content')
 <div class="max-w-3xl mx-auto space-y-6">
-    <div class="flex items-center justify-between">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-            <h2 class="text-xl font-bold text-slate-800" id="page-heading">Chỉnh sửa thương hiệu: {{ $brand->name }}</h2>
-            <p class="text-sm text-slate-500">Cập nhật thông tin thương hiệu thông qua RESTful API</p>
+            <p class="text-xs font-semibold uppercase tracking-[0.16em] text-[#D97745] mb-2">Quản lý thương hiệu</p>
+            <h2 class="text-xl sm:text-2xl font-semibold tracking-tight text-[#242424]" id="page-heading">Chỉnh sửa thương hiệu: {{ $brand->name }}</h2>
+            <p class="text-sm text-[#737373] mt-1.5">Cập nhật thông tin thương hiệu thông qua RESTful API</p>
         </div>
-        <a href="{{ route('admin.brand.index') }}" class="flex items-center gap-2 px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-sm font-semibold transition">
+        <a href="{{ route('admin.brand.index') }}" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-white hover:bg-[#F4F4F1] text-[#404040] border border-[#EAEAE7] rounded-xl text-sm font-semibold transition-colors">
             <i data-lucide="arrow-left" class="w-4 h-4"></i> Quay lại
         </a>
     </div>
 
-    <!-- Loading Skeleton -->
-    <div id="loading-state" class="w-full py-12 flex flex-col items-center justify-center text-slate-400">
-        <div class="w-8 h-8 border-3 border-indigo-600 border-t-transparent rounded-full animate-spin"></div>
-        <span class="mt-3 text-xs font-semibold">Đang tải dữ liệu thương hiệu từ API...</span>
+    <!-- Loading State -->
+    <div id="loading-state" class="w-full py-14 flex flex-col items-center justify-center bg-white border border-[#EAEAE7] rounded-2xl">
+        <div class="w-8 h-8 border-[3px] border-[#D97745] border-t-transparent rounded-full animate-spin"></div>
+        <span class="mt-4 text-xs font-semibold text-[#737373]">Đang tải dữ liệu thương hiệu từ API...</span>
     </div>
 
     <!-- Alert Container -->
     <div id="form-alert" class="hidden p-4 rounded-xl text-xs font-semibold flex items-start gap-2"></div>
 
-    <form id="edit-brand-form" class="hidden bg-white p-6 rounded-xl shadow-sm border border-slate-100 space-y-6">
-        <div>
-            <label class="block text-sm font-semibold text-slate-700 mb-2">Tên thương hiệu <span class="text-rose-500">*</span></label>
-            <input type="text" name="name" id="brand-name" class="w-full px-4 py-2.5 rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm">
-            <div id="error-name" class="text-rose-500 text-xs mt-1 hidden flex items-center gap-1">
+    <form id="edit-brand-form" class="hidden bg-white p-5 sm:p-7 rounded-2xl border border-[#EAEAE7] shadow-[0_8px_30px_rgba(0,0,0,0.035)] space-y-7">
+        <div class="space-y-2">
+            <label for="brand-name" class="block text-sm font-semibold text-[#404040]">Tên thương hiệu <span class="text-[#D97745]">*</span></label>
+            <input type="text" name="name" id="brand-name" class="w-full px-4 py-3 rounded-xl border border-[#EAEAE7] bg-[#FAFAF8] text-sm text-[#242424] placeholder:text-[#A3A3A3] focus:outline-none focus:ring-2 focus:ring-[#D97745]/20 focus:border-[#D97745] transition">
+            <div id="error-name" class="text-rose-600 text-xs mt-1 hidden flex items-center gap-1">
                 <i data-lucide="alert-circle" class="w-3.5 h-3.5"></i> <span></span>
             </div>
         </div>
 
-        <div>
-            <label class="block text-sm font-semibold text-slate-700 mb-2">Logo thương hiệu</label>
+        <div class="space-y-3">
+            <label for="brand-logo" class="block text-sm font-semibold text-[#404040]">Logo thương hiệu</label>
             <div id="current-logo-container" class="mb-3 hidden">
-                <span class="text-xs text-slate-400 block mb-1">Logo hiện tại:</span>
-                <img id="current-logo" src="#" alt="Logo hiện tại" class="w-20 h-20 object-contain bg-slate-50 p-2 rounded-lg border border-slate-200">
+                <span class="text-xs font-medium text-[#737373] block mb-2">Logo hiện tại</span>
+                <div class="inline-flex items-center justify-center w-28 h-28 bg-[#FAFAF8] border border-[#EAEAE7] rounded-xl p-3">
+                    <img id="current-logo" src="#" alt="Logo hiện tại" class="w-full h-full object-contain">
+                </div>
             </div>
-            <input type="file" name="logo" id="brand-logo" accept="image/*" class="w-full text-sm text-slate-500 file:mr-4 file:py-2.5 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100">
+            <label for="brand-logo" class="group flex flex-col sm:flex-row sm:items-center gap-3 p-4 rounded-xl border border-dashed border-[#D8D8D2] bg-[#FAFAF8] hover:border-[#D97745] hover:bg-[#FDF9F6] transition cursor-pointer">
+                <span class="flex items-center justify-center w-11 h-11 rounded-xl bg-white border border-[#EAEAE7] text-[#D97745] shrink-0">
+                    <i data-lucide="image-plus" class="w-5 h-5"></i>
+                </span>
+                <span class="min-w-0">
+                    <span class="block text-sm font-semibold text-[#404040]">Chọn logo mới</span>
+                    <span class="block text-xs text-[#858585] mt-1">Định dạng hình ảnh được hỗ trợ</span>
+                </span>
+                <span class="sm:ml-auto text-xs font-semibold text-[#D97745]">Duyệt tệp</span>
+                <input type="file" name="logo" id="brand-logo" accept="image/*" class="sr-only">
+            </label>
             <div id="new-logo-preview-container" class="mt-3 hidden">
-                <span class="text-xs text-slate-400 block mb-1">Ảnh mới thay thế:</span>
-                <img id="new-logo-preview" src="#" alt="Preview mới" class="w-20 h-20 object-contain bg-slate-50 p-2 rounded-lg border border-slate-200">
+                <span class="text-xs font-medium text-[#737373] block mb-2">Ảnh mới thay thế</span>
+                <div class="inline-flex items-center justify-center w-28 h-28 bg-[#FAFAF8] border border-[#EAEAE7] rounded-xl p-3">
+                    <img id="new-logo-preview" src="#" alt="Preview mới" class="w-full h-full object-contain">
+                </div>
             </div>
-            <div id="error-logo" class="text-rose-500 text-xs mt-1 hidden flex items-center gap-1">
+            <div id="error-logo" class="text-rose-600 text-xs mt-1 hidden flex items-center gap-1">
                 <i data-lucide="alert-circle" class="w-3.5 h-3.5"></i> <span></span>
             </div>
         </div>
 
-        <div class="flex items-center gap-6 border-t border-slate-100 pt-6">
-            <label class="flex items-center gap-3 cursor-pointer">
-                <input type="checkbox" name="is_active" id="brand-is-active" value="1" class="w-4 h-4 text-indigo-600 rounded border-slate-300 focus:ring-indigo-500">
-                <span class="text-sm font-medium text-slate-700">Kích hoạt (Hoạt động)</span>
-            </label>
+        <div class="border-t border-[#EAEAE7] pt-6">
+            <p class="text-sm font-semibold text-[#404040] mb-4">Trạng thái hiển thị</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <label class="flex items-center gap-3 p-4 rounded-xl border border-[#EAEAE7] bg-[#FAFAF8] hover:border-[#D8B09B] cursor-pointer transition">
+                    <input type="checkbox" name="is_active" id="brand-is-active" value="1" class="w-4 h-4 accent-[#D97745] rounded border-[#D4D4D0] focus:ring-[#D97745]">
+                    <span>
+                        <span class="block text-sm font-semibold text-[#404040]">Kích hoạt</span>
+                        <span class="block text-xs text-[#858585] mt-0.5">Thương hiệu đang hoạt động</span>
+                    </span>
+                </label>
 
-            <label class="flex items-center gap-3 cursor-pointer">
-                <input type="checkbox" name="is_visible" id="brand-is-visible" value="1" class="w-4 h-4 text-indigo-600 rounded border-slate-300 focus:ring-indigo-500">
-                <span class="text-sm font-medium text-slate-700">Hiển thị trên giao diện</span>
-            </label>
+                <label class="flex items-center gap-3 p-4 rounded-xl border border-[#EAEAE7] bg-[#FAFAF8] hover:border-[#D8B09B] cursor-pointer transition">
+                    <input type="checkbox" name="is_visible" id="brand-is-visible" value="1" class="w-4 h-4 accent-[#D97745] rounded border-[#D4D4D0] focus:ring-[#D97745]">
+                    <span>
+                        <span class="block text-sm font-semibold text-[#404040]">Hiển thị trên giao diện</span>
+                        <span class="block text-xs text-[#858585] mt-0.5">Cho phép khách hàng nhìn thấy</span>
+                    </span>
+                </label>
+            </div>
         </div>
 
-        <div class="flex justify-end gap-3 pt-4 border-t border-slate-100">
-            <a href="{{ route('admin.brand.index') }}" class="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-sm font-semibold transition">
+        <div class="flex flex-col-reverse sm:flex-row justify-end gap-3 pt-5 border-t border-[#EAEAE7]">
+            <a href="{{ route('admin.brand.index') }}" class="inline-flex items-center justify-center px-5 py-3 bg-white hover:bg-[#F4F4F1] text-[#525252] border border-[#EAEAE7] rounded-xl text-sm font-semibold transition-colors">
                 Hủy
             </a>
-            <button type="submit" id="btn-submit" class="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm font-semibold transition flex items-center gap-2">
+            <button type="submit" id="btn-submit" class="inline-flex items-center justify-center gap-2 px-6 py-3 bg-[#D97745] hover:bg-[#BD6338] disabled:opacity-60 disabled:cursor-not-allowed text-white rounded-xl text-sm font-semibold transition-colors shadow-sm shadow-[#D97745]/15">
                 <i data-lucide="save" class="w-4 h-4"></i>
                 <span id="btn-text">Cập nhật thương hiệu (API)</span>
             </button>
@@ -77,7 +101,7 @@
 document.addEventListener('DOMContentLoaded', function() {
     const brandId = {{ $brand->id }};
     const API_URL = "{{ url('/api/brands') }}/" + brandId;
-    
+
     const loadingState = document.getElementById('loading-state');
     const form = document.getElementById('edit-brand-form');
     const nameInput = document.getElementById('brand-name');

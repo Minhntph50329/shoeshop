@@ -5,12 +5,12 @@
 
 @section('content')
 <div class="space-y-6">
-    <div class="flex items-center justify-between">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-            <h2 class="text-xl font-bold text-slate-800">Danh mục đã xóa</h2>
-            <p class="text-sm text-slate-500">Khôi phục hoặc xóa vĩnh viễn các danh mục trong thùng rác qua API</p>
+            <h2 class="text-xl font-bold text-neutral-900">Danh mục đã xóa</h2>
+            <p class="text-sm text-neutral-500 mt-1">Khôi phục hoặc xóa vĩnh viễn các danh mục trong thùng rác qua API</p>
         </div>
-        <a href="{{ route('admin.category.index') }}" class="flex items-center gap-2 px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-sm font-semibold transition">
+        <a href="{{ route('admin.category.index') }}" class="inline-flex items-center gap-2 px-4 py-2.5 bg-neutral-100 hover:bg-neutral-200 text-neutral-700 rounded-xl text-sm font-semibold transition-colors">
             <i data-lucide="arrow-left" class="w-4 h-4"></i> Danh sách danh mục
         </a>
     </div>
@@ -19,24 +19,24 @@
     <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
     <!-- Loading Skeleton -->
-    <div id="loading-state" class="w-full py-12 flex flex-col items-center justify-center text-slate-400">
-        <div class="w-8 h-8 border-3 border-indigo-600 border-t-transparent rounded-full animate-spin"></div>
+    <div id="loading-state" class="w-full py-12 flex flex-col items-center justify-center text-neutral-400">
+        <div class="w-8 h-8 border-3 border-[#D97745] border-t-transparent rounded-full animate-spin"></div>
         <span class="mt-3 text-xs font-semibold">Đang tải danh mục từ thùng rác API...</span>
     </div>
 
     <!-- Table Container -->
-    <div id="trash-table-container" class="hidden bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden">
+    <div id="trash-table-container" class="hidden bg-white rounded-2xl shadow-sm border border-[#EAEAE7] overflow-hidden">
         <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse">
                 <thead>
-                    <tr class="bg-slate-50 border-b border-slate-100 text-xs font-semibold uppercase text-slate-500 tracking-wider">
-                        <th class="py-3 px-6">ID</th>
-                        <th class="py-3 px-6">Tên danh mục</th>
-                        <th class="py-3 px-6">Ngày xóa</th>
-                        <th class="py-3 px-6 text-right">Hành động</th>
+                    <tr class="bg-[#FAFAF8] border-b border-[#EAEAE7] text-xs font-semibold uppercase text-neutral-500 tracking-wider">
+                        <th class="py-3 px-4 sm:px-6">ID</th>
+                        <th class="py-3 px-4 sm:px-6">Tên danh mục</th>
+                        <th class="py-3 px-4 sm:px-6">Ngày xóa</th>
+                        <th class="py-3 px-4 sm:px-6 text-right">Hành động</th>
                     </tr>
                 </thead>
-                <tbody id="trash-tbody" class="divide-y divide-slate-100 text-sm text-slate-700">
+                <tbody id="trash-tbody" class="divide-y divide-[#EAEAE7] text-sm text-neutral-700">
                     <!-- Rendered via JS -->
                 </tbody>
             </table>
@@ -44,12 +44,12 @@
     </div>
 
     <!-- Empty State -->
-    <div id="empty-state" class="hidden rounded-xl border border-slate-100 bg-white p-12 text-center shadow-sm">
-        <div class="w-12 h-12 mx-auto rounded-full bg-slate-100 flex items-center justify-center text-slate-400 mb-3">
+    <div id="empty-state" class="hidden rounded-2xl border border-[#EAEAE7] bg-white p-10 sm:p-12 text-center shadow-sm">
+        <div class="w-12 h-12 mx-auto rounded-full bg-neutral-100 flex items-center justify-center text-neutral-400 mb-3">
             <i data-lucide="trash" class="w-6 h-6"></i>
         </div>
-        <h4 class="text-sm font-bold text-slate-700">Thùng rác trống</h4>
-        <p class="text-xs text-slate-400 mt-1">Không có danh mục nào đang nằm trong thùng rác.</p>
+        <h4 class="text-sm font-bold text-neutral-800">Thùng rác trống</h4>
+        <p class="text-xs text-neutral-500 mt-1">Không có danh mục nào đang nằm trong thùng rác.</p>
     </div>
 </div>
 
@@ -97,17 +97,19 @@ document.addEventListener('DOMContentLoaded', function() {
                 tbody.innerHTML = json.data.map(cat => {
                     const deletedAt = cat.deleted_at ? new Date(cat.deleted_at).toLocaleString('vi-VN') : 'N/A';
                     return `
-                        <tr class="hover:bg-slate-50/50 transition">
-                            <td class="py-4 px-6 font-medium text-slate-500">#${cat.id}</td>
-                            <td class="py-4 px-6 font-semibold text-slate-800">${escapeHtml(cat.name)}</td>
-                            <td class="py-4 px-6 text-slate-500 text-xs">${deletedAt}</td>
-                            <td class="py-4 px-6 text-right space-x-2">
-                                <button type="button" onclick="restoreCategory(${cat.id})" class="px-3 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 rounded-lg text-xs font-semibold transition inline-flex items-center gap-1">
-                                    <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Khôi phục
-                                </button>
-                                <button type="button" onclick="forceDeleteCategory(${cat.id})" class="px-3 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 rounded-lg text-xs font-semibold transition inline-flex items-center gap-1">
-                                    <i data-lucide="trash" class="w-3.5 h-3.5"></i> Xóa vĩnh viễn
-                                </button>
+                        <tr class="hover:bg-[#FAFAF8] transition-colors">
+                            <td class="py-4 px-4 sm:px-6 font-medium text-neutral-500">#${cat.id}</td>
+                            <td class="py-4 px-4 sm:px-6 font-semibold text-neutral-900">${escapeHtml(cat.name)}</td>
+                            <td class="py-4 px-4 sm:px-6 text-neutral-500 text-xs">${deletedAt}</td>
+                            <td class="py-4 px-4 sm:px-6 text-right">
+                                <div class="inline-flex flex-wrap justify-end gap-2">
+                                    <button type="button" onclick="restoreCategory(${cat.id})" class="px-3 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 rounded-lg text-xs font-semibold transition-colors inline-flex items-center gap-1.5">
+                                        <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Khôi phục
+                                    </button>
+                                    <button type="button" onclick="forceDeleteCategory(${cat.id})" class="px-3 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 rounded-lg text-xs font-semibold transition-colors inline-flex items-center gap-1.5">
+                                        <i data-lucide="trash" class="w-3.5 h-3.5"></i> Xóa vĩnh viễn
+                                    </button>
+                                </div>
                             </td>
                         </tr>
                     `;

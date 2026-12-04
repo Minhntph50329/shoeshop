@@ -4,58 +4,58 @@
 @section('page_title', 'Thêm Thương hiệu')
 
 @section('content')
-<div class="max-w-3xl mx-auto space-y-6">
-    <div class="flex items-center justify-between">
-        <div>
-            <h2 class="text-xl font-bold text-slate-800">Thêm thương hiệu mới</h2>
-            <p class="text-sm text-slate-500">Tạo thương hiệu mới thông qua RESTful API</p>
+<div class="mx-auto max-w-3xl space-y-6">
+    <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div class="min-w-0">
+            <h2 class="text-xl font-bold text-neutral-900">Thêm thương hiệu mới</h2>
+            <p class="mt-1 text-sm text-neutral-500">Tạo thương hiệu mới thông qua RESTful API</p>
         </div>
-        <a href="{{ route('admin.brand.index') }}" class="flex items-center gap-2 px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-sm font-semibold transition">
-            <i data-lucide="arrow-left" class="w-4 h-4"></i> Quay lại
+        <a href="{{ route('admin.brand.index') }}" class="inline-flex items-center justify-center gap-2 rounded-xl bg-neutral-100 px-4 py-2.5 text-sm font-semibold text-neutral-700 transition hover:bg-neutral-200">
+            <i data-lucide="arrow-left" class="h-4 w-4"></i> Quay lại
         </a>
     </div>
 
     <!-- Alert Container -->
-    <div id="form-alert" class="hidden p-4 rounded-xl text-xs font-semibold flex items-start gap-2"></div>
+    <div id="form-alert" class="hidden items-start gap-2 rounded-xl p-4 text-xs font-semibold"></div>
 
-    <form id="create-brand-form" class="bg-white p-6 rounded-xl shadow-sm border border-slate-100 space-y-6">
+    <form id="create-brand-form" class="space-y-6 rounded-2xl border border-[#EAEAE7] bg-white p-5 shadow-sm sm:p-6">
         <div>
-            <label class="block text-sm font-semibold text-slate-700 mb-2">Tên thương hiệu <span class="text-rose-500">*</span></label>
-            <input type="text" name="name" id="brand-name" class="w-full px-4 py-2.5 rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm" placeholder="VD: Nike, Adidas, Puma...">
-            <div id="error-name" class="text-rose-500 text-xs mt-1 hidden flex items-center gap-1">
-                <i data-lucide="alert-circle" class="w-3.5 h-3.5"></i> <span></span>
+            <label class="mb-2 block text-sm font-semibold text-neutral-700">Tên thương hiệu <span class="text-rose-500">*</span></label>
+            <input type="text" name="name" id="brand-name" class="w-full rounded-xl border border-[#EAEAE7] px-4 py-3 text-sm text-neutral-800 placeholder:text-neutral-400 transition focus:border-[#D97745] focus:outline-none focus:ring-2 focus:ring-[#D97745]/15" placeholder="VD: Nike, Adidas, Puma...">
+            <div id="error-name" class="mt-1 hidden items-center gap-1 text-xs text-rose-500">
+                <i data-lucide="alert-circle" class="h-3.5 w-3.5"></i> <span></span>
             </div>
         </div>
 
         <div>
-            <label class="block text-sm font-semibold text-slate-700 mb-2">Logo thương hiệu</label>
-            <input type="file" name="logo" id="brand-logo" accept="image/*" class="w-full text-sm text-slate-500 file:mr-4 file:py-2.5 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100">
+            <label class="mb-2 block text-sm font-semibold text-neutral-700">Logo thương hiệu</label>
+            <input type="file" name="logo" id="brand-logo" accept="image/*" class="w-full text-sm text-neutral-500 file:mr-4 file:rounded-lg file:border-0 file:bg-[#FDF1EB] file:px-4 file:py-2.5 file:text-sm file:font-semibold file:text-[#BD6338] hover:file:bg-[#F9E5DA]">
             <div id="logo-preview-container" class="mt-3 hidden">
-                <img id="logo-preview" src="#" alt="Preview" class="w-20 h-20 object-contain bg-slate-50 p-2 rounded-lg border border-slate-200">
+                <img id="logo-preview" src="#" alt="Preview" class="h-20 w-20 rounded-xl border border-[#EAEAE7] bg-[#F7F7F4] object-contain p-2">
             </div>
-            <div id="error-logo" class="text-rose-500 text-xs mt-1 hidden flex items-center gap-1">
-                <i data-lucide="alert-circle" class="w-3.5 h-3.5"></i> <span></span>
+            <div id="error-logo" class="mt-1 hidden items-center gap-1 text-xs text-rose-500">
+                <i data-lucide="alert-circle" class="h-3.5 w-3.5"></i> <span></span>
             </div>
         </div>
 
-        <div class="flex items-center gap-6 border-t border-slate-100 pt-6">
-            <label class="flex items-center gap-3 cursor-pointer">
-                <input type="checkbox" name="is_active" id="brand-is-active" value="1" checked class="w-4 h-4 text-indigo-600 rounded border-slate-300 focus:ring-indigo-500">
-                <span class="text-sm font-medium text-slate-700">Kích hoạt (Hoạt động)</span>
+        <div class="flex flex-col gap-4 border-t border-[#EAEAE7] pt-6 sm:flex-row sm:items-center sm:gap-6">
+            <label class="flex cursor-pointer items-center gap-3">
+                <input type="checkbox" name="is_active" id="brand-is-active" value="1" checked class="h-4 w-4 rounded border-neutral-300 text-[#D97745] focus:ring-[#D97745]">
+                <span class="text-sm font-medium text-neutral-700">Kích hoạt (Hoạt động)</span>
             </label>
 
-            <label class="flex items-center gap-3 cursor-pointer">
-                <input type="checkbox" name="is_visible" id="brand-is-visible" value="1" checked class="w-4 h-4 text-indigo-600 rounded border-slate-300 focus:ring-indigo-500">
-                <span class="text-sm font-medium text-slate-700">Hiển thị trên giao diện</span>
+            <label class="flex cursor-pointer items-center gap-3">
+                <input type="checkbox" name="is_visible" id="brand-is-visible" value="1" checked class="h-4 w-4 rounded border-neutral-300 text-[#D97745] focus:ring-[#D97745]">
+                <span class="text-sm font-medium text-neutral-700">Hiển thị trên giao diện</span>
             </label>
         </div>
 
-        <div class="flex justify-end gap-3 pt-4 border-t border-slate-100">
-            <a href="{{ route('admin.brand.index') }}" class="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-sm font-semibold transition">
+        <div class="flex flex-col-reverse justify-end gap-3 border-t border-[#EAEAE7] pt-5 sm:flex-row">
+            <a href="{{ route('admin.brand.index') }}" class="rounded-xl bg-neutral-100 px-5 py-2.5 text-center text-sm font-semibold text-neutral-700 transition hover:bg-neutral-200">
                 Hủy
             </a>
-            <button type="submit" id="btn-submit" class="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm font-semibold transition flex items-center gap-2">
-                <i data-lucide="save" class="w-4 h-4"></i>
+            <button type="submit" id="btn-submit" class="flex items-center justify-center gap-2 rounded-xl bg-[#D97745] px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-[#BD6338] disabled:cursor-not-allowed disabled:opacity-60">
+                <i data-lucide="save" class="h-4 w-4"></i>
                 <span id="btn-text">Lưu thương hiệu (API)</span>
             </button>
         </div>
@@ -99,7 +99,7 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         });
         const alertBox = document.getElementById('form-alert');
-        alertBox.className = 'hidden p-4 rounded-xl text-xs font-semibold flex items-start gap-2';
+        alertBox.className = 'hidden items-start gap-2 rounded-xl p-4 text-xs font-semibold';
         alertBox.innerHTML = '';
     }
 
@@ -135,8 +135,8 @@ document.addEventListener('DOMContentLoaded', function() {
 
             if (res.status === 201 || json.success) {
                 const alertBox = document.getElementById('form-alert');
-                alertBox.className = 'p-4 rounded-xl text-xs font-semibold flex items-start gap-2 bg-emerald-50 border border-emerald-200 text-emerald-800';
-                alertBox.innerHTML = `<i data-lucide="check-circle" class="w-4 h-4 shrink-0"></i> <span>${json.message || 'Thêm thương hiệu thành công! Đang chuyển hướng...'}</span>`;
+                alertBox.className = 'flex items-start gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-xs font-semibold text-emerald-800';
+                alertBox.innerHTML = `<i data-lucide="check-circle" class="h-4 w-4 shrink-0"></i> <span>${json.message || 'Thêm thương hiệu thành công! Đang chuyển hướng...'}</span>`;
                 lucide.createIcons();
 
                 setTimeout(() => {
@@ -144,8 +144,8 @@ document.addEventListener('DOMContentLoaded', function() {
                 }, 1000);
             } else if (res.status === 422) {
                 const alertBox = document.getElementById('form-alert');
-                alertBox.className = 'p-4 rounded-xl text-xs font-semibold flex items-start gap-2 bg-rose-50 border border-rose-200 text-rose-800';
-                alertBox.innerHTML = `<i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i> <span>${json.message || 'Dữ liệu không hợp lệ, vui lòng kiểm tra lại.'}</span>`;
+                alertBox.className = 'flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 p-4 text-xs font-semibold text-rose-800';
+                alertBox.innerHTML = `<i data-lucide="alert-circle" class="h-4 w-4 shrink-0"></i> <span>${json.message || 'Dữ liệu không hợp lệ, vui lòng kiểm tra lại.'}</span>`;
 
                 if (json.errors) {
                     for (const [key, msgs] of Object.entries(json.errors)) {
@@ -164,8 +164,8 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         } catch (err) {
             const alertBox = document.getElementById('form-alert');
-            alertBox.className = 'p-4 rounded-xl text-xs font-semibold flex items-start gap-2 bg-rose-50 border border-rose-200 text-rose-800';
-            alertBox.innerHTML = `<i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i> <span>${err.message || 'Không thể gửi dữ liệu đến API.'}</span>`;
+            alertBox.className = 'flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 p-4 text-xs font-semibold text-rose-800';
+            alertBox.innerHTML = `<i data-lucide="alert-circle" class="h-4 w-4 shrink-0"></i> <span>${err.message || 'Không thể gửi dữ liệu đến API.'}</span>`;
             lucide.createIcons();
             btnSubmit.disabled = false;
             btnText.textContent = 'Lưu thương hiệu (API)';

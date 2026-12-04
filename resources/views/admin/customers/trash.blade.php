@@ -5,47 +5,47 @@
 
 @section('content')
 <div class="space-y-6">
-    <div class="flex items-center justify-between">
+    <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-            <h2 class="text-xl font-bold text-slate-800">Thùng rác khách hàng</h2>
-            <p class="text-sm text-slate-500">Khôi phục lại tài khoản hoặc xóa vĩnh viễn khỏi hệ thống qua RESTful API</p>
+            <h2 class="text-xl font-bold text-neutral-900">Thùng rác khách hàng</h2>
+            <p class="mt-1 text-sm text-neutral-500">Khôi phục lại tài khoản hoặc xóa vĩnh viễn khỏi hệ thống qua RESTful API</p>
         </div>
-        <a href="{{ route('admin.customers.index') }}" class="flex items-center gap-2 px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition">
-            <i data-lucide="arrow-left" class="w-4 h-4"></i> Danh sách khách hàng
+        <a href="{{ route('admin.customers.index') }}" class="inline-flex items-center justify-center gap-2 rounded-xl border border-neutral-200 bg-white px-4 py-2.5 text-xs font-bold text-neutral-700 transition hover:bg-neutral-50">
+            <i data-lucide="arrow-left" class="h-4 w-4"></i> Danh sách khách hàng
         </a>
     </div>
 
     <!-- Toast Notification Container -->
-    <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+    <div id="toast-container" class="pointer-events-none fixed right-5 top-5 z-50 flex flex-col gap-2"></div>
 
     <!-- Search Bar -->
-    <div class="w-full rounded-2xl border border-slate-100 bg-white p-3 shadow-sm sm:p-4">
+    <div class="w-full rounded-2xl border border-[#EAEAE7] bg-white p-3 shadow-sm sm:p-4">
         <form id="trash-filter-form" onsubmit="event.preventDefault(); window.submitTrashFilter();" class="flex gap-2">
-            <div class="relative flex-1">
-                <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
+            <div class="relative min-w-0 flex-1">
+                <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-neutral-400">
                     <i data-lucide="search" class="h-4 w-4"></i>
                 </span>
                 <input type="text" id="trash-search" placeholder="Tìm theo tên, email, số điện thoại..."
-                    class="w-full pl-9 pr-4 py-2.5 text-xs border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition">
+                    class="w-full rounded-xl border border-neutral-200 bg-white py-2.5 pl-9 pr-4 text-xs text-neutral-800 transition placeholder:text-neutral-400 focus:border-[#D97745] focus:outline-none focus:ring-2 focus:ring-[#D97745]/15">
             </div>
-            <button type="submit" class="px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5">
-                <i data-lucide="search" class="w-3.5 h-3.5"></i> Tìm
+            <button type="submit" class="inline-flex items-center gap-1.5 rounded-xl bg-[#171717] px-4 py-2.5 text-xs font-bold text-white transition hover:bg-neutral-700">
+                <i data-lucide="search" class="h-3.5 w-3.5"></i> Tìm
             </button>
         </form>
     </div>
 
     <!-- Loading Skeleton -->
-    <div id="loading-state" class="w-full py-12 flex flex-col items-center justify-center text-slate-400">
-        <div class="w-8 h-8 border-3 border-indigo-600 border-t-transparent rounded-full animate-spin"></div>
+    <div id="loading-state" class="flex w-full flex-col items-center justify-center py-12 text-neutral-400">
+        <div class="h-8 w-8 animate-spin rounded-full border-[3px] border-[#D97745] border-t-transparent"></div>
         <span class="mt-3 text-xs font-semibold">Đang tải thùng rác...</span>
     </div>
 
     <!-- Table Container -->
-    <div id="trash-data-container" class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden hidden">
+    <div id="trash-data-container" class="hidden overflow-hidden rounded-2xl border border-[#EAEAE7] bg-white shadow-sm">
         <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse">
+            <table class="w-full border-collapse text-left">
                 <thead>
-                    <tr class="bg-slate-50/80 border-b border-slate-100 text-xs font-bold text-slate-500 uppercase tracking-wider">
+                    <tr class="border-b border-[#EAEAE7] bg-[#FAFAF8] text-xs font-bold uppercase tracking-wider text-neutral-500">
                         <th class="p-4">ID</th>
                         <th class="p-4">Người dùng</th>
                         <th class="p-4">Email / SĐT</th>
@@ -53,7 +53,7 @@
                         <th class="p-4 text-right">Hành động</th>
                     </tr>
                 </thead>
-                <tbody id="trash-tbody" class="divide-y divide-slate-100 text-xs text-slate-600">
+                <tbody id="trash-tbody" class="divide-y divide-[#EAEAE7] text-xs text-neutral-600">
                     <!-- Rendered via JS -->
                 </tbody>
             </table>
@@ -61,16 +61,16 @@
     </div>
 
     <!-- Empty State -->
-    <div id="empty-state" class="hidden rounded-2xl border border-slate-100 bg-white p-12 text-center shadow-sm">
-        <div class="w-12 h-12 mx-auto rounded-full bg-slate-100 flex items-center justify-center text-slate-400 mb-3">
-            <i data-lucide="trash-2" class="w-6 h-6"></i>
+    <div id="empty-state" class="hidden rounded-2xl border border-[#EAEAE7] bg-white p-12 text-center shadow-sm">
+        <div class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-neutral-100 text-neutral-400">
+            <i data-lucide="trash-2" class="h-6 w-6"></i>
         </div>
-        <h4 class="text-sm font-bold text-slate-700">Thùng rác trống</h4>
-        <p class="text-xs text-slate-400 mt-1">Không có tài khoản khách hàng nào trong thùng rác.</p>
+        <h4 class="text-sm font-bold text-neutral-800">Thùng rác trống</h4>
+        <p class="mt-1 text-xs text-neutral-400">Không có tài khoản khách hàng nào trong thùng rác.</p>
     </div>
 
     <!-- Pagination Container -->
-    <div id="pagination-container" class="hidden rounded-2xl border border-slate-100 bg-white p-3 shadow-sm sm:p-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+    <div id="pagination-container" class="hidden flex flex-col items-center justify-between gap-3 rounded-2xl border border-[#EAEAE7] bg-white p-3 text-xs shadow-sm sm:flex-row sm:p-4">
         <!-- Rendered via JS -->
     </div>
 </div>
@@ -86,11 +86,11 @@
         const container = document.getElementById('toast-container');
         if (!container) return;
         const toast = document.createElement('div');
-        toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg border text-xs font-semibold transition-all duration-300 transform translate-y-2 opacity-0 ${
-            type === 'success' ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-rose-50 border-rose-200 text-rose-800'
+        toast.className = `pointer-events-auto flex items-center gap-2.5 rounded-xl border px-4 py-3 text-xs font-semibold shadow-lg transition-all duration-300 transform translate-y-2 opacity-0 ${
+            type === 'success' ? 'bg-neutral-50 border-neutral-200 text-neutral-800' : 'bg-[#FFF7F3] border-[#F1D2C3] text-[#A64F2B]'
         }`;
         const iconName = type === 'success' ? 'check-circle' : 'alert-circle';
-        toast.innerHTML = `<i data-lucide="${iconName}" class="w-4 h-4 shrink-0"></i><span>${message}</span>`;
+        toast.innerHTML = `<i data-lucide="${iconName}" class="h-4 w-4 shrink-0"></i><span>${message}</span>`;
         container.appendChild(toast);
         if (window.lucide) lucide.createIcons();
 
@@ -165,29 +165,29 @@
 
         tbody.innerHTML = customers.map(u => {
             const avatarHtml = u.avatar_url
-                ? `<img src="${u.avatar_url}" alt="${escapeHtml(u.fullname)}" class="w-9 h-9 rounded-full object-cover border border-slate-200" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"><div class="w-9 h-9 rounded-full bg-slate-200 text-slate-600 font-black hidden items-center justify-center text-xs uppercase">${escapeHtml((u.fullname || u.email || 'K').substr(0,1))}</div>`
-                : `<div class="w-9 h-9 rounded-full bg-slate-200 text-slate-600 font-black flex items-center justify-center text-xs uppercase">${escapeHtml((u.fullname || u.email || 'K').substr(0,1))}</div>`;
+                ? `<img src="${u.avatar_url}" alt="${escapeHtml(u.fullname)}" class="h-9 w-9 rounded-full border border-neutral-200 object-cover" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"><div class="hidden h-9 w-9 items-center justify-center rounded-full bg-neutral-100 text-xs font-black uppercase text-neutral-600">${escapeHtml((u.fullname || u.email || 'K').substr(0,1))}</div>`
+                : `<div class="flex h-9 w-9 items-center justify-center rounded-full bg-neutral-100 text-xs font-black uppercase text-neutral-600">${escapeHtml((u.fullname || u.email || 'K').substr(0,1))}</div>`;
 
             return `
-                <tr class="hover:bg-slate-50/50 transition" id="trash-row-${u.id}">
-                    <td class="p-4 font-mono text-slate-400">#${u.id}</td>
+                <tr class="transition hover:bg-[#FAFAF8]" id="trash-row-${u.id}">
+                    <td class="p-4 font-mono text-neutral-400">#${u.id}</td>
                     <td class="p-4">
                         <div class="flex items-center gap-3">
                             ${avatarHtml}
-                            <span class="font-bold text-slate-900">${escapeHtml(u.fullname || 'Chưa đặt tên')}</span>
+                            <span class="font-bold text-neutral-900">${escapeHtml(u.fullname || 'Chưa đặt tên')}</span>
                         </div>
                     </td>
                     <td class="p-4">
-                        <p class="font-medium text-slate-800">${escapeHtml(u.email)}</p>
-                        <p class="text-[11px] text-slate-400">${escapeHtml(u.phone_number || 'N/A')}</p>
+                        <p class="font-medium text-neutral-800">${escapeHtml(u.email)}</p>
+                        <p class="text-[11px] text-neutral-400">${escapeHtml(u.phone_number || 'N/A')}</p>
                     </td>
-                    <td class="p-4 text-slate-400 text-[11px]">${u.deleted_at ? new Date(u.deleted_at).toLocaleString('vi-VN') : 'N/A'}</td>
-                    <td class="p-4 text-right space-x-2">
-                        <button type="button" onclick="window.restoreCustomer(${u.id})" class="px-3 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 rounded-lg text-xs font-bold transition inline-flex items-center gap-1">
-                            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Khôi phục
+                    <td class="p-4 text-[11px] text-neutral-400">${u.deleted_at ? new Date(u.deleted_at).toLocaleString('vi-VN') : 'N/A'}</td>
+                    <td class="space-x-2 p-4 text-right">
+                        <button type="button" onclick="window.restoreCustomer(${u.id})" class="inline-flex items-center gap-1 rounded-lg border border-neutral-200 bg-white px-3 py-1.5 text-xs font-bold text-neutral-700 transition hover:border-[#D97745] hover:bg-[#FFF7F3] hover:text-[#B85D36]">
+                            <i data-lucide="rotate-ccw" class="h-3.5 w-3.5"></i> Khôi phục
                         </button>
-                        <button type="button" onclick="window.forceDeleteCustomer(${u.id})" class="px-3 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 rounded-lg text-xs font-bold transition inline-flex items-center gap-1">
-                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Xóa vĩnh viễn
+                        <button type="button" onclick="window.forceDeleteCustomer(${u.id})" class="inline-flex items-center gap-1 rounded-lg bg-[#171717] px-3 py-1.5 text-xs font-bold text-white transition hover:bg-neutral-700">
+                            <i data-lucide="trash-2" class="h-3.5 w-3.5"></i> Xóa vĩnh viễn
                         </button>
                     </td>
                 </tr>
@@ -211,16 +211,16 @@
         const to = meta.to || Math.min(currentPage * (per_page || 10), total);
 
         let paginationHtml = `
-            <div class="text-slate-500 text-center sm:text-left">
-                Hiển thị từ <span class="font-bold text-slate-700">${from}</span> đến <span class="font-bold text-slate-700">${to}</span> trong tổng số <span class="font-bold text-slate-700">${total}</span> tài khoản đã xóa
+            <div class="text-center text-neutral-500 sm:text-left">
+                Hiển thị từ <span class="font-bold text-neutral-800">${from}</span> đến <span class="font-bold text-neutral-800">${to}</span> trong tổng số <span class="font-bold text-neutral-800">${total}</span> tài khoản đã xóa
             </div>
             <div class="flex items-center gap-1">
         `;
 
         if (current_page > 1) {
             paginationHtml += `
-                <button type="button" onclick="window.gotoPage(${current_page - 1})" class="p-2 border border-slate-200 rounded-lg hover:bg-slate-50 transition text-slate-600">
-                    <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                <button type="button" onclick="window.gotoPage(${current_page - 1})" class="rounded-lg border border-neutral-200 p-2 text-neutral-600 transition hover:bg-neutral-50">
+                    <i data-lucide="chevron-left" class="h-4 w-4"></i>
                 </button>
             `;
         }
@@ -228,19 +228,19 @@
         for (let i = 1; i <= last_page; i++) {
             if (i === 1 || i === last_page || (i >= current_page - 1 && i <= current_page + 1)) {
                 if (i === current_page) {
-                    paginationHtml += `<span class="px-3 py-1.5 bg-indigo-600 text-white rounded-lg font-bold">${i}</span>`;
+                    paginationHtml += `<span class="rounded-lg bg-[#171717] px-3 py-1.5 font-bold text-white">${i}</span>`;
                 } else {
-                    paginationHtml += `<button type="button" onclick="window.gotoPage(${i})" class="px-3 py-1.5 border border-slate-200 rounded-lg hover:bg-slate-50 transition font-medium text-slate-600">${i}</button>`;
+                    paginationHtml += `<button type="button" onclick="window.gotoPage(${i})" class="rounded-lg border border-neutral-200 px-3 py-1.5 font-medium text-neutral-600 transition hover:bg-neutral-50">${i}</button>`;
                 }
             } else if (i === current_page - 2 || i === current_page + 2) {
-                paginationHtml += `<span class="px-2 py-1 text-slate-400">...</span>`;
+                paginationHtml += `<span class="px-2 py-1 text-neutral-400">...</span>`;
             }
         }
 
         if (current_page < last_page) {
             paginationHtml += `
-                <button type="button" onclick="window.gotoPage(${current_page + 1})" class="p-2 border border-slate-200 rounded-lg hover:bg-slate-50 transition text-slate-600">
-                    <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                <button type="button" onclick="window.gotoPage(${current_page + 1})" class="rounded-lg border border-neutral-200 p-2 text-neutral-600 transition hover:bg-neutral-50">
+                    <i data-lucide="chevron-right" class="h-4 w-4"></i>
                 </button>
             `;
         }

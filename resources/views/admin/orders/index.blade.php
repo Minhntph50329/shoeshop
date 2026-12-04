@@ -6,77 +6,93 @@
 @section('content')
 <div class="w-full max-w-full space-y-6 overflow-x-hidden">
 
+    <!-- Header -->
+    <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+        <div class="min-w-0">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-[#D97745]">VELOCE / BÁN HÀNG</p>
+            <h2 class="mt-0.5 text-xl font-bold text-[#171717]">Quản lý Đơn hàng</h2>
+            <p class="mt-1 text-xs text-[#737373]">
+                Theo dõi đơn hàng, trạng thái thanh toán, vận chuyển và chi tiết giao dịch của khách hàng.
+            </p>
+        </div>
+    </div>
+
     {{-- Stats Cards --}}
-    <div class="grid grid-cols-2 sm:grid-cols-5 gap-4">
-        <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-4 flex items-center gap-3">
-            <div class="bg-indigo-50 p-2.5 rounded-xl shrink-0">
-                <i data-lucide="shopping-bag" class="w-5 h-5 text-indigo-600"></i>
+    <div class="grid grid-cols-2 gap-4 sm:grid-cols-5">
+        <div class="flex items-center gap-3 rounded-xl border border-[#EAEAE7] bg-[#FFFFFF] p-4">
+            <div class="shrink-0 rounded-lg bg-[#FFF7F3] p-2.5 text-[#D97745]">
+                <i data-lucide="shopping-bag" class="h-5 w-5"></i>
             </div>
             <div class="min-w-0">
-                <p class="text-xs text-slate-400 font-medium truncate">Tổng đơn</p>
-                <p id="stat-total" class="text-xl font-black text-slate-800">--</p>
+                <p class="truncate text-xs font-medium text-[#737373]">Tổng đơn</p>
+                <p id="stat-total" class="text-xl font-bold text-[#171717]">--</p>
             </div>
         </div>
 
-        <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-4 flex items-center gap-3">
-            <div class="bg-amber-50 p-2.5 rounded-xl shrink-0">
-                <i data-lucide="clock" class="w-5 h-5 text-amber-600"></i>
+        <div class="flex items-center gap-3 rounded-xl border border-[#EAEAE7] bg-[#FFFFFF] p-4">
+            <div class="shrink-0 rounded-lg bg-[#FAFAF8] p-2.5 text-[#737373]">
+                <i data-lucide="clock" class="h-5 w-5"></i>
             </div>
             <div class="min-w-0">
-                <p class="text-xs text-slate-400 font-medium truncate">Chờ xác nhận</p>
-                <p id="stat-pending" class="text-xl font-black text-slate-800">--</p>
+                <p class="truncate text-xs font-medium text-[#737373]">Chờ xác nhận</p>
+                <p id="stat-pending" class="text-xl font-bold text-[#171717]">--</p>
             </div>
         </div>
 
-        <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-4 flex items-center gap-3">
-            <div class="bg-blue-50 p-2.5 rounded-xl shrink-0">
-                <i data-lucide="truck" class="w-5 h-5 text-blue-600"></i>
+        <div class="flex items-center gap-3 rounded-xl border border-[#EAEAE7] bg-[#FFFFFF] p-4">
+            <div class="shrink-0 rounded-lg bg-[#FAFAF8] p-2.5 text-[#737373]">
+                <i data-lucide="truck" class="h-5 w-5"></i>
             </div>
             <div class="min-w-0">
-                <p class="text-xs text-slate-400 font-medium truncate">Đang giao</p>
-                <p id="stat-shipping" class="text-xl font-black text-slate-800">--</p>
+                <p class="truncate text-xs font-medium text-[#737373]">Đang giao</p>
+                <p id="stat-shipping" class="text-xl font-bold text-[#171717]">--</p>
             </div>
         </div>
 
-        <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-4 flex items-center gap-3">
-            <div class="bg-emerald-50 p-2.5 rounded-xl shrink-0">
-                <i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-600"></i>
+        <div class="flex items-center gap-3 rounded-xl border border-[#EAEAE7] bg-[#FFFFFF] p-4">
+            <div class="shrink-0 rounded-lg bg-[#FAFAF8] p-2.5 text-[#737373]">
+                <i data-lucide="check-circle-2" class="h-5 w-5"></i>
             </div>
             <div class="min-w-0">
-                <p class="text-xs text-slate-400 font-medium truncate">Thành công</p>
-                <p id="stat-done" class="text-xl font-black text-slate-800">--</p>
+                <p class="truncate text-xs font-medium text-[#737373]">Thành công</p>
+                <p id="stat-done" class="text-xl font-bold text-[#171717]">--</p>
             </div>
         </div>
 
-        <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-4 flex items-center gap-3">
-            <div class="bg-red-50 p-2.5 rounded-xl shrink-0">
-                <i data-lucide="x-circle" class="w-5 h-5 text-red-600"></i>
+        <div class="flex items-center gap-3 rounded-xl border border-[#EAEAE7] bg-[#FFFFFF] p-4">
+            <div class="shrink-0 rounded-lg bg-[#FAFAF8] p-2.5 text-[#737373]">
+                <i data-lucide="x-circle" class="h-5 w-5"></i>
             </div>
             <div class="min-w-0">
-                <p class="text-xs text-slate-400 font-medium truncate">Đã hủy</p>
-                <p id="stat-cancelled" class="text-xl font-black text-slate-800">--</p>
+                <p class="truncate text-xs font-medium text-[#737373]">Đã hủy</p>
+                <p id="stat-cancelled" class="text-xl font-bold text-[#171717]">--</p>
             </div>
         </div>
     </div>
 
     <!-- Toast Notification Container -->
-    <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+    <div id="toast-container" class="pointer-events-none fixed top-5 right-5 z-50 flex flex-col gap-2"></div>
 
     {{-- Filter Bar --}}
-    <div class="w-full rounded-2xl border border-slate-100 bg-white p-3 shadow-sm sm:p-4">
-        <form id="order-filter-form" onsubmit="event.preventDefault(); window.submitOrderFilter();" class="grid grid-cols-1 gap-3 sm:grid-cols-4">
-            <div class="relative min-w-0 sm:col-span-2">
-                <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
-                    <i data-lucide="search" class="w-4 h-4"></i>
+    <div class="w-full rounded-xl border border-[#EAEAE7] bg-[#FFFFFF] p-4">
+        <div class="mb-3 flex items-center gap-2 text-xs font-semibold text-[#171717]">
+            <i data-lucide="sliders-horizontal" class="h-3.5 w-3.5 text-[#737373]"></i>
+            <span>Bộ lọc Đơn hàng</span>
+        </div>
+
+        <form id="order-filter-form" onsubmit="event.preventDefault(); window.submitOrderFilter();" class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-12">
+            <div class="relative min-w-0 sm:col-span-2 lg:col-span-5">
+                <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-[#737373]">
+                    <i data-lucide="search" class="h-3.5 w-3.5"></i>
                 </span>
                 <input type="text" id="filter-search" name="search" value="{{ request('search') }}"
                     placeholder="Tìm mã đơn, tên, email, SĐT..."
-                    class="w-full min-w-0 pl-9 pr-4 py-2.5 text-xs border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition">
+                    class="w-full min-w-0 rounded-lg border border-[#EAEAE7] bg-[#FAFAF8] py-2 pr-3.5 pl-9 text-xs text-[#171717] placeholder:text-[#737373] transition focus:border-[#D97745] focus:bg-[#FFFFFF] focus:outline-none">
             </div>
 
-            <div class="min-w-0">
-                <select id="filter-status" name="status" class="w-full min-w-0 px-3 py-2.5 text-xs border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition bg-white">
-                    <option value="">-- Tất cả trạng thái --</option>
+            <div class="min-w-0 lg:col-span-3">
+                <select id="filter-status" name="status" class="w-full min-w-0 rounded-lg border border-[#EAEAE7] bg-[#FFFFFF] px-3 py-2 text-xs text-[#171717] transition focus:border-[#D97745] focus:outline-none">
+                    <option value="">Tất cả trạng thái</option>
                     <option value="1">Chờ xác nhận</option>
                     <option value="2">Chờ lấy hàng</option>
                     <option value="9">Gửi hàng</option>
@@ -90,68 +106,68 @@
                 </select>
             </div>
 
-            <div class="flex items-center gap-2">
+            <div class="flex min-w-0 items-center gap-2 lg:col-span-4">
                 <input type="date" id="filter-from" name="from" value="{{ request('from') }}" title="Từ ngày"
-                    class="flex-1 py-2.5 px-3 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition">
-                <button type="submit" class="px-4 py-2.5 bg-slate-900 text-white rounded-xl text-xs font-bold hover:bg-slate-700 transition whitespace-nowrap shrink-0 flex items-center gap-1.5">
-                    <i data-lucide="filter" class="w-3.5 h-3.5"></i>
-                    <span>Lọc</span>
+                    class="min-w-0 flex-1 rounded-lg border border-[#EAEAE7] bg-[#FFFFFF] px-3 py-2 text-xs text-[#171717] transition focus:border-[#D97745] focus:outline-none">
+                <button type="submit" class="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-[#171717] px-3.5 py-2 text-xs font-semibold text-[#FFFFFF] transition hover:bg-neutral-800">
+                    <i data-lucide="filter" class="h-3.5 w-3.5"></i>
+                    <span>Lọc dữ liệu</span>
                 </button>
-                <button type="button" id="btn-reset-filter" class="px-3 py-2.5 bg-slate-100 text-slate-600 rounded-xl text-xs font-medium hover:bg-slate-200 transition shrink-0" title="Đặt lại bộ lọc">
-                    <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                <button type="button" id="btn-reset-filter" class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#EAEAE7] bg-[#FFFFFF] text-[#737373] transition hover:bg-[#FAFAF8] hover:text-[#171717]" title="Đặt lại bộ lọc">
+                    <i data-lucide="rotate-ccw" class="h-3.5 w-3.5"></i>
                 </button>
             </div>
         </form>
     </div>
 
     <!-- Loading Skeleton -->
-    <div id="loading-state" class="w-full py-16 flex flex-col items-center justify-center text-slate-400">
-        <div class="w-8 h-8 border-3 border-indigo-600 border-t-transparent rounded-full animate-spin"></div>
-        <span class="mt-3 text-xs font-semibold">Đang tải đơn hàng từ API...</span>
+    <div id="loading-state" class="flex w-full flex-col items-center justify-center rounded-xl border border-[#EAEAE7] bg-[#FFFFFF] py-12 text-[#737373]">
+        <div class="h-7 w-7 animate-spin rounded-full border-2 border-[#D97745] border-t-transparent"></div>
+        <span class="mt-3 text-xs font-medium">Đang tải đơn hàng từ API...</span>
     </div>
 
     <!-- DATA CONTAINER -->
-    <div id="order-data-container" class="space-y-4 hidden">
+    <div id="order-data-container" class="hidden space-y-4">
         <!-- MOBILE CARDS -->
         <div id="mobile-order-list" class="space-y-4 md:hidden">
             <!-- Rendered via JS -->
         </div>
 
-        {{-- DESKTOP TABLE --}}
-        <div id="desktop-order-table-container" class="hidden bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden md:block">
+        {{-- DESKTOP TABLE + FOOTER PAGINATION --}}
+        <div id="desktop-order-table-container" class="hidden overflow-hidden rounded-xl border border-[#EAEAE7] bg-[#FFFFFF] md:block">
             <div class="w-full overflow-x-auto">
-                <table class="w-full min-w-[900px] text-left border-collapse">
+                <table class="w-full min-w-[900px] border-collapse text-left">
                     <thead>
-                        <tr class="bg-slate-50/80 border-b border-slate-100 text-xs font-bold text-slate-500 uppercase tracking-wider">
-                            <th class="p-4">Mã đơn hàng</th>
-                            <th class="p-4">Khách hàng</th>
-                            <th class="p-4">Trạng thái</th>
-                            <th class="p-4">Thanh toán</th>
-                            <th class="p-4">Tổng tiền</th>
-                            <th class="p-4">Ngày đặt</th>
-                            <th class="p-4 text-right">Hành động</th>
+                        <tr class="border-b border-[#EAEAE7] bg-[#FAFAF8] text-[11px] font-bold uppercase tracking-wider text-[#737373]">
+                            <th class="px-5 py-3.5">Mã đơn hàng</th>
+                            <th class="px-5 py-3.5">Khách hàng</th>
+                            <th class="px-5 py-3.5">Trạng thái</th>
+                            <th class="px-5 py-3.5">Thanh toán</th>
+                            <th class="px-5 py-3.5">Tổng tiền</th>
+                            <th class="px-5 py-3.5">Ngày đặt</th>
+                            <th class="px-5 py-3.5 text-right">Hành động</th>
                         </tr>
                     </thead>
-                    <tbody id="desktop-order-tbody" class="divide-y divide-slate-50 text-xs text-slate-600">
+                    <tbody id="desktop-order-tbody" class="divide-y divide-[#EAEAE7] text-xs text-[#171717]">
                         <!-- Rendered via JS -->
                     </tbody>
                 </table>
+            </div>
+
+            <!-- Pagination Container (Footer inside Table Card) -->
+            <div id="pagination-container" class="hidden flex-col items-center justify-between gap-3 border-t border-[#EAEAE7] bg-[#FFFFFF] px-5 py-3.5 text-xs sm:flex-row">
+                <!-- Rendered via JS -->
             </div>
         </div>
     </div>
 
     <!-- Empty State -->
-    <div id="empty-state" class="hidden rounded-2xl border border-slate-100 bg-white p-12 text-center shadow-sm">
-        <div class="flex flex-col items-center gap-3 text-slate-400">
-            <i data-lucide="package-x" class="w-12 h-12 opacity-30"></i>
-            <h4 class="text-sm font-bold text-slate-700">Không có đơn hàng nào</h4>
-            <p class="text-xs text-slate-400">Không tìm thấy đơn hàng phù hợp với điều kiện lọc hiện tại.</p>
+    <div id="empty-state" class="hidden rounded-xl border border-[#EAEAE7] bg-[#FFFFFF] p-12 text-center">
+        <div class="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-full bg-[#FAFAF8] text-[#737373]">
+            <i data-lucide="package-x" class="h-5 w-5"></i>
         </div>
-    </div>
-    
-    <!-- Pagination Container -->
-    <div id="pagination-container" class="hidden rounded-2xl border border-slate-100 bg-white p-3 shadow-sm sm:p-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs mt-4">
-        <!-- Rendered via JS -->
+        <h4 class="text-sm font-semibold text-[#171717]">Không có đơn hàng nào</h4>
+        <p class="mt-1 text-xs text-[#737373]">Không tìm thấy đơn hàng phù hợp với điều kiện lọc hiện tại.</p>
     </div>
 </div>
 
@@ -165,12 +181,13 @@
         const container = document.getElementById('toast-container');
         if (!container) return;
         const toast = document.createElement('div');
-        toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg border text-xs font-semibold transition-all duration-300 transform translate-y-2 opacity-0 ${
-            type === 'success' ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-rose-50 border-rose-200 text-rose-800'
+        toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-lg border text-xs font-medium transition-all duration-300 transform translate-y-2 opacity-0 ${
+            type === 'success' ? 'bg-[#FFFFFF] border-[#EAEAE7] text-[#171717]' : 'bg-[#FFF7F3] border-[#F1D2C3] text-[#A64F2B]'
         }`;
         
         const iconName = type === 'success' ? 'check-circle' : 'alert-circle';
-        toast.innerHTML = `<i data-lucide="${iconName}" class="w-4 h-4 shrink-0"></i><span>${message}</span>`;
+        const iconColor = type === 'success' ? 'text-emerald-600' : 'text-[#D97745]';
+        toast.innerHTML = `<i data-lucide="${iconName}" class="w-4 h-4 shrink-0 ${iconColor}"></i><span>${message}</span>`;
         container.appendChild(toast);
         if (window.lucide) lucide.createIcons();
 
@@ -208,6 +225,45 @@
             date: `${day}/${month}/${year}`,
             time: `${hours}:${minutes}`
         };
+    }
+
+    function getOrderStatusBadge(cs) {
+        if (!cs) {
+            return `<span class="text-[11px] text-[#737373]">Chưa có</span>`;
+        }
+        const id = Number(cs.id);
+        let styleClass = 'border-amber-200 bg-amber-50 text-amber-800';
+        let dotClass = 'bg-[#D97745]';
+
+        if (id === 4 || id === 10) {
+            styleClass = 'border-emerald-200 bg-emerald-50 text-emerald-700';
+            dotClass = 'bg-emerald-500';
+        } else if (id === 8 || id === 6) {
+            styleClass = 'border-rose-200 bg-rose-50 text-rose-700';
+            dotClass = 'bg-rose-500';
+        } else if (id === 2 || id === 9 || id === 3) {
+            styleClass = 'border-sky-200 bg-sky-50 text-sky-700';
+            dotClass = 'bg-sky-500';
+        } else if (id === 5 || id === 7) {
+            styleClass = 'border-[#EAEAE7] bg-[#F5F5F2] text-[#171717]';
+            dotClass = 'bg-[#171717]';
+        }
+
+        return `<span class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold ${styleClass}">
+            <span class="h-1.5 w-1.5 rounded-full ${dotClass}"></span>
+            ${escapeHtml(cs.name)}
+        </span>`;
+    }
+
+    function getPaymentBadge(isPaid) {
+        if (isPaid) {
+            return `<span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700">
+                <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span> Đã TT
+            </span>`;
+        }
+        return `<span class="inline-flex items-center gap-1.5 rounded-full border border-rose-200 bg-rose-50 px-2.5 py-1 text-[11px] font-semibold text-rose-700">
+            <span class="h-1.5 w-1.5 rounded-full bg-rose-500"></span> Chưa TT
+        </span>`;
     }
 
     // Đọc URL parameters
@@ -254,7 +310,10 @@
         if (loadingState) loadingState.classList.remove('hidden');
         if (dataContainer) dataContainer.classList.add('hidden');
         if (emptyState) emptyState.classList.add('hidden');
-        if (paginationContainer) paginationContainer.classList.add('hidden');
+        if (paginationContainer) {
+            paginationContainer.classList.add('hidden');
+            paginationContainer.classList.remove('flex');
+        }
 
         const search = document.getElementById('filter-search').value.trim();
         const status = document.getElementById('filter-status').value;
@@ -282,14 +341,20 @@
                 renderMobileList(result.data);
                 renderPagination(result.meta);
                 if (dataContainer) dataContainer.classList.remove('hidden');
-                if (paginationContainer) paginationContainer.classList.remove('hidden');
+                if (paginationContainer) {
+                    paginationContainer.classList.remove('hidden');
+                    paginationContainer.classList.add('flex');
+                }
                 if (emptyState) emptyState.classList.add('hidden');
             } else {
                 if (result.stats) renderStats(result.stats);
                 if (tbody) tbody.innerHTML = '';
                 if (mobileList) mobileList.innerHTML = '';
                 if (dataContainer) dataContainer.classList.add('hidden');
-                if (paginationContainer) paginationContainer.classList.add('hidden');
+                if (paginationContainer) {
+                    paginationContainer.classList.add('hidden');
+                    paginationContainer.classList.remove('flex');
+                }
                 if (emptyState) emptyState.classList.remove('hidden');
             }
             if (window.lucide) lucide.createIcons();
@@ -298,7 +363,10 @@
             if (tbody) tbody.innerHTML = '';
             if (mobileList) mobileList.innerHTML = '';
             if (dataContainer) dataContainer.classList.add('hidden');
-            if (paginationContainer) paginationContainer.classList.add('hidden');
+            if (paginationContainer) {
+                paginationContainer.classList.add('hidden');
+                paginationContainer.classList.remove('flex');
+            }
             if (emptyState) emptyState.classList.remove('hidden');
             showToast('error', 'Không thể kết nối đến máy chủ hoặc lỗi tải API đơn hàng.');
             console.error(error);
@@ -321,60 +389,47 @@
         if (!tbody) return;
 
         tbody.innerHTML = orders.map(order => {
-            const cs = order.current_status;
-            const csColor = cs && cs.color ? cs.color : { bg: 'bg-slate-100', text: 'text-slate-600', border: 'border-slate-200' };
-            const statusBadge = cs
-                ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold border ${csColor.bg} ${csColor.text} ${csColor.border}">
-                    <span class="w-1.5 h-1.5 rounded-full bg-current opacity-70"></span>
-                    ${escapeHtml(cs.name)}
-                   </span>`
-                : `<span class="text-slate-300 text-[11px]">Chưa có</span>`;
-
-            const paidBadge = order.is_paid
-                ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 bg-emerald-50 text-emerald-700 rounded-full text-[11px] font-semibold">
-                    <i data-lucide="check-circle" class="w-3 h-3"></i> Đã TT
-                   </span>`
-                : `<span class="inline-flex items-center gap-1 px-2 py-0.5 bg-amber-50 text-amber-700 rounded-full text-[11px] font-semibold">
-                    <i data-lucide="clock" class="w-3 h-3"></i> Chưa TT
-                   </span>`;
+            const statusBadge = getOrderStatusBadge(order.current_status);
+            const paidBadge = getPaymentBadge(order.is_paid);
 
             const discountHtml = order.discount_amount > 0
-                ? `<p class="text-emerald-600 text-[11px]">-${formatPrice(order.discount_amount)}</p>`
+                ? `<p class="text-[11px] text-[#737373]">-${formatPrice(order.discount_amount)}</p>`
                 : '';
 
             const dateInfo = formatDate(order.created_at);
 
             return `
-                <tr class="hover:bg-slate-50/50 transition">
-                    <td class="p-4">
-                        <a href="/admin/orders/${order.id}" class="font-black text-indigo-600 hover:text-indigo-800 transition">
+                <tr class="transition hover:bg-[#FAFAF8]">
+                    <td class="whitespace-nowrap px-5 py-3.5">
+                        <a href="/admin/orders/${order.id}" class="font-bold text-[#D97745] hover:underline">
                             #${escapeHtml(order.code)}
                         </a>
                     </td>
-                    <td class="p-4">
+                    <td class="px-5 py-3.5">
                         <div>
-                            <p class="font-semibold text-slate-800">${escapeHtml(order.fullname || 'Khách vãng lai')}</p>
-                            <p class="text-slate-400 text-[11px]">${escapeHtml(order.email || '')}</p>
-                            <p class="text-slate-400 text-[11px]">${escapeHtml(order.phone_number || '')}</p>
+                            <p class="font-semibold text-[#171717]">${escapeHtml(order.fullname || 'Khách vãng lai')}</p>
+                            <p class="text-[11px] text-[#737373]">${escapeHtml(order.email || '')}</p>
+                            <p class="text-[11px] text-[#737373]">${escapeHtml(order.phone_number || '')}</p>
                         </div>
                     </td>
-                    <td class="p-4">${statusBadge}</td>
-                    <td class="p-4">
+                    <td class="whitespace-nowrap px-5 py-3.5">${statusBadge}</td>
+                    <td class="whitespace-nowrap px-5 py-3.5">
                         <div class="flex items-center gap-1.5">${paidBadge}</div>
-                        <p class="text-slate-400 text-[11px] mt-0.5">${escapeHtml(order.payment_name || 'N/A')}</p>
+                        <p class="mt-1 text-[11px] text-[#737373]">${escapeHtml(order.payment_name || 'N/A')}</p>
                     </td>
-                    <td class="p-4">
-                        <p class="font-black text-slate-800">${formatPrice(order.grand_total)}</p>
+                    <td class="whitespace-nowrap px-5 py-3.5">
+                        <p class="font-bold text-[#171717]">${formatPrice(order.grand_total)}</p>
                         ${discountHtml}
                     </td>
-                    <td class="p-4 text-slate-400 text-[11px]">
+                    <td class="whitespace-nowrap px-5 py-3.5 text-[11px] text-[#737373]">
                         ${dateInfo.date}<br>
-                        <span class="text-slate-300">${dateInfo.time}</span>
+                        <span>${dateInfo.time}</span>
                     </td>
-                    <td class="p-4 text-right">
+                    <td class="whitespace-nowrap px-5 py-3.5 text-right">
                         <a href="/admin/orders/${order.id}"
-                           class="inline-flex items-center gap-1 px-3 py-1.5 bg-indigo-50 text-indigo-600 rounded-lg text-[11px] font-bold hover:bg-indigo-100 transition">
-                            <i data-lucide="eye" class="w-3.5 h-3.5"></i> Chi tiết
+                           class="inline-flex items-center gap-1.5 rounded-lg border border-[#EAEAE7] bg-[#FFFFFF] px-3 py-1.5 text-[11px] font-semibold text-[#171717] transition hover:bg-[#FAFAF8]">
+                            <span>Chi tiết</span>
+                            <i data-lucide="eye" class="h-3.5 w-3.5 text-[#737373]"></i>
                         </a>
                     </td>
                 </tr>
@@ -388,79 +443,66 @@
         if (!container) return;
 
         container.innerHTML = orders.map(order => {
-            const cs = order.current_status;
-            const csColor = cs && cs.color ? cs.color : { bg: 'bg-slate-100', text: 'text-slate-600', border: 'border-slate-200' };
-            const statusBadge = cs
-                ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold border ${csColor.bg} ${csColor.text} ${csColor.border}">
-                    <span class="w-1.5 h-1.5 rounded-full bg-current opacity-70"></span>
-                    ${escapeHtml(cs.name)}
-                   </span>`
-                : `<span class="text-slate-300 text-[10px] border border-slate-200 px-2 py-0.5 rounded-full">Chưa có</span>`;
-
-            const paidBadge = order.is_paid
-                ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 bg-emerald-50 text-emerald-700 rounded-full text-[10px] font-semibold">
-                    <i data-lucide="check-circle" class="w-3 h-3"></i> Đã TT
-                   </span>`
-                : `<span class="inline-flex items-center gap-1 px-2 py-0.5 bg-amber-50 text-amber-700 rounded-full text-[10px] font-semibold">
-                    <i data-lucide="clock" class="w-3 h-3"></i> Chưa TT
-                   </span>`;
+            const statusBadge = getOrderStatusBadge(order.current_status);
+            const paidBadge = getPaymentBadge(order.is_paid);
 
             const discountHtml = order.discount_amount > 0
-                ? `<p class="text-emerald-600 text-[10px] mt-0.5">-${formatPrice(order.discount_amount)}</p>`
+                ? `<p class="mt-0.5 text-[10px] text-[#737373]">-${formatPrice(order.discount_amount)}</p>`
                 : '';
 
             const dateInfo = formatDate(order.created_at);
 
             return `
-                <div class="w-full overflow-hidden rounded-2xl border border-slate-100 bg-white p-4 shadow-sm">
+                <div class="w-full overflow-hidden rounded-xl border border-[#EAEAE7] bg-[#FFFFFF] p-4">
                     <!-- Header -->
-                    <div class="flex justify-between items-start mb-4">
+                    <div class="mb-3.5 flex items-start justify-between gap-2">
                         <div class="min-w-0">
-                            <p class="text-[10px] font-bold uppercase tracking-wide text-slate-400">Mã đơn hàng</p>
-                            <a href="/admin/orders/${order.id}" class="font-black text-indigo-600 hover:text-indigo-800 transition text-sm mt-0.5 inline-block">
+                            <p class="text-[10px] font-bold uppercase tracking-wider text-[#737373]">Mã đơn hàng</p>
+                            <a href="/admin/orders/${order.id}" class="mt-0.5 inline-block text-sm font-bold text-[#D97745] hover:underline">
                                 #${escapeHtml(order.code)}
                             </a>
-                            <div class="text-[10px] text-slate-400 mt-0.5">
+                            <div class="mt-0.5 text-[10px] text-[#737373]">
                                 ${dateInfo.date} <span class="mx-1">•</span> ${dateInfo.time}
                             </div>
                         </div>
-                        <div class="shrink-0 ml-2">
+                        <div class="shrink-0">
                             ${statusBadge}
                         </div>
                     </div>
 
                     <!-- Info Grid -->
-                    <div class="grid grid-cols-2 gap-3 border-t border-slate-100 pt-4">
-                        <div class="min-w-0 col-span-2">
-                            <p class="text-[10px] font-bold uppercase tracking-wide text-slate-400">Khách hàng</p>
-                            <p class="mt-1 font-semibold text-slate-800 truncate">${escapeHtml(order.fullname || 'Khách vãng lai')}</p>
-                            <div class="flex gap-2 text-[11px] text-slate-500 truncate mt-0.5">
-                                <span class="truncate">${escapeHtml(order.phone_number || '')}</span>
-                                <span class="truncate">${escapeHtml(order.email || '')}</span>
+                    <div class="grid grid-cols-1 gap-3 border-t border-[#EAEAE7] pt-3.5">
+                        <div class="min-w-0">
+                            <p class="text-[10px] font-bold uppercase tracking-wider text-[#737373]">Khách hàng</p>
+                            <p class="mt-1 truncate text-xs font-semibold text-[#171717]">${escapeHtml(order.fullname || 'Khách vãng lai')}</p>
+                            <div class="mt-0.5 flex flex-wrap gap-2 text-[11px] text-[#737373]">
+                                <span>${escapeHtml(order.phone_number || '')}</span>
+                                <span>${escapeHtml(order.email || '')}</span>
                             </div>
                         </div>
                         
-                        <div class="min-w-0 col-span-2 flex items-center justify-between bg-slate-50 p-2 rounded-lg border border-slate-100">
-                            <div class="flex items-center gap-1.5">
+                        <div class="flex items-center justify-between rounded-lg border border-[#EAEAE7] bg-[#FAFAF8] p-2.5">
+                            <div class="flex items-center gap-2">
                                 ${paidBadge}
-                                <span class="text-slate-500 text-[11px]">${escapeHtml(order.payment_name || 'N/A')}</span>
+                                <span class="text-[11px] text-[#737373]">${escapeHtml(order.payment_name || 'N/A')}</span>
                             </div>
                         </div>
 
-                        <div class="min-w-0 col-span-2 flex justify-between items-center bg-indigo-50/50 p-3 rounded-xl border border-indigo-50">
-                            <p class="text-[11px] font-bold text-indigo-900">Tổng tiền</p>
+                        <div class="flex items-center justify-between rounded-lg border border-[#EAEAE7] bg-[#FAFAF8] p-3">
+                            <p class="text-xs font-semibold text-[#737373]">Tổng tiền</p>
                             <div class="text-right">
-                                <p class="font-black text-indigo-600 text-lg leading-none">${formatPrice(order.grand_total)}</p>
+                                <p class="text-base font-bold leading-none text-[#D97745]">${formatPrice(order.grand_total)}</p>
                                 ${discountHtml}
                             </div>
                         </div>
                     </div>
 
                     <!-- Action -->
-                    <div class="mt-4 flex items-center justify-end border-t border-slate-100 pt-3">
+                    <div class="mt-3.5 border-t border-[#EAEAE7] pt-3">
                         <a href="/admin/orders/${order.id}" 
-                           class="inline-flex items-center gap-2 w-full justify-center py-2.5 bg-slate-50 hover:bg-indigo-50 text-slate-600 hover:text-indigo-600 rounded-xl text-xs font-bold transition">
-                            Xem chi tiết <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                           class="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-[#EAEAE7] bg-[#FFFFFF] py-2 text-xs font-semibold text-[#171717] transition hover:bg-[#FAFAF8]">
+                            <span>Xem chi tiết</span>
+                            <i data-lucide="arrow-right" class="h-3.5 w-3.5 text-[#737373]"></i>
                         </a>
                     </div>
                 </div>
@@ -477,6 +519,7 @@
         currentPage = current_page || 1;
         if (!total || total === 0) {
             container.classList.add('hidden');
+            container.classList.remove('flex');
             return;
         }
 
@@ -485,16 +528,16 @@
         const to = Math.min(currentPage * per_page, total);
 
         let paginationHtml = `
-            <div class="text-slate-500 text-center sm:text-left">
-                Hiển thị từ <span class="font-bold text-slate-700">${from}</span> đến <span class="font-bold text-slate-700">${to}</span> trong tổng số <span class="font-bold text-slate-700">${total}</span> đơn hàng
+            <div class="text-center text-[#737373] sm:text-left">
+                Hiển thị <span class="font-semibold text-[#171717]">${from}-${to}</span> trong tổng số <span class="font-semibold text-[#171717]">${total}</span> đơn hàng
             </div>
             <div class="flex items-center gap-1">
         `;
 
         if (current_page > 1) {
             paginationHtml += `
-                <button type="button" onclick="window.goToPage(${current_page - 1})" class="p-2 border border-slate-200 rounded-lg hover:bg-slate-50 transition text-slate-600">
-                    <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                <button type="button" onclick="window.goToPage(${current_page - 1})" class="flex h-7 w-7 items-center justify-center rounded-md border border-[#EAEAE7] bg-[#FFFFFF] text-[#737373] transition hover:bg-[#FAFAF8] hover:text-[#171717]">
+                    <i data-lucide="chevron-left" class="h-3.5 w-3.5"></i>
                 </button>
             `;
         }
@@ -502,19 +545,19 @@
         for (let i = 1; i <= last_page; i++) {
             if (i === 1 || i === last_page || (i >= current_page - 1 && i <= current_page + 1)) {
                 if (i === current_page) {
-                    paginationHtml += `<span class="px-3 py-1.5 bg-indigo-600 text-white rounded-lg font-bold">${i}</span>`;
+                    paginationHtml += `<span class="flex h-7 w-7 items-center justify-center rounded-md bg-[#171717] font-semibold text-[#FFFFFF]">${i}</span>`;
                 } else {
-                    paginationHtml += `<button type="button" onclick="window.goToPage(${i})" class="px-3 py-1.5 border border-slate-200 rounded-lg hover:bg-slate-50 transition font-medium text-slate-600">${i}</button>`;
+                    paginationHtml += `<button type="button" onclick="window.goToPage(${i})" class="flex h-7 w-7 items-center justify-center rounded-md border border-[#EAEAE7] bg-[#FFFFFF] font-semibold text-[#171717] transition hover:bg-[#FAFAF8]">${i}</button>`;
                 }
             } else if (i === current_page - 2 || i === current_page + 2) {
-                paginationHtml += `<span class="px-2 py-1 text-slate-400">...</span>`;
+                paginationHtml += `<span class="px-1.5 text-[#737373]">...</span>`;
             }
         }
 
         if (current_page < last_page) {
             paginationHtml += `
-                <button type="button" onclick="window.goToPage(${current_page + 1})" class="p-2 border border-slate-200 rounded-lg hover:bg-slate-50 transition text-slate-600">
-                    <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                <button type="button" onclick="window.goToPage(${current_page + 1})" class="flex h-7 w-7 items-center justify-center rounded-md border border-[#EAEAE7] bg-[#FFFFFF] text-[#737373] transition hover:bg-[#FAFAF8] hover:text-[#171717]">
+                    <i data-lucide="chevron-right" class="h-3.5 w-3.5"></i>
                 </button>
             `;
         }
@@ -522,6 +565,7 @@
         paginationHtml += `</div>`;
         container.innerHTML = paginationHtml;
         container.classList.remove('hidden');
+        container.classList.add('flex');
         if (window.lucide) lucide.createIcons();
     }
 

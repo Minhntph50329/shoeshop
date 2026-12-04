@@ -9,41 +9,47 @@
     <!-- Header Actions -->
     <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div class="min-w-0">
-            <h2 class="text-xl font-bold text-slate-800">Quản lý nhân sự & Ban quản trị</h2>
-            <p class="mt-1 text-sm leading-5 text-slate-500">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-[#D97745]">VELOCE / NHÂN SỰ</p>
+            <h2 class="mt-0.5 text-xl font-bold text-[#171717]">Quản lý Nhân viên</h2>
+            <p class="mt-1 text-xs text-[#737373]">
                 Danh sách tài khoản Super Admin, Admin và Nhân viên. Phân quyền và quản lý tài khoản.
             </p>
         </div>
 
-        <div class="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center sm:gap-3">
+        <div class="grid grid-cols-2 gap-2.5 sm:flex sm:flex-wrap sm:items-center">
             @if(auth()->user()->hasAnyRole(['Super Admin', 'Admin']))
                 <a href="{{ route('admin.staffs.trash') }}"
-                   class="flex min-w-0 items-center justify-center gap-2 rounded-xl bg-slate-100 px-3 py-2.5 text-xs font-bold text-slate-700 transition hover:bg-slate-200 sm:px-4">
-                    <i data-lucide="trash-2" class="h-4 w-4 shrink-0 text-slate-500"></i>
+                   class="inline-flex min-w-0 items-center justify-center gap-2 rounded-lg border border-[#EAEAE7] bg-[#FFFFFF] px-3.5 py-2 text-xs font-semibold text-[#171717] transition hover:bg-[#FAFAF8]">
+                    <i data-lucide="trash-2" class="h-3.5 w-3.5 shrink-0 text-[#737373]"></i>
                     <span>Thùng rác</span>
                 </a>
 
                 <a href="{{ route('admin.staffs.create') }}"
-                   class="flex min-w-0 items-center justify-center gap-2 rounded-xl bg-indigo-600 px-3 py-2.5 text-xs font-bold text-white shadow-lg shadow-indigo-200 transition hover:bg-indigo-700 sm:px-4">
-                    <i data-lucide="user-plus" class="h-4 w-4 shrink-0"></i>
-                    <span>Thêm nhân viên</span>
+                   class="inline-flex min-w-0 items-center justify-center gap-2 rounded-lg bg-[#D97745] px-4 py-2 text-xs font-semibold text-[#FFFFFF] transition hover:bg-[#C56838]">
+                    <i data-lucide="plus" class="h-3.5 w-3.5 shrink-0"></i>
+                    <span>Thêm Nhân viên</span>
                 </a>
             @endif
         </div>
     </div>
 
     <!-- Toast Notification Container -->
-    <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+    <div id="toast-container" class="pointer-events-none fixed top-5 right-5 z-50 flex flex-col gap-2"></div>
 
     <!-- Filter & Search Bar -->
-    <div class="w-full rounded-2xl border border-slate-100 bg-white p-3 shadow-sm sm:p-4">
+    <div class="w-full rounded-xl border border-[#EAEAE7] bg-[#FFFFFF] p-4">
+        <div class="mb-3 flex items-center gap-2 text-xs font-semibold text-[#171717]">
+            <i data-lucide="sliders-horizontal" class="h-3.5 w-3.5 text-[#737373]"></i>
+            <span>Bộ lọc Nhân viên</span>
+        </div>
+
         <form id="staff-filter-form"
               onsubmit="event.preventDefault(); window.submitStaffFilter();"
-              class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-12">
 
-            <div class="relative min-w-0 sm:col-span-2">
-                <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
-                    <i data-lucide="search" class="h-4 w-4"></i>
+            <div class="relative min-w-0 sm:col-span-2 lg:col-span-4">
+                <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-[#737373]">
+                    <i data-lucide="search" class="h-3.5 w-3.5"></i>
                 </span>
 
                 <input type="text"
@@ -51,14 +57,14 @@
                        name="search"
                        value="{{ request('search') }}"
                        placeholder="Tìm theo tên, email, sđt..."
-                       class="w-full min-w-0 rounded-xl border border-slate-200 py-2.5 pl-9 pr-4 text-xs transition focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-500/20">
+                       class="w-full min-w-0 rounded-lg border border-[#EAEAE7] bg-[#FAFAF8] py-2 pr-3.5 pl-9 text-xs text-[#171717] placeholder:text-[#737373] transition focus:border-[#D97745] focus:bg-[#FFFFFF] focus:outline-none">
             </div>
 
-            <div class="min-w-0">
+            <div class="min-w-0 lg:col-span-3">
                 <select id="filter-role"
                         name="role"
-                        class="w-full min-w-0 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs transition focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-500/20">
-                    <option value="">-- Tất cả vai trò --</option>
+                        class="w-full min-w-0 rounded-lg border border-[#EAEAE7] bg-[#FFFFFF] px-3 py-2 text-xs text-[#171717] transition focus:border-[#D97745] focus:outline-none">
+                    <option value="">Tất cả vai trò</option>
                     <option value="Super Admin" {{ request('role') == 'Super Admin' ? 'selected' : '' }}>
                         Super Admin
                     </option>
@@ -71,11 +77,11 @@
                 </select>
             </div>
 
-            <div class="flex min-w-0 gap-2">
+            <div class="min-w-0 lg:col-span-3">
                 <select id="filter-status"
                         name="status"
-                        class="min-w-0 flex-1 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs transition focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-500/20">
-                    <option value="">-- Tất cả trạng thái --</option>
+                        class="w-full min-w-0 rounded-lg border border-[#EAEAE7] bg-[#FFFFFF] px-3 py-2 text-xs text-[#171717] transition focus:border-[#D97745] focus:outline-none">
+                    <option value="">Tất cả trạng thái</option>
                     <option value="active" {{ request('status') == 'active' ? 'selected' : '' }}>
                         Hoạt động
                     </option>
@@ -83,64 +89,66 @@
                         Đã khóa
                     </option>
                 </select>
+            </div>
 
+            <div class="flex min-w-0 items-center gap-2 lg:col-span-2">
                 <button type="submit"
-                        class="shrink-0 rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-bold text-white transition hover:bg-slate-800 flex items-center gap-1.5">
-                    <i data-lucide="filter" class="w-3.5 h-3.5"></i>
-                    <span>Lọc</span>
+                        class="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-[#171717] px-3.5 py-2 text-xs font-semibold text-[#FFFFFF] transition hover:bg-neutral-800">
+                    <i data-lucide="filter" class="h-3.5 w-3.5"></i>
+                    <span>Lọc dữ liệu</span>
                 </button>
                 <button type="button"
                         onclick="window.resetStaffFilter();"
-                        class="px-3 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl text-xs font-semibold transition shrink-0"
+                        class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#EAEAE7] bg-[#FFFFFF] text-[#737373] transition hover:bg-[#FAFAF8] hover:text-[#171717]"
                         title="Đặt lại bộ lọc">
-                    <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                    <i data-lucide="rotate-ccw" class="h-3.5 w-3.5"></i>
                 </button>
             </div>
         </form>
     </div>
 
     <!-- Loading Skeleton -->
-    <div id="loading-state" class="w-full py-12 flex flex-col items-center justify-center text-slate-400">
-        <div class="w-8 h-8 border-3 border-indigo-600 border-t-transparent rounded-full animate-spin"></div>
-        <span class="mt-3 text-xs font-semibold">Đang tải danh sách nhân sự...</span>
+    <div id="loading-state" class="flex w-full flex-col items-center justify-center rounded-xl border border-[#EAEAE7] bg-[#FFFFFF] py-12 text-[#737373]">
+        <div class="h-7 w-7 animate-spin rounded-full border-2 border-[#D97745] border-t-transparent"></div>
+        <span class="mt-3 text-xs font-medium">Đang tải danh sách nhân sự...</span>
     </div>
 
     <!-- Data Container -->
-    <div id="staff-data-container" class="space-y-4 hidden">
+    <div id="staff-data-container" class="hidden space-y-4">
         <!-- MOBILE: USER CARDS -->
         <div id="mobile-staff-list" class="space-y-3 md:hidden"></div>
 
-        <!-- DESKTOP/TABLET: DATA TABLE -->
-        <div id="desktop-staff-table-container" class="hidden overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm md:block">
+        <!-- DESKTOP/TABLET: DATA TABLE + FOOTER PAGINATION -->
+        <div id="desktop-staff-table-container" class="hidden overflow-hidden rounded-xl border border-[#EAEAE7] bg-[#FFFFFF] md:block">
             <div class="w-full overflow-x-auto">
                 <table class="w-full min-w-[900px] border-collapse text-left">
                     <thead>
-                        <tr class="border-b border-slate-100 bg-slate-50/80 text-xs font-bold uppercase tracking-wider text-slate-500">
-                            <th class="p-4">Nhân viên</th>
-                            <th class="p-4">Số điện thoại</th>
-                            <th class="p-4">Vai trò</th>
-                            <th class="p-4">Trạng thái</th>
-                            <th class="p-4">Ngày tạo</th>
-                            <th class="p-4 text-right">Hành động</th>
+                        <tr class="border-b border-[#EAEAE7] bg-[#FAFAF8] text-[11px] font-bold uppercase tracking-wider text-[#737373]">
+                            <th class="px-5 py-3.5">Nhân viên</th>
+                            <th class="px-5 py-3.5">Số điện thoại</th>
+                            <th class="px-5 py-3.5">Vai trò</th>
+                            <th class="px-5 py-3.5">Trạng thái</th>
+                            <th class="px-5 py-3.5">Ngày tạo</th>
+                            <th class="px-5 py-3.5 text-right">Hành động</th>
                         </tr>
                     </thead>
-                    <tbody id="desktop-staff-tbody" class="divide-y divide-slate-100 text-xs text-slate-600"></tbody>
+                    <tbody id="desktop-staff-tbody" class="divide-y divide-[#EAEAE7] text-xs text-[#171717]"></tbody>
                 </table>
             </div>
+
+            <!-- Pagination Container (Footer inside Table Card) -->
+            <div id="pagination-container" class="hidden flex-col items-center justify-between gap-3 border-t border-[#EAEAE7] bg-[#FFFFFF] px-5 py-3.5 text-xs sm:flex-row"></div>
         </div>
     </div>
 
     <!-- Empty State -->
-    <div id="empty-state" class="hidden rounded-2xl border border-slate-100 bg-white p-12 text-center shadow-sm">
-        <div class="w-12 h-12 mx-auto rounded-full bg-slate-100 flex items-center justify-center text-slate-400 mb-3">
-            <i data-lucide="users" class="w-6 h-6"></i>
+    <div id="empty-state" class="hidden rounded-xl border border-[#EAEAE7] bg-[#FFFFFF] p-12 text-center">
+        <div class="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-full bg-[#FAFAF8] text-[#737373]">
+            <i data-lucide="users" class="h-5 w-5"></i>
         </div>
-        <h4 class="text-sm font-bold text-slate-700">Không tìm thấy tài khoản nhân viên nào</h4>
-        <p class="text-xs text-slate-400 mt-1">Thử thay đổi điều kiện tìm kiếm hoặc bộ lọc.</p>
+        <h4 class="text-sm font-semibold text-[#171717]">Không tìm thấy tài khoản nhân viên nào</h4>
+        <p class="mt-1 text-xs text-[#737373]">Thử thay đổi điều kiện tìm kiếm hoặc bộ lọc.</p>
     </div>
-
-    <!-- Pagination Container -->
-    <div id="pagination-container" class="hidden rounded-2xl border border-slate-100 bg-white p-3 shadow-sm sm:p-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs"></div>
 
 </div>
 
@@ -158,11 +166,12 @@
         const container = document.getElementById('toast-container');
         if (!container) return;
         const toast = document.createElement('div');
-        toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg border text-xs font-semibold transition-all duration-300 transform translate-y-2 opacity-0 ${
-            type === 'success' ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-rose-50 border-rose-200 text-rose-800'
+        toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-lg border text-xs font-medium transition-all duration-300 transform translate-y-2 opacity-0 ${
+            type === 'success' ? 'bg-[#FFFFFF] border-[#EAEAE7] text-[#171717]' : 'bg-[#FFF7F3] border-[#F1D2C3] text-[#A64F2B]'
         }`;
         const iconName = type === 'success' ? 'check-circle' : 'alert-circle';
-        toast.innerHTML = `<i data-lucide="${iconName}" class="w-4 h-4 shrink-0"></i><span>${escapeHtml(message)}</span>`;
+        const iconColor = type === 'success' ? 'text-emerald-600' : 'text-[#D97745]';
+        toast.innerHTML = `<i data-lucide="${iconName}" class="w-4 h-4 shrink-0 ${iconColor}"></i><span>${escapeHtml(message)}</span>`;
         container.appendChild(toast);
         if (window.lucide) lucide.createIcons();
 
@@ -214,20 +223,17 @@
 
     function renderRoleBadge(role) {
         if (role === 'Super Admin') {
-            return `<span class="inline-flex items-center gap-1 rounded-full border border-rose-200 bg-rose-50 px-2.5 py-1 text-[11px] font-bold text-rose-700">
-                <i data-lucide="shield-alert" class="h-3 w-3 shrink-0"></i>
-                <span class="truncate">Super Admin</span>
+            return `<span class="inline-flex items-center gap-1 rounded-md border border-[#EAEAE7] bg-[#FAFAF8] px-2.5 py-1 text-[11px] font-semibold text-[#D97745]">
+                Super Admin
             </span>`;
         }
         if (role === 'Admin') {
-            return `<span class="inline-flex items-center gap-1 rounded-full border border-purple-200 bg-purple-50 px-2.5 py-1 text-[11px] font-bold text-purple-700">
-                <i data-lucide="shield-check" class="h-3 w-3 shrink-0"></i>
-                <span class="truncate">Admin</span>
+            return `<span class="inline-flex items-center gap-1 rounded-md border border-[#EAEAE7] bg-[#FAFAF8] px-2.5 py-1 text-[11px] font-semibold text-[#171717]">
+                Admin
             </span>`;
         }
-        return `<span class="inline-flex items-center gap-1 rounded-full border border-sky-200 bg-sky-50 px-2.5 py-1 text-[11px] font-bold text-sky-700">
-            <i data-lucide="user-check" class="h-3 w-3 shrink-0"></i>
-            <span class="truncate">Nhân viên</span>
+        return `<span class="inline-flex items-center gap-1 rounded-md border border-[#EAEAE7] bg-[#FAFAF8] px-2.5 py-1 text-[11px] font-semibold text-[#737373]">
+            Nhân viên
         </span>`;
     }
 
@@ -237,8 +243,8 @@
                 `<option value="${escapeHtml(r)}" ${user.role === r ? 'selected' : ''}>${escapeHtml(r)}</option>`
             ).join('');
             const cls = isMobile
-                ? 'w-full min-w-0 rounded-lg border border-slate-200 bg-slate-50 px-2 py-1.5 text-[11px] font-semibold focus:outline-none focus:ring-1 focus:ring-indigo-500'
-                : 'rounded-lg border border-slate-200 bg-slate-50 px-2 py-1.5 text-[11px] font-semibold focus:outline-none focus:ring-1 focus:ring-indigo-500';
+                ? 'w-full min-w-0 rounded-lg border border-[#EAEAE7] bg-[#FAFAF8] px-2.5 py-1.5 text-[11px] font-semibold text-[#171717] focus:border-[#D97745] focus:outline-none'
+                : 'rounded-lg border border-[#EAEAE7] bg-[#FAFAF8] px-2.5 py-1.5 text-[11px] font-semibold text-[#171717] focus:border-[#D97745] focus:outline-none';
             return `<select onchange="window.updateStaffRole(${user.id}, this.value, this)" data-prev="${escapeHtml(user.role)}" class="${cls}">${options}</select>`;
         }
         return renderRoleBadge(user.role);
@@ -287,7 +293,10 @@
         if (loadingState) loadingState.classList.remove('hidden');
         if (dataContainer) dataContainer.classList.add('hidden');
         if (emptyState) emptyState.classList.add('hidden');
-        if (paginationContainer) paginationContainer.classList.add('hidden');
+        if (paginationContainer) {
+            paginationContainer.classList.add('hidden');
+            paginationContainer.classList.remove('flex');
+        }
 
         const params = new URLSearchParams({ page, per_page: 10 });
         const search = document.getElementById('filter-search').value.trim();
@@ -309,7 +318,10 @@
                 renderMobileList(json.data);
                 renderPagination(json.meta);
                 if (dataContainer) dataContainer.classList.remove('hidden');
-                if (paginationContainer) paginationContainer.classList.remove('hidden');
+                if (paginationContainer) {
+                    paginationContainer.classList.remove('hidden');
+                    paginationContainer.classList.add('flex');
+                }
             } else {
                 if (emptyState) emptyState.classList.remove('hidden');
             }
@@ -330,51 +342,51 @@
             const perms = getPermissions(u);
             const initial = escapeHtml((u.fullname || u.email || 'S').substr(0, 1));
             const avatarHtml = u.avatar_url
-                ? `<img src="${u.avatar_url}" alt="${escapeHtml(u.fullname)}" class="h-10 w-10 shrink-0 rounded-full border border-slate-200 object-cover">`
-                : `<div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-sm font-black uppercase text-indigo-600">${initial}</div>`;
+                ? `<img src="${u.avatar_url}" alt="${escapeHtml(u.fullname)}" class="h-9 w-9 shrink-0 rounded-full border border-[#EAEAE7] object-cover">`
+                : `<div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#EAEAE7] bg-[#FAFAF8] text-xs font-bold uppercase text-[#171717]">${initial}</div>`;
 
             const statusBadge = u.status === 'active'
-                ? `<span class="inline-flex items-center gap-1 rounded-full border border-emerald-100 bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-700"><span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>Hoạt động</span>`
-                : `<span class="inline-flex items-center gap-1 rounded-full border border-rose-100 bg-rose-50 px-2.5 py-1 text-[11px] font-bold text-rose-700" title="${escapeHtml(u.reason_lock || '')}"><span class="h-1.5 w-1.5 rounded-full bg-rose-500"></span>Đã khóa</span>`;
+                ? `<span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700"><span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>Hoạt động</span>`
+                : `<span class="inline-flex items-center gap-1.5 rounded-full bg-[#FAFAF8] border border-[#EAEAE7] px-2.5 py-1 text-[11px] font-semibold text-[#737373]" title="${escapeHtml(u.reason_lock || '')}"><span class="h-1.5 w-1.5 rounded-full bg-[#737373]"></span>Đã khóa</span>`;
 
             const toggleBtn = perms.canToggleUser ? `
                 <button type="button" onclick="window.toggleStaffStatus(${u.id}, '${u.status}')"
-                    class="rounded-lg p-1.5 text-slate-500 transition ${u.status === 'active' ? 'hover:bg-rose-50 hover:text-rose-600' : 'hover:bg-emerald-50 hover:text-emerald-600'}"
+                    class="rounded-md p-1.5 text-[#737373] transition hover:bg-[#FAFAF8] hover:text-[#171717]"
                     title="${u.status === 'active' ? 'Khóa tài khoản' : 'Mở khóa tài khoản'}">
                     <i data-lucide="${u.status === 'active' ? 'lock' : 'unlock'}" class="h-4 w-4"></i>
                 </button>` : '';
 
             const editBtn = perms.canEditUser ? `
-                <a href="{{ url('admin/staffs') }}/${u.id}/edit" class="rounded-lg p-1.5 text-slate-500 transition hover:bg-amber-50 hover:text-amber-600" title="Chỉnh sửa">
-                    <i data-lucide="edit-3" class="h-4 w-4"></i>
+                <a href="{{ url('admin/staffs') }}/${u.id}/edit" class="rounded-md p-1.5 text-[#737373] transition hover:bg-[#FAFAF8] hover:text-[#171717]" title="Chỉnh sửa">
+                    <i data-lucide="pencil" class="h-4 w-4"></i>
                 </a>` : '';
 
             const deleteBtn = perms.canDeleteUser ? `
-                <button type="button" onclick="window.deleteStaff(${u.id})" class="rounded-lg p-1.5 text-slate-500 transition hover:bg-rose-50 hover:text-rose-600" title="Xóa mềm (vào thùng rác)">
+                <button type="button" onclick="window.deleteStaff(${u.id})" class="rounded-md p-1.5 text-[#737373] transition hover:bg-[#FAFAF8] hover:text-[#D97745]" title="Xóa mềm (vào thùng rác)">
                     <i data-lucide="trash-2" class="h-4 w-4"></i>
                 </button>` : '';
 
             return `
-                <tr class="transition hover:bg-slate-50/50">
-                    <td class="p-4">
+                <tr class="transition hover:bg-[#FAFAF8]">
+                    <td class="px-5 py-3.5">
                         <div class="flex items-center gap-3">
                             ${avatarHtml}
                             <div class="min-w-0">
                                 <div class="flex items-center gap-1.5">
-                                    <span class="truncate font-bold text-slate-900">${escapeHtml(u.fullname || 'Chưa cập nhật')}</span>
-                                    ${perms.isCurrentUser ? '<span class="rounded bg-indigo-50 px-1.5 py-0.5 text-[10px] font-bold text-indigo-600">Bạn</span>' : ''}
+                                    <span class="truncate font-semibold text-[#171717]">${escapeHtml(u.fullname || 'Chưa cập nhật')}</span>
+                                    ${perms.isCurrentUser ? '<span class="rounded bg-[#FFF7F3] px-1.5 py-0.5 text-[10px] font-semibold text-[#D97745]">Bạn</span>' : ''}
                                 </div>
-                                <p class="truncate text-[11px] text-slate-400">${escapeHtml(u.email)}</p>
+                                <p class="truncate text-[11px] text-[#737373]">${escapeHtml(u.email)}</p>
                             </div>
                         </div>
                     </td>
-                    <td class="whitespace-nowrap p-4 font-medium text-slate-700">${escapeHtml(u.phone_number || 'N/A')}</td>
-                    <td class="whitespace-nowrap p-4">${renderRoleControl(u, perms, false)}</td>
-                    <td class="whitespace-nowrap p-4">${statusBadge}</td>
-                    <td class="whitespace-nowrap p-4 text-[11px] text-slate-400">${escapeHtml(u.created_at_fmt || 'N/A')}</td>
-                    <td class="p-4 text-right">
-                        <div class="flex items-center justify-end gap-1.5">
-                            <a href="{{ url('admin/staffs') }}/${u.id}" class="rounded-lg p-1.5 text-slate-500 transition hover:bg-indigo-50 hover:text-indigo-600" title="Xem chi tiết">
+                    <td class="whitespace-nowrap px-5 py-3.5 font-medium text-[#171717]">${escapeHtml(u.phone_number || 'N/A')}</td>
+                    <td class="whitespace-nowrap px-5 py-3.5">${renderRoleControl(u, perms, false)}</td>
+                    <td class="whitespace-nowrap px-5 py-3.5">${statusBadge}</td>
+                    <td class="whitespace-nowrap px-5 py-3.5 text-[11px] text-[#737373]">${escapeHtml(u.created_at_fmt || 'N/A')}</td>
+                    <td class="px-5 py-3.5 text-right">
+                        <div class="flex items-center justify-end gap-1">
+                            <a href="{{ url('admin/staffs') }}/${u.id}" class="rounded-md p-1.5 text-[#737373] transition hover:bg-[#FAFAF8] hover:text-[#171717]" title="Xem chi tiết">
                                 <i data-lucide="eye" class="h-4 w-4"></i>
                             </a>
                             ${editBtn}
@@ -394,52 +406,52 @@
             const perms = getPermissions(u);
             const initial = escapeHtml((u.fullname || u.email || 'S').substr(0, 1));
             const avatarHtml = u.avatar_url
-                ? `<img src="${u.avatar_url}" alt="${escapeHtml(u.fullname)}" class="h-11 w-11 shrink-0 rounded-full border border-slate-200 object-cover">`
-                : `<div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-sm font-black uppercase text-indigo-600">${initial}</div>`;
+                ? `<img src="${u.avatar_url}" alt="${escapeHtml(u.fullname)}" class="h-10 w-10 shrink-0 rounded-full border border-[#EAEAE7] object-cover">`
+                : `<div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#EAEAE7] bg-[#FAFAF8] text-xs font-bold uppercase text-[#171717]">${initial}</div>`;
 
             const statusBadge = u.status === 'active'
-                ? `<span class="inline-flex items-center gap-1 rounded-full border border-emerald-100 bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-700"><span class="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500"></span>Hoạt động</span>`
-                : `<span class="inline-flex max-w-full items-center gap-1 rounded-full border border-rose-100 bg-rose-50 px-2.5 py-1 text-[11px] font-bold text-rose-700" title="${escapeHtml(u.reason_lock || '')}"><span class="h-1.5 w-1.5 shrink-0 rounded-full bg-rose-500"></span>Đã khóa</span>`;
+                ? `<span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700"><span class="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500"></span>Hoạt động</span>`
+                : `<span class="inline-flex max-w-full items-center gap-1.5 rounded-full border border-[#EAEAE7] bg-[#FAFAF8] px-2.5 py-0.5 text-[11px] font-semibold text-[#737373]" title="${escapeHtml(u.reason_lock || '')}"><span class="h-1.5 w-1.5 shrink-0 rounded-full bg-[#737373]"></span>Đã khóa</span>`;
 
             return `
-                <div class="w-full overflow-hidden rounded-2xl border border-slate-100 bg-white p-4 shadow-sm">
+                <div class="w-full overflow-hidden rounded-xl border border-[#EAEAE7] bg-[#FFFFFF] p-4">
                     <div class="flex min-w-0 items-start gap-3">
                         ${avatarHtml}
                         <div class="min-w-0 flex-1">
                             <div class="flex items-center gap-1.5">
-                                <h4 class="truncate text-sm font-bold text-slate-900">${escapeHtml(u.fullname || 'Chưa cập nhật')}</h4>
-                                ${perms.isCurrentUser ? '<span class="rounded bg-indigo-50 px-1.5 py-0.5 text-[10px] font-bold text-indigo-600">Bạn</span>' : ''}
+                                <h4 class="truncate text-sm font-semibold text-[#171717]">${escapeHtml(u.fullname || 'Chưa cập nhật')}</h4>
+                                ${perms.isCurrentUser ? '<span class="rounded bg-[#FFF7F3] px-1.5 py-0.5 text-[10px] font-semibold text-[#D97745]">Bạn</span>' : ''}
                             </div>
-                            <p class="mt-0.5 break-all text-[11px] leading-4 text-slate-400">${escapeHtml(u.email)}</p>
+                            <p class="mt-0.5 break-all text-[11px] leading-4 text-[#737373]">${escapeHtml(u.email)}</p>
                         </div>
                     </div>
 
-                    <div class="mt-4 grid grid-cols-2 gap-3 border-t border-slate-100 pt-4">
+                    <div class="mt-3.5 grid grid-cols-2 gap-3 border-t border-[#EAEAE7] pt-3.5">
                         <div class="min-w-0">
-                            <p class="text-[10px] font-bold uppercase tracking-wide text-slate-400">Số điện thoại</p>
-                            <p class="mt-1 truncate text-xs font-semibold text-slate-700">${escapeHtml(u.phone_number || 'N/A')}</p>
+                            <p class="text-[10px] font-semibold uppercase tracking-wide text-[#737373]">Số điện thoại</p>
+                            <p class="mt-1 truncate text-xs font-medium text-[#171717]">${escapeHtml(u.phone_number || 'N/A')}</p>
                         </div>
                         <div class="min-w-0">
-                            <p class="text-[10px] font-bold uppercase tracking-wide text-slate-400">Ngày tạo</p>
-                            <p class="mt-1 truncate text-xs font-semibold text-slate-700">${escapeHtml(u.created_at_fmt || 'N/A')}</p>
+                            <p class="text-[10px] font-semibold uppercase tracking-wide text-[#737373]">Ngày tạo</p>
+                            <p class="mt-1 truncate text-xs font-medium text-[#171717]">${escapeHtml(u.created_at_fmt || 'N/A')}</p>
                         </div>
                         <div class="min-w-0">
-                            <p class="text-[10px] font-bold uppercase tracking-wide text-slate-400">Vai trò</p>
+                            <p class="text-[10px] font-semibold uppercase tracking-wide text-[#737373]">Vai trò</p>
                             <div class="mt-1">${renderRoleControl(u, perms, true)}</div>
                         </div>
                         <div class="min-w-0">
-                            <p class="text-[10px] font-bold uppercase tracking-wide text-slate-400">Trạng thái</p>
+                            <p class="text-[10px] font-semibold uppercase tracking-wide text-[#737373]">Trạng thái</p>
                             <div class="mt-1">${statusBadge}</div>
                         </div>
                     </div>
 
-                    <div class="mt-4 flex items-center justify-end gap-2 border-t border-slate-100 pt-3">
-                        <a href="{{ url('admin/staffs') }}/${u.id}" class="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-slate-50 text-slate-500 transition hover:bg-indigo-50 hover:text-indigo-600" title="Xem chi tiết">
+                    <div class="mt-3.5 flex items-center justify-end gap-1.5 border-t border-[#EAEAE7] pt-3">
+                        <a href="{{ url('admin/staffs') }}/${u.id}" class="inline-flex h-8 w-8 items-center justify-center rounded-md border border-[#EAEAE7] bg-[#FFFFFF] text-[#737373] transition hover:text-[#171717]" title="Xem chi tiết">
                             <i data-lucide="eye" class="h-4 w-4"></i>
                         </a>
-                        ${perms.canEditUser ? `<a href="{{ url('admin/staffs') }}/${u.id}/edit" class="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-slate-50 text-slate-500 transition hover:bg-amber-50 hover:text-amber-600" title="Chỉnh sửa"><i data-lucide="edit-3" class="h-4 w-4"></i></a>` : ''}
-                        ${perms.canToggleUser ? `<button type="button" onclick="window.toggleStaffStatus(${u.id}, '${u.status}')" class="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-slate-50 text-slate-500 transition ${u.status === 'active' ? 'hover:bg-rose-50 hover:text-rose-600' : 'hover:bg-emerald-50 hover:text-emerald-600'}" title="${u.status === 'active' ? 'Khóa tài khoản' : 'Mở khóa tài khoản'}"><i data-lucide="${u.status === 'active' ? 'lock' : 'unlock'}" class="h-4 w-4"></i></button>` : ''}
-                        ${perms.canDeleteUser ? `<button type="button" onclick="window.deleteStaff(${u.id})" class="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-slate-50 text-slate-500 transition hover:bg-rose-50 hover:text-rose-600" title="Xóa mềm (vào thùng rác)"><i data-lucide="trash-2" class="h-4 w-4"></i></button>` : ''}
+                        ${perms.canEditUser ? `<a href="{{ url('admin/staffs') }}/${u.id}/edit" class="inline-flex h-8 w-8 items-center justify-center rounded-md border border-[#EAEAE7] bg-[#FFFFFF] text-[#737373] transition hover:text-[#171717]" title="Chỉnh sửa"><i data-lucide="pencil" class="h-4 w-4"></i></a>` : ''}
+                        ${perms.canToggleUser ? `<button type="button" onclick="window.toggleStaffStatus(${u.id}, '${u.status}')" class="inline-flex h-8 w-8 items-center justify-center rounded-md border border-[#EAEAE7] bg-[#FFFFFF] text-[#737373] transition hover:text-[#171717]" title="${u.status === 'active' ? 'Khóa tài khoản' : 'Mở khóa tài khoản'}"><i data-lucide="${u.status === 'active' ? 'lock' : 'unlock'}" class="h-4 w-4"></i></button>` : ''}
+                        ${perms.canDeleteUser ? `<button type="button" onclick="window.deleteStaff(${u.id})" class="inline-flex h-8 w-8 items-center justify-center rounded-md border border-[#EAEAE7] bg-[#FFFFFF] text-[#737373] transition hover:text-[#D97745]" title="Xóa mềm (vào thùng rác)"><i data-lucide="trash-2" class="h-4 w-4"></i></button>` : ''}
                     </div>
                 </div>`;
         }).join('');
@@ -449,20 +461,20 @@
         const container = document.getElementById('pagination-container');
         if (!container || !meta) return;
         if (meta.last_page <= 1) {
-            container.innerHTML = `<div class="text-slate-500">Hiển thị <span class="font-bold text-slate-800">${meta.from || 0}-${meta.to || 0}</span> trên tổng số <span class="font-bold text-slate-800">${meta.total || 0}</span> nhân sự</div>`;
+            container.innerHTML = `<div class="text-[#737373]">Hiển thị <span class="font-semibold text-[#171717]">${meta.from || 0}-${meta.to || 0}</span> trong tổng số <span class="font-semibold text-[#171717]">${meta.total || 0}</span> nhân sự</div>`;
             return;
         }
 
         let buttons = '';
         for (let i = 1; i <= meta.last_page; i++) {
             const active = i === meta.current_page
-                ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-200'
-                : 'bg-slate-50 text-slate-600 hover:bg-slate-100';
-            buttons += `<button type="button" onclick="window.goToStaffPage(${i})" class="w-8 h-8 rounded-lg font-bold transition ${active}">${i}</button>`;
+                ? 'bg-[#171717] text-[#FFFFFF]'
+                : 'border border-[#EAEAE7] bg-[#FFFFFF] text-[#171717] hover:bg-[#FAFAF8]';
+            buttons += `<button type="button" onclick="window.goToStaffPage(${i})" class="h-7 w-7 rounded-md text-xs font-semibold transition ${active}">${i}</button>`;
         }
 
         container.innerHTML = `
-            <div class="text-slate-500">Hiển thị <span class="font-bold text-slate-800">${meta.from || 0}-${meta.to || 0}</span> trên tổng số <span class="font-bold text-slate-800">${meta.total || 0}</span> nhân sự</div>
+            <div class="text-[#737373]">Hiển thị <span class="font-semibold text-[#171717]">${meta.from || 0}-${meta.to || 0}</span> trong tổng số <span class="font-semibold text-[#171717]">${meta.total || 0}</span> nhân sự</div>
             <div class="flex items-center gap-1">${buttons}</div>
         `;
     }
@@ -562,7 +574,7 @@
                     image: u.avatar_url,
                     icon: 'shield-check',
                     badge: u.role_label || u.role,
-                    badgeClass: u.role === 'Super Admin' ? 'bg-rose-50 text-rose-700' : (u.role === 'Admin' ? 'bg-purple-50 text-purple-700' : 'bg-sky-50 text-sky-700'),
+                    badgeClass: u.role === 'Super Admin' ? 'bg-[#FFF7F3] text-[#D97745]' : 'bg-[#FAFAF8] text-[#171717]',
                     fillValue: u.fullname || u.email
                 }),
                 onSelect: () => window.submitStaffFilter()

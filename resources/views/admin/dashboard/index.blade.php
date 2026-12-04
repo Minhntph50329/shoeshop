@@ -16,10 +16,10 @@
 <div class="space-y-4 sm:space-y-5">
 
     {{-- BỘ LỌC THỜI GIAN (TIME FILTER TOOLBAR) --}}
-    <div class="w-full rounded-2xl border border-slate-100 bg-white p-3 sm:p-4 shadow-sm">
+    <div class="w-full rounded-lg border border-[#EAEAE7] bg-white p-3 sm:p-4 shadow-none">
         <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
             <div class="flex items-center gap-2">
-                <div class="w-8 h-8 rounded-lg bg-indigo-50 flex items-center justify-center text-indigo-600 shrink-0">
+                <div class="w-8 h-8 rounded-lg bg-orange-50 flex items-center justify-center text-orange-700 shrink-0">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
                 </div>
                 <div class="min-w-0">
@@ -33,26 +33,26 @@
                 <!-- Quick Period Buttons (Scrollable on mobile) -->
                 <div class="w-full sm:w-auto overflow-x-auto pb-0.5 sm:pb-0 no-scrollbar">
                     <div class="inline-flex rounded-xl bg-slate-100 p-1 text-[11px] font-semibold text-slate-600 whitespace-nowrap min-w-max">
-                        <button type="button" onclick="changePeriod('today')" data-period="today" class="period-btn px-2.5 py-1.5 rounded-lg transition hover:text-indigo-600 whitespace-nowrap">Hôm nay</button>
-                        <button type="button" onclick="changePeriod('7_days')" data-period="7_days" class="period-btn px-2.5 py-1.5 rounded-lg transition hover:text-indigo-600 whitespace-nowrap">7 ngày</button>
-                        <button type="button" onclick="changePeriod('this_month')" data-period="this_month" class="period-btn px-2.5 py-1.5 rounded-lg transition bg-white text-indigo-600 font-bold shadow-xs whitespace-nowrap">Tháng này</button>
-                        <button type="button" onclick="changePeriod('last_month')" data-period="last_month" class="period-btn px-2.5 py-1.5 rounded-lg transition hover:text-indigo-600 whitespace-nowrap">Tháng trước</button>
-                        <button type="button" onclick="changePeriod('this_year')" data-period="this_year" class="period-btn px-2.5 py-1.5 rounded-lg transition hover:text-indigo-600 whitespace-nowrap">Năm nay</button>
+                        <button type="button" onclick="changePeriod('today')" data-period="today" class="period-btn px-2.5 py-1.5 rounded-lg transition hover:text-orange-700 whitespace-nowrap">Hôm nay</button>
+                        <button type="button" onclick="changePeriod('7_days')" data-period="7_days" class="period-btn px-2.5 py-1.5 rounded-lg transition hover:text-orange-700 whitespace-nowrap">7 ngày</button>
+                        <button type="button" onclick="changePeriod('this_month')" data-period="this_month" class="period-btn px-2.5 py-1.5 rounded-lg transition bg-white text-orange-700 font-bold shadow-xs whitespace-nowrap">Tháng này</button>
+                        <button type="button" onclick="changePeriod('last_month')" data-period="last_month" class="period-btn px-2.5 py-1.5 rounded-lg transition hover:text-orange-700 whitespace-nowrap">Tháng trước</button>
+                        <button type="button" onclick="changePeriod('this_year')" data-period="this_year" class="period-btn px-2.5 py-1.5 rounded-lg transition hover:text-orange-700 whitespace-nowrap">Năm nay</button>
                     </div>
                 </div>
 
                 <!-- Custom Date Inputs & Action Buttons -->
                 <div class="flex items-center gap-1.5 w-full sm:w-auto">
                     <div class="flex items-center gap-1 flex-1 min-w-0">
-                        <input type="date" id="custom-start-date" class="w-full min-w-0 py-1.5 px-2 border border-slate-200 rounded-lg text-xs text-slate-700 focus:outline-none focus:ring-1 focus:ring-indigo-500 bg-white">
+                        <input type="date" id="custom-start-date" class="w-full min-w-0 py-1.5 px-2 border border-slate-200 rounded-lg text-xs text-slate-700 focus:outline-none focus:ring-1 focus:ring-orange-500 bg-white">
                         <span class="text-xs text-slate-400 shrink-0 font-medium">-</span>
-                        <input type="date" id="custom-end-date" class="w-full min-w-0 py-1.5 px-2 border border-slate-200 rounded-lg text-xs text-slate-700 focus:outline-none focus:ring-1 focus:ring-indigo-500 bg-white">
+                        <input type="date" id="custom-end-date" class="w-full min-w-0 py-1.5 px-2 border border-slate-200 rounded-lg text-xs text-slate-700 focus:outline-none focus:ring-1 focus:ring-orange-500 bg-white">
                     </div>
-                    <button type="button" onclick="applyCustomDate()" class="py-1.5 px-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-bold transition whitespace-nowrap shrink-0 shadow-xs">
+                    <button type="button" onclick="applyCustomDate()" class="py-1.5 px-3 bg-orange-700 hover:bg-orange-800 text-white rounded-lg text-xs font-bold transition whitespace-nowrap shrink-0 shadow-xs">
                         Áp dụng
                     </button>
                     <!-- Refresh Button -->
-                    <button type="button" onclick="refreshDashboard()" title="Tải lại dữ liệu" class="p-1.5 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition shrink-0">
+                    <button type="button" onclick="refreshDashboard()" title="Tải lại dữ liệu" class="p-1.5 text-slate-400 hover:text-orange-700 hover:bg-orange-50 rounded-lg transition shrink-0">
                         <svg id="refresh-icon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
                     </button>
                 </div>
@@ -64,7 +64,7 @@
     <div id="notifications-bar" class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
         {{-- Đơn chờ xác nhận --}}
         <a id="notif-pending-orders" href="{{ route('admin.orders.index') }}"
-           class="hidden flex items-center gap-2.5 sm:gap-3 p-3 sm:p-3.5 bg-amber-50 border border-amber-200 rounded-xl hover:shadow-md transition group">
+           class="hidden flex items-center gap-2.5 sm:gap-3 p-3 sm:p-3.5 bg-amber-50 border border-amber-200 rounded-xl hover:shadow-sm transition group">
             <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-amber-100 flex items-center justify-center shrink-0">
                 <i data-lucide="clock" class="w-4 h-4 text-amber-600"></i>
             </div>
@@ -76,7 +76,7 @@
 
         {{-- Yêu cầu trả hàng --}}
         <a id="notif-pending-refunds" href="{{ route('admin.refunds.index') }}"
-           class="hidden flex items-center gap-2.5 sm:gap-3 p-3 sm:p-3.5 bg-purple-50 border border-purple-200 rounded-xl hover:shadow-md transition group">
+           class="hidden flex items-center gap-2.5 sm:gap-3 p-3 sm:p-3.5 bg-purple-50 border border-purple-200 rounded-xl hover:shadow-sm transition group">
             <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-purple-100 flex items-center justify-center shrink-0">
                 <i data-lucide="refresh-cw" class="w-4 h-4 text-purple-600"></i>
             </div>
@@ -88,7 +88,7 @@
 
         {{-- Đánh giá mới --}}
         <a id="notif-new-reviews" href="{{ route('admin.reviews.index') }}"
-           class="hidden flex items-center gap-2.5 sm:gap-3 p-3 sm:p-3.5 bg-sky-50 border border-sky-200 rounded-xl hover:shadow-md transition group">
+           class="hidden flex items-center gap-2.5 sm:gap-3 p-3 sm:p-3.5 bg-sky-50 border border-sky-200 rounded-xl hover:shadow-sm transition group">
             <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-sky-100 flex items-center justify-center shrink-0">
                 <i data-lucide="star" class="w-4 h-4 text-sky-600"></i>
             </div>
@@ -100,7 +100,7 @@
 
         {{-- Liên hệ chờ phản hồi --}}
         <a id="notif-pending-contacts" href="{{ route('admin.contacts.index') }}"
-           class="hidden flex items-center gap-2.5 sm:gap-3 p-3 sm:p-3.5 bg-rose-50 border border-rose-200 rounded-xl hover:shadow-md transition group">
+           class="hidden flex items-center gap-2.5 sm:gap-3 p-3 sm:p-3.5 bg-rose-50 border border-rose-200 rounded-xl hover:shadow-sm transition group">
             <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-rose-100 flex items-center justify-center shrink-0">
                 <i data-lucide="mail" class="w-4 h-4 text-rose-600"></i>
             </div>
@@ -115,8 +115,7 @@
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
 
         {{-- DOANH THU --}}
-        <div class="bg-white p-3 sm:p-5 rounded-xl border border-slate-100 shadow-sm relative overflow-hidden hover:shadow-md transition">
-            <div class="absolute top-0 right-0 w-16 h-16 sm:w-20 sm:h-20 bg-emerald-50 rounded-full -translate-y-5 translate-x-5 pointer-events-none"></div>
+        <div class="bg-white p-3 sm:p-5 rounded-lg border border-[#EAEAE7] shadow-none relative overflow-hidden hover:shadow-sm transition">
             <div class="relative">
                 <div class="flex items-center justify-between mb-2">
                     <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-emerald-100 flex items-center justify-center shrink-0">
@@ -135,19 +134,18 @@
 
         {{-- ĐƠN HÀNG --}}
         <a href="{{ route('admin.orders.index') }}"
-           class="bg-white p-3 sm:p-5 rounded-xl border border-slate-100 shadow-sm relative overflow-hidden hover:shadow-md transition block">
-            <div class="absolute top-0 right-0 w-16 h-16 sm:w-20 sm:h-20 bg-indigo-50 rounded-full -translate-y-5 translate-x-5 pointer-events-none"></div>
+           class="bg-white p-3 sm:p-5 rounded-lg border border-[#EAEAE7] shadow-none relative overflow-hidden hover:shadow-sm transition block">
             <div class="relative">
                 <div class="flex items-center justify-between mb-2">
-                    <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-indigo-100 flex items-center justify-center shrink-0">
-                        <i data-lucide="shopping-cart" class="w-4 h-4 text-indigo-600"></i>
+                    <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-orange-100 flex items-center justify-center shrink-0">
+                        <i data-lucide="shopping-cart" class="w-4 h-4 text-orange-700"></i>
                     </div>
                     <span id="stat-orders-growth" class="hidden inline-flex items-center gap-0.5 px-1.5 sm:px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-bold"></span>
                 </div>
                 <p id="stat-orders-label" class="text-[9px] sm:text-[10px] font-semibold text-slate-400 uppercase tracking-wide truncate" title="Đơn hàng">
                     Đơn hàng
                 </p>
-                <h3 id="stat-orders-value" class="text-[17px] sm:text-xl font-black text-indigo-600 mt-1 truncate">
+                <h3 id="stat-orders-value" class="text-[17px] sm:text-xl font-black text-orange-700 mt-1 truncate">
                     --
                 </h3>
             </div>
@@ -155,8 +153,7 @@
 
         {{-- KHÁCH HÀNG --}}
         <a href="{{ route('admin.customers.index') }}"
-           class="bg-white p-3 sm:p-5 rounded-xl border border-slate-100 shadow-sm relative overflow-hidden hover:shadow-md transition block">
-            <div class="absolute top-0 right-0 w-16 h-16 sm:w-20 sm:h-20 bg-sky-50 rounded-full -translate-y-5 translate-x-5 pointer-events-none"></div>
+           class="bg-white p-3 sm:p-5 rounded-lg border border-[#EAEAE7] shadow-none relative overflow-hidden hover:shadow-sm transition block">
             <div class="relative">
                 <div class="flex items-center justify-between mb-2">
                     <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-sky-100 flex items-center justify-center shrink-0">
@@ -175,8 +172,7 @@
 
         {{-- SẮP HẾT HÀNG --}}
         <a href="{{ route('admin.products.index') }}"
-           class="bg-white p-3 sm:p-5 rounded-xl border border-slate-100 shadow-sm relative overflow-hidden hover:shadow-md transition block">
-            <div class="absolute top-0 right-0 w-16 h-16 sm:w-20 sm:h-20 bg-rose-50 rounded-full -translate-y-5 translate-x-5 pointer-events-none"></div>
+           class="bg-white p-3 sm:p-5 rounded-lg border border-[#EAEAE7] shadow-none relative overflow-hidden hover:shadow-sm transition block">
             <div class="relative">
                 <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-rose-100 flex items-center justify-center mb-2 shrink-0">
                     <i data-lucide="alert-triangle" class="w-4 h-4 text-rose-600"></i>
@@ -195,14 +191,14 @@
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-3 sm:gap-4">
 
         {{-- DOANH THU 12 THÁNG --}}
-        <div class="lg:col-span-2 bg-white p-3.5 sm:p-5 rounded-xl border border-slate-100 shadow-sm">
+        <div class="lg:col-span-2 bg-white p-3.5 sm:p-5 rounded-lg border border-[#EAEAE7] shadow-none">
             <div class="flex items-center justify-between mb-3 sm:mb-4">
                 <div>
                     <h3 class="text-xs sm:text-sm font-bold text-slate-800">Doanh thu 12 tháng gần nhất</h3>
                     <p class="text-[10px] text-slate-400 mt-0.5">Tổng doanh thu đơn hàng hợp lệ đã thanh toán</p>
                 </div>
-                <div class="w-8 h-8 rounded-lg bg-indigo-50 flex items-center justify-center shrink-0">
-                    <i data-lucide="bar-chart-3" class="w-4 h-4 text-indigo-600"></i>
+                <div class="w-8 h-8 rounded-lg bg-orange-50 flex items-center justify-center shrink-0">
+                    <i data-lucide="bar-chart-3" class="w-4 h-4 text-orange-700"></i>
                 </div>
             </div>
             <div class="h-52 sm:h-64 lg:h-72">
@@ -211,7 +207,7 @@
         </div>
 
         {{-- TRẠNG THÁI ĐƠN HÀNG --}}
-        <div class="bg-white p-3.5 sm:p-5 rounded-xl border border-slate-100 shadow-sm">
+        <div class="bg-white p-3.5 sm:p-5 rounded-lg border border-[#EAEAE7] shadow-none">
             <div class="flex items-center justify-between mb-3 sm:mb-4">
                 <div>
                     <h3 class="text-xs sm:text-sm font-bold text-slate-800">Trạng thái đơn hàng</h3>
@@ -228,14 +224,14 @@
     </div>
 
     {{-- BIỂU ĐỒ SỐ LƯỢNG ĐƠN HÀNG --}}
-    <div class="bg-white p-3.5 sm:p-5 rounded-xl border border-slate-100 shadow-sm">
+    <div class="bg-white p-3.5 sm:p-5 rounded-lg border border-[#EAEAE7] shadow-none">
         <div class="flex items-center justify-between mb-3 sm:mb-4">
             <div>
                 <h3 class="text-xs sm:text-sm font-bold text-slate-800">Số lượng đơn hàng 12 tháng gần nhất</h3>
                 <p class="text-[10px] text-slate-400 mt-0.5">Theo dõi xu hướng số đơn hàng theo từng tháng</p>
             </div>
-            <div class="w-8 h-8 rounded-lg bg-violet-50 flex items-center justify-center shrink-0">
-                <i data-lucide="chart-line" class="w-4 h-4 text-violet-600"></i>
+            <div class="w-8 h-8 rounded-lg bg-orange-50 flex items-center justify-center shrink-0">
+                <i data-lucide="chart-line" class="w-4 h-4 text-orange-700"></i>
             </div>
         </div>
         <div class="h-52 sm:h-64">
@@ -247,48 +243,48 @@
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-4">
 
         {{-- TOP 10 SẢN PHẨM BÁN CHẠY --}}
-        <div class="bg-white rounded-xl border border-slate-100 shadow-sm overflow-hidden">
-            <div class="px-3.5 sm:px-5 py-3 border-b border-slate-100 flex items-center justify-between">
+        <div class="bg-white rounded-lg border border-[#EAEAE7] shadow-none overflow-hidden">
+            <div class="px-3.5 sm:px-5 py-3 border-b border-[#EAEAE7] flex items-center justify-between">
                 <div class="flex items-center gap-2">
                     <div class="w-7 h-7 rounded-lg bg-amber-100 flex items-center justify-center shrink-0">
                         <i data-lucide="trophy" class="w-4 h-4 text-amber-600"></i>
                     </div>
                     <h3 class="text-xs sm:text-sm font-bold text-slate-800">Top 10 sản phẩm bán chạy</h3>
                 </div>
-                <a href="{{ route('admin.products.index') }}" class="text-[10px] text-indigo-600 font-bold hover:underline whitespace-nowrap">
+                <a href="{{ route('admin.products.index') }}" class="text-[10px] text-orange-700 font-bold hover:underline whitespace-nowrap">
                     Xem tất cả →
                 </a>
             </div>
 
             {{-- DANH SÁCH SẢN PHẨM DYNAMIC --}}
-            <div id="top-products-list" class="divide-y divide-slate-100">
+            <div id="top-products-list" class="divide-y divide-[#F0F0ED]">
                 <div class="py-10 text-center text-xs text-slate-400">Đang tải dữ liệu...</div>
             </div>
         </div>
 
         {{-- ĐƠN HÀNG MỚI NHẤT --}}
-        <div class="bg-white rounded-xl border border-slate-100 shadow-sm overflow-hidden">
-            <div class="px-3.5 sm:px-5 py-3 border-b border-slate-100 flex items-center justify-between">
+        <div class="bg-white rounded-lg border border-[#EAEAE7] shadow-none overflow-hidden">
+            <div class="px-3.5 sm:px-5 py-3 border-b border-[#EAEAE7] flex items-center justify-between">
                 <div class="flex items-center gap-2">
-                    <div class="w-7 h-7 rounded-lg bg-indigo-100 flex items-center justify-center shrink-0">
-                        <i data-lucide="shopping-bag" class="w-4 h-4 text-indigo-600"></i>
+                    <div class="w-7 h-7 rounded-lg bg-orange-100 flex items-center justify-center shrink-0">
+                        <i data-lucide="shopping-bag" class="w-4 h-4 text-orange-700"></i>
                     </div>
                     <h3 class="text-xs sm:text-sm font-bold text-slate-800">Đơn hàng mới nhất</h3>
                 </div>
-                <a href="{{ route('admin.orders.index') }}" class="text-[10px] text-indigo-600 font-bold hover:underline whitespace-nowrap">
+                <a href="{{ route('admin.orders.index') }}" class="text-[10px] text-orange-700 font-bold hover:underline whitespace-nowrap">
                     Xem tất cả →
                 </a>
             </div>
 
-            <div id="latest-orders-list" class="divide-y divide-slate-50">
+            <div id="latest-orders-list" class="divide-y divide-[#F0F0ED]">
                 <div class="py-10 text-center text-xs text-slate-400">Đang tải dữ liệu...</div>
             </div>
         </div>
     </div>
 
     {{-- SẢN PHẨM SẮP HẾT HÀNG --}}
-    <div id="low-stock-container" class="hidden bg-white rounded-xl border border-slate-100 shadow-sm overflow-hidden">
-        <div class="px-3.5 sm:px-5 py-3 border-b border-slate-100 flex items-center justify-between gap-3">
+    <div id="low-stock-container" class="hidden bg-white rounded-lg border border-[#EAEAE7] shadow-none overflow-hidden">
+        <div class="px-3.5 sm:px-5 py-3 border-b border-[#EAEAE7] flex items-center justify-between gap-3">
             <div class="flex items-center gap-2 min-w-0">
                 <div class="w-7 h-7 rounded-lg bg-rose-100 flex items-center justify-center shrink-0">
                     <i data-lucide="alert-triangle" class="w-4 h-4 text-rose-600"></i>
@@ -301,7 +297,7 @@
             </div>
 
             <a href="{{ route('admin.products.index') }}"
-               class="text-[10px] text-indigo-600 font-bold hover:underline whitespace-nowrap">
+               class="text-[10px] text-orange-700 font-bold hover:underline whitespace-nowrap">
                 Quản lý →
             </a>
         </div>
@@ -309,7 +305,7 @@
         <div class="overflow-x-auto">
             <table class="w-full text-left min-w-[550px] sm:min-w-[700px]">
                 <thead>
-                    <tr class="bg-slate-50 text-[10px] font-semibold uppercase text-slate-500 tracking-wider">
+                    <tr class="bg-[#F7F7F5] text-[10px] font-semibold uppercase text-slate-500 tracking-wider">
                         <th class="py-2.5 px-3 sm:py-3 sm:px-5">Sản phẩm</th>
                         <th class="py-2.5 px-3 sm:py-3 sm:px-5 text-center">Tồn kho</th>
                         <th class="py-2.5 px-3 sm:py-3 sm:px-5 text-center">Giá bán</th>
@@ -318,7 +314,7 @@
                     </tr>
                 </thead>
 
-                <tbody id="low-stock-tbody" class="divide-y divide-slate-50">
+                <tbody id="low-stock-tbody" class="divide-y divide-[#F0F0ED]">
                     <!-- Dynamic low stock products -->
                 </tbody>
             </table>
@@ -356,9 +352,9 @@ function changePeriod(period) {
     // Update active button UI
     document.querySelectorAll('.period-btn').forEach(btn => {
         if (btn.getAttribute('data-period') === period) {
-            btn.className = 'period-btn px-2.5 py-1.5 rounded-lg transition bg-white text-indigo-600 font-bold shadow-xs whitespace-nowrap';
+            btn.className = 'period-btn px-2.5 py-1.5 rounded-lg transition bg-white text-orange-700 font-bold shadow-xs whitespace-nowrap';
         } else {
-            btn.className = 'period-btn px-2.5 py-1.5 rounded-lg transition hover:text-indigo-600 whitespace-nowrap';
+            btn.className = 'period-btn px-2.5 py-1.5 rounded-lg transition hover:text-orange-700 whitespace-nowrap';
         }
     });
 
@@ -386,7 +382,7 @@ function applyCustomDate() {
 
     // Reset quick buttons UI
     document.querySelectorAll('.period-btn').forEach(btn => {
-        btn.className = 'period-btn px-2.5 py-1.5 rounded-lg transition hover:text-indigo-600 whitespace-nowrap';
+        btn.className = 'period-btn px-2.5 py-1.5 rounded-lg transition hover:text-orange-700 whitespace-nowrap';
     });
 
     fetchDashboardData('custom', start, end);
@@ -583,8 +579,8 @@ function renderCharts(charts) {
                     datasets: [{
                         label: 'Doanh thu',
                         data: charts.revenue.data,
-                        backgroundColor: 'rgba(99, 102, 241, 0.65)',
-                        borderColor: 'rgba(99, 102, 241, 1)',
+                        backgroundColor: 'rgba(217, 119, 69, 0.72)',
+                        borderColor: '#D97745',
                         borderWidth: 1,
                         borderRadius: 6,
                         borderSkipped: false
@@ -697,14 +693,14 @@ function renderCharts(charts) {
                     datasets: [{
                         label: 'Số đơn hàng',
                         data: charts.orders.data,
-                        borderColor: '#8b5cf6',
-                        backgroundColor: 'rgba(139, 92, 246, 0.12)',
+                        borderColor: '#D97745',
+                        backgroundColor: 'rgba(217, 119, 69, 0.12)',
                         borderWidth: 3,
                         fill: true,
                         tension: 0.4,
                         pointRadius: 3,
                         pointHoverRadius: 5,
-                        pointBackgroundColor: '#8b5cf6'
+                        pointBackgroundColor: '#D97745'
                     }]
                 },
                 options: {
@@ -776,7 +772,7 @@ function renderTopProducts(products) {
 
         const barColor = index === 0
             ? 'bg-amber-500'
-            : (index === 1 ? 'bg-indigo-500' : (index === 2 ? 'bg-orange-400' : 'bg-slate-400'));
+            : (index === 1 ? 'bg-orange-500' : (index === 2 ? 'bg-orange-400' : 'bg-slate-400'));
 
         const imgHtml = item.image
             ? `<img src="${item.image}" class="w-full h-full object-cover" alt="${escapeHtml(item.name)}">`
@@ -789,7 +785,7 @@ function renderTopProducts(products) {
                         ${item.rank}
                     </div>
 
-                    <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-lg overflow-hidden border border-slate-100 bg-slate-50 shrink-0">
+                    <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-lg overflow-hidden border border-[#EAEAE7] bg-slate-50 shrink-0">
                         ${imgHtml}
                     </div>
 
@@ -805,7 +801,7 @@ function renderTopProducts(products) {
                             </div>
 
                             <div class="text-right shrink-0">
-                                <p class="text-xs font-black text-indigo-600">
+                                <p class="text-xs font-black text-orange-700">
                                     ${item.total_sold} đã bán
                                 </p>
                                 <p class="text-[10px] text-slate-400">
@@ -843,7 +839,7 @@ function renderLatestOrders(orders) {
             <a href="${order.view_url}" class="flex items-center gap-2.5 sm:gap-3 px-3.5 sm:px-5 py-2.5 sm:py-3 hover:bg-slate-50/50 transition">
                 <div class="flex-1 min-w-0">
                     <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
-                        <span class="text-xs font-black text-indigo-600">#${escapeHtml(order.code)}</span>
+                        <span class="text-xs font-black text-orange-700">#${escapeHtml(order.code)}</span>
 
                         <span class="inline-flex items-center gap-1 px-1.5 sm:px-2 py-0.5 rounded-full text-[9px] font-bold ${colors.bg} ${colors.text}">
                             <span class="w-1 h-1 rounded-full bg-current opacity-70"></span>
@@ -883,7 +879,7 @@ function renderLowStockProducts(products) {
             <tr class="hover:bg-slate-50/50 transition">
                 <td class="py-2.5 px-3 sm:py-3 sm:px-5">
                     <div class="flex items-center gap-2.5 sm:gap-3">
-                        <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg overflow-hidden border border-slate-100 bg-slate-50 shrink-0">
+                        <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg overflow-hidden border border-[#EAEAE7] bg-slate-50 shrink-0">
                             ${imgHtml}
                         </div>
                         <span class="text-xs font-semibold text-slate-800 truncate max-w-[180px] sm:max-w-xs">
@@ -909,7 +905,7 @@ function renderLowStockProducts(products) {
                 </td>
 
                 <td class="py-2.5 px-3 sm:py-3 sm:px-5 text-right">
-                    <a href="${product.edit_url}" class="text-[10px] text-indigo-600 font-bold hover:underline whitespace-nowrap">
+                    <a href="${product.edit_url}" class="text-[10px] text-orange-700 font-bold hover:underline whitespace-nowrap">
                         Cập nhật →
                     </a>
                 </td>

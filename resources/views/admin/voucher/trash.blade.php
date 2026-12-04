@@ -5,56 +5,59 @@
 
 @section('content')
 <div class="w-full max-w-full space-y-6 overflow-x-hidden">
-    <div class="flex items-center justify-between">
-        <div>
-            <h2 class="text-xl font-bold text-slate-800">Thùng rác Mã giảm giá</h2>
-            <p class="text-sm text-slate-500">Khôi phục hoặc xóa vĩnh viễn các Voucher trong thùng rác qua RESTful API</p>
+    <!-- Header Actions -->
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div class="min-w-0">
+            <p class="text-[11px] font-semibold uppercase tracking-widest text-[#D97745]">VELOCE / MARKETING</p>
+            <h2 class="mt-1 text-2xl font-bold tracking-tight text-[#171717]">Thùng rác Mã giảm giá</h2>
+            <p class="mt-1 text-xs text-[#737373]">Khôi phục hoặc xóa vĩnh viễn các Voucher trong thùng rác qua RESTful API.</p>
         </div>
-        <a href="{{ route('admin.voucher.index') }}" class="flex items-center gap-2 px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition">
-            <i data-lucide="arrow-left" class="w-4 h-4"></i> Danh sách Voucher
+        <a href="{{ route('admin.voucher.index') }}" class="inline-flex items-center justify-center gap-2 rounded-lg border border-[#EAEAE7] bg-[#FFFFFF] px-4 py-2 text-xs font-medium text-[#171717] transition hover:bg-[#FAFAF8] self-start sm:self-auto shrink-0">
+            <i data-lucide="arrow-left" class="h-3.5 w-3.5 text-[#737373]"></i>
+            <span>Danh sách Voucher</span>
         </a>
     </div>
 
     <!-- Toast Container -->
-    <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+    <div id="toast-container" class="pointer-events-none fixed top-5 right-5 z-50 flex flex-col gap-2"></div>
 
     <!-- Loading Skeleton -->
-    <div id="loading-state" class="w-full py-12 flex flex-col items-center justify-center text-slate-400">
-        <div class="w-8 h-8 border-3 border-indigo-600 border-t-transparent rounded-full animate-spin"></div>
-        <span class="mt-3 text-xs font-semibold">Đang tải danh sách thùng rác...</span>
+    <div id="loading-state" class="flex w-full flex-col items-center justify-center rounded-xl border border-[#EAEAE7] bg-[#FFFFFF] py-14 text-[#737373]">
+        <div class="h-6 w-6 animate-spin rounded-full border-2 border-[#D97745] border-t-transparent"></div>
+        <span class="mt-3 text-xs font-medium">Đang tải danh sách thùng rác...</span>
     </div>
 
-    <!-- DATA CONTAINER -->
-    <div id="trash-data-container" class="hidden bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+    <!-- DATA CONTAINER + INTEGRATED PAGINATION -->
+    <div id="trash-data-container" class="hidden overflow-hidden rounded-xl border border-[#EAEAE7] bg-[#FFFFFF]">
         <div class="w-full overflow-x-auto">
-            <table class="w-full min-w-[700px] text-left border-collapse">
+            <table class="w-full min-w-[700px] border-collapse text-left">
                 <thead>
-                    <tr class="bg-slate-50/80 border-b border-slate-100 text-xs font-bold text-slate-500 uppercase tracking-wider">
-                        <th class="p-4">Mã Voucher</th>
-                        <th class="p-4">Tiêu đề / Giảm giá</th>
-                        <th class="p-4">Ngày xóa</th>
-                        <th class="p-4 text-right">Hành động</th>
+                    <tr class="border-b border-[#EAEAE7] bg-[#FAFAF8] text-[11px] font-semibold uppercase tracking-wider text-[#737373]">
+                        <th class="px-5 py-3.5">Mã Voucher</th>
+                        <th class="px-5 py-3.5">Tiêu đề / Giảm giá</th>
+                        <th class="px-5 py-3.5">Ngày xóa</th>
+                        <th class="px-5 py-3.5 text-right">Hành động</th>
                     </tr>
                 </thead>
-                <tbody id="trash-tbody" class="divide-y divide-slate-100 text-xs text-slate-600">
+                <tbody id="trash-tbody" class="divide-y divide-[#EAEAE7] text-xs text-[#171717]">
                     <!-- Rendered via JS -->
                 </tbody>
             </table>
         </div>
+
+        <!-- Pagination -->
+        <div id="pagination-container" class="hidden flex flex-col items-center justify-between gap-3 border-t border-[#EAEAE7] bg-[#FAFAF8] px-5 py-3 text-xs sm:flex-row">
+            <!-- Rendered via JS -->
+        </div>
     </div>
 
     <!-- Empty State -->
-    <div id="empty-state" class="hidden rounded-2xl border border-slate-100 bg-white p-12 text-center shadow-sm">
-        <div class="w-12 h-12 mx-auto rounded-full bg-slate-100 flex items-center justify-center text-slate-400 mb-3">
-            <i data-lucide="trash-2" class="w-6 h-6"></i>
+    <div id="empty-state" class="hidden rounded-xl border border-[#EAEAE7] bg-[#FFFFFF] p-12 text-center">
+        <div class="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-lg border border-[#EAEAE7] bg-[#FAFAF8] text-[#737373]">
+            <i data-lucide="trash-2" class="h-5 w-5"></i>
         </div>
-        <h4 class="text-sm font-bold text-slate-700">Thùng rác trống</h4>
-        <p class="text-xs text-slate-400 mt-1">Không có mã giảm giá nào đang nằm trong thùng rác.</p>
-    </div>
-
-    <!-- Pagination -->
-    <div id="pagination-container" class="hidden rounded-2xl border border-slate-100 bg-white p-3 shadow-sm sm:p-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
-        <!-- Rendered via JS -->
+        <h4 class="text-sm font-semibold text-[#171717]">Thùng rác trống</h4>
+        <p class="mt-1 text-xs text-[#737373]">Không có mã giảm giá nào đang nằm trong thùng rác.</p>
     </div>
 </div>
 
@@ -68,11 +71,14 @@
         const container = document.getElementById('toast-container');
         if (!container) return;
         const toast = document.createElement('div');
-        toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg border text-xs font-semibold transition-all duration-300 transform translate-y-2 opacity-0 ${
-            type === 'success' ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-rose-50 border-rose-200 text-rose-800'
+        toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-lg border text-xs font-medium transition-all duration-300 transform translate-y-2 opacity-0 ${
+            type === 'success'
+                ? 'bg-[#FFFFFF] border-[#EAEAE7] text-[#171717]'
+                : 'bg-[#FFFFFF] border-[#D97745] text-[#D97745]'
         }`;
         const iconName = type === 'success' ? 'check-circle' : 'alert-circle';
-        toast.innerHTML = `<i data-lucide="${iconName}" class="w-4 h-4 shrink-0"></i><span>${message}</span>`;
+        const iconColor = type === 'success' ? 'text-emerald-600' : 'text-[#D97745]';
+        toast.innerHTML = `<i data-lucide="${iconName}" class="w-4 h-4 shrink-0 ${iconColor}"></i><span class="text-[#171717]">${message}</span>`;
         container.appendChild(toast);
         if (window.lucide) lucide.createIcons();
 
@@ -139,28 +145,34 @@
 
         tbody.innerHTML = vouchers.map(v => {
             return `
-                <tr class="hover:bg-slate-50/50 transition">
-                    <td class="p-4 font-mono font-bold text-slate-800 text-sm">
-                        <span class="px-3 py-1 bg-slate-100 border border-slate-200 rounded-xl uppercase">
+                <tr class="hover:bg-[#FAFAF8] transition">
+                    <td class="px-5 py-4 font-mono font-semibold text-[#171717] text-xs">
+                        <span class="inline-block px-2.5 py-1 bg-[#FAFAF8] border border-[#EAEAE7] rounded-md uppercase">
                             ${escapeHtml(v.code)}
                         </span>
                     </td>
-                    <td class="p-4">
-                        <h4 class="font-bold text-slate-900">${escapeHtml(v.title || 'Không có tiêu đề')}</h4>
-                        <p class="text-emerald-600 font-bold text-xs mt-0.5">Giảm: ${v.discount_value_fmt}</p>
+                    <td class="px-5 py-4">
+                        <h4 class="font-semibold text-[#171717] text-xs">${escapeHtml(v.title || 'Không có tiêu đề')}</h4>
+                        <p class="text-[#737373] text-[11px] mt-0.5">
+                            Giảm: <span class="font-medium text-[#D97745]">${v.discount_value_fmt}</span>
+                        </p>
                     </td>
-                    <td class="p-4 text-slate-400 text-[11px]">
+                    <td class="px-5 py-4 text-[#737373] text-[11px]">
                         ${v.deleted_at || '--'}
                     </td>
-                    <td class="p-4 text-right space-x-2">
-                        <button onclick="window.restoreVoucher(${v.id}, '${escapeHtml(v.code)}')" 
-                                class="px-3 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 rounded-lg text-xs font-bold transition inline-flex items-center gap-1">
-                            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Khôi phục
-                        </button>
-                        <button onclick="window.forceDeleteVoucher(${v.id}, '${escapeHtml(v.code)}')" 
-                                class="px-3 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 rounded-lg text-xs font-bold transition inline-flex items-center gap-1">
-                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Xóa vĩnh viễn
-                        </button>
+                    <td class="px-5 py-4 text-right">
+                        <div class="inline-flex items-center justify-end gap-2">
+                            <button onclick="window.restoreVoucher(${v.id}, '${escapeHtml(v.code)}')" 
+                                    class="inline-flex items-center gap-1 rounded-lg border border-[#EAEAE7] bg-[#FFFFFF] px-3 py-1.5 text-xs font-medium text-[#171717] transition hover:bg-[#FAFAF8]">
+                                <i data-lucide="rotate-ccw" class="h-3.5 w-3.5 text-emerald-600"></i>
+                                <span>Khôi phục</span>
+                            </button>
+                            <button onclick="window.forceDeleteVoucher(${v.id}, '${escapeHtml(v.code)}')" 
+                                    class="inline-flex items-center gap-1 rounded-lg border border-[#EAEAE7] bg-[#FFFFFF] px-3 py-1.5 text-xs font-medium text-[#D97745] transition hover:bg-[#FAFAF8]">
+                                <i data-lucide="trash-2" class="h-3.5 w-3.5 text-[#D97745]"></i>
+                                <span>Xóa vĩnh viễn</span>
+                            </button>
+                        </div>
                     </td>
                 </tr>
             `;
@@ -183,16 +195,16 @@
         const to = Math.min(currentPage * (per_page || 10), total);
 
         let paginationHtml = `
-            <div class="text-slate-500 text-center sm:text-left">
-                Hiển thị từ <span class="font-bold text-slate-700">${from}</span> đến <span class="font-bold text-slate-700">${to}</span> trong tổng số <span class="font-bold text-slate-700">${total}</span> voucher đã xóa
+            <div class="text-[#737373] text-center sm:text-left">
+                Hiển thị <span class="font-semibold text-[#171717]">${from}-${to}</span> trong tổng số <span class="font-semibold text-[#171717]">${total}</span> Voucher đã xóa
             </div>
-            <div class="flex items-center gap-1">
+            <div class="flex items-center gap-1.5">
         `;
 
         if (current_page > 1) {
             paginationHtml += `
-                <button type="button" onclick="window.goToPage(${current_page - 1})" class="p-2 border border-slate-200 rounded-lg hover:bg-slate-50 transition text-slate-600">
-                    <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                <button type="button" onclick="window.goToPage(${current_page - 1})" class="p-1.5 border border-[#EAEAE7] bg-[#FFFFFF] rounded-md hover:bg-[#FAFAF8] transition text-[#171717]">
+                    <i data-lucide="chevron-left" class="w-3.5 h-3.5"></i>
                 </button>
             `;
         }
@@ -200,19 +212,19 @@
         for (let i = 1; i <= last_page; i++) {
             if (i === 1 || i === last_page || (i >= current_page - 1 && i <= current_page + 1)) {
                 if (i === current_page) {
-                    paginationHtml += `<span class="px-3 py-1.5 bg-indigo-600 text-white rounded-lg font-bold">${i}</span>`;
+                    paginationHtml += `<span class="px-2.5 py-1 bg-[#171717] text-[#FFFFFF] rounded-md font-medium">${i}</span>`;
                 } else {
-                    paginationHtml += `<button type="button" onclick="window.goToPage(${i})" class="px-3 py-1.5 border border-slate-200 rounded-lg hover:bg-slate-50 transition font-medium text-slate-600">${i}</button>`;
+                    paginationHtml += `<button type="button" onclick="window.goToPage(${i})" class="px-2.5 py-1 border border-[#EAEAE7] bg-[#FFFFFF] rounded-md hover:bg-[#FAFAF8] transition font-medium text-[#171717]">${i}</button>`;
                 }
             } else if (i === current_page - 2 || i === current_page + 2) {
-                paginationHtml += `<span class="px-2 py-1 text-slate-400">...</span>`;
+                paginationHtml += `<span class="px-1.5 py-1 text-[#737373]">...</span>`;
             }
         }
 
         if (current_page < last_page) {
             paginationHtml += `
-                <button type="button" onclick="window.goToPage(${current_page + 1})" class="p-2 border border-slate-200 rounded-lg hover:bg-slate-50 transition text-slate-600">
-                    <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                <button type="button" onclick="window.goToPage(${current_page + 1})" class="p-1.5 border border-[#EAEAE7] bg-[#FFFFFF] rounded-md hover:bg-[#FAFAF8] transition text-[#171717]">
+                    <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
                 </button>
             `;
         }

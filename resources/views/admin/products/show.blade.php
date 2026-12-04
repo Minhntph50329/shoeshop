@@ -4,25 +4,25 @@
 @section('page_title', 'Chi tiết Sản phẩm')
 
 @section('content')
-<div class="max-w-5xl mx-auto space-y-6">
+<div class="max-w-6xl mx-auto space-y-6">
     <!-- Loading State -->
-    <div id="loading-state" class="w-full py-12 flex flex-col items-center justify-center text-slate-400">
-        <div class="w-8 h-8 border-3 border-indigo-600 border-t-transparent rounded-full animate-spin"></div>
+    <div id="loading-state" class="w-full py-16 flex flex-col items-center justify-center text-[#737373]">
+        <div class="w-8 h-8 border-3 border-[#D97745] border-t-transparent rounded-full animate-spin"></div>
         <span class="mt-3 text-xs font-semibold">Đang tải chi tiết sản phẩm từ API...</span>
     </div>
 
     <!-- Main Content Container -->
     <div id="detail-content" class="hidden space-y-6">
-        <div class="flex items-center justify-between">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div class="flex items-center gap-3">
-                <h2 class="text-xl font-bold text-slate-800" id="prod-name"></h2>
+                <h2 class="text-xl font-bold text-[#171717]" id="prod-name"></h2>
                 <div id="prod-status-badge"></div>
             </div>
-            <div class="flex items-center gap-3">
-                <a id="btn-edit" href="#" class="flex items-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm font-semibold transition">
+            <div class="flex flex-wrap items-center gap-2">
+                <a id="btn-edit" href="#" class="flex items-center gap-2 px-4 py-2 bg-[#D97745] hover:bg-[#BD6338] text-white rounded-md text-sm font-semibold transition">
                     <i data-lucide="edit-3" class="w-4 h-4"></i> Chỉnh sửa
                 </a>
-                <a href="{{ route('admin.products.index') }}" class="flex items-center gap-2 px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-sm font-semibold transition">
+                <a href="{{ route('admin.products.index') }}" class="flex items-center gap-2 px-4 py-2 bg-[#F3F3F0] hover:bg-[#EAEAE7] text-[#404040] rounded-md text-sm font-semibold transition">
                     <i data-lucide="arrow-left" class="w-4 h-4"></i> Danh sách
                 </a>
             </div>
@@ -30,22 +30,22 @@
 
         <!-- Product Summary Cards -->
         <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
-            <div class="bg-white p-5 rounded-xl border border-slate-100 shadow-sm space-y-1">
-                <span class="text-xs text-slate-400 font-medium">Mã SKU</span>
-                <div class="font-bold font-mono text-slate-800 text-base" id="prod-sku"></div>
+            <div class="bg-white p-5 rounded-md border border-[#EAEAE7] space-y-1">
+                <span class="text-xs text-[#737373] font-medium">Mã SKU</span>
+                <div class="font-bold font-mono text-[#171717] text-base" id="prod-sku"></div>
             </div>
-            <div class="bg-white p-5 rounded-xl border border-slate-100 shadow-sm space-y-1">
-                <span class="text-xs text-slate-400 font-medium">Giá bán / Giảm giá</span>
-                <div class="font-bold text-indigo-600 text-base" id="prod-price"></div>
+            <div class="bg-white p-5 rounded-md border border-[#EAEAE7] space-y-1">
+                <span class="text-xs text-[#737373] font-medium">Giá bán / Giảm giá</span>
+                <div class="font-bold text-[#D97745] text-base" id="prod-price"></div>
             </div>
-            <div class="bg-white p-5 rounded-xl border border-slate-100 shadow-sm space-y-1">
-                <span class="text-xs text-slate-400 font-medium">Số lượng tồn kho</span>
-                <div class="font-bold text-slate-800 text-base" id="prod-stock"></div>
+            <div class="bg-white p-5 rounded-md border border-[#EAEAE7] space-y-1">
+                <span class="text-xs text-[#737373] font-medium">Số lượng tồn kho</span>
+                <div class="font-bold text-[#171717] text-base" id="prod-stock"></div>
             </div>
-            <div class="bg-white p-5 rounded-xl border border-slate-100 shadow-sm space-y-1">
-                <span class="text-xs text-slate-400 font-medium">Lượt xem</span>
-                <div class="font-bold text-slate-800 text-base flex items-center gap-1" id="prod-views">
-                    <i data-lucide="eye" class="w-4 h-4 text-slate-400"></i>
+            <div class="bg-white p-5 rounded-md border border-[#EAEAE7] space-y-1">
+                <span class="text-xs text-[#737373] font-medium">Lượt xem</span>
+                <div class="font-bold text-[#171717] text-base flex items-center gap-1" id="prod-views">
+                    <i data-lucide="eye" class="w-4 h-4 text-[#737373]"></i>
                     <span>0</span>
                 </div>
             </div>
@@ -56,11 +56,11 @@
             <!-- Left 2 Cols: Images, Description, Variants -->
             <div class="md:col-span-2 space-y-6">
                 <!-- Main Featured Image & Gallery -->
-                <div class="bg-white p-6 rounded-xl border border-slate-100 shadow-sm space-y-4">
-                    <h3 class="font-bold text-slate-800 text-base border-b border-slate-100 pb-3 flex items-center gap-2">
-                        <i data-lucide="image" class="w-4 h-4 text-indigo-600"></i> Hình ảnh sản phẩm
+                <div class="bg-white p-6 rounded-md border border-[#EAEAE7] space-y-4">
+                    <h3 class="font-bold text-[#171717] text-base border-b border-[#EAEAE7] pb-3 flex items-center gap-2">
+                        <i data-lucide="image" class="w-4 h-4 text-[#D97745]"></i> Hình ảnh sản phẩm
                     </h3>
-                    <div id="prod-main-image-box" class="h-64 bg-slate-50 rounded-xl overflow-hidden flex items-center justify-center border border-slate-100">
+                    <div id="prod-main-image-box" class="h-64 bg-[#FAFAF8] rounded-md overflow-hidden flex items-center justify-center border border-[#EAEAE7]">
                         <!-- Main Image -->
                     </div>
 
@@ -70,20 +70,20 @@
                 </div>
 
                 <!-- Description -->
-                <div class="bg-white p-6 rounded-xl border border-slate-100 shadow-sm space-y-3">
-                    <h3 class="font-bold text-slate-800 text-base border-b border-slate-100 pb-3">Mô tả sản phẩm</h3>
-                    <div id="prod-short-desc" class="p-3 bg-slate-50 rounded-lg text-xs text-slate-600 font-medium hidden">
+                <div class="bg-white p-6 rounded-md border border-[#EAEAE7] space-y-3">
+                    <h3 class="font-bold text-[#171717] text-base border-b border-[#EAEAE7] pb-3">Mô tả sản phẩm</h3>
+                    <div id="prod-short-desc" class="p-3 bg-[#FAFAF8] rounded-md text-xs text-[#525252] font-medium hidden">
                         <!-- Short desc -->
                     </div>
-                    <div id="prod-desc" class="text-sm text-slate-700 leading-relaxed whitespace-pre-line">
+                    <div id="prod-desc" class="text-sm text-[#404040] leading-relaxed whitespace-pre-line">
                         <!-- Full desc -->
                     </div>
                 </div>
 
                 <!-- Variants List -->
-                <div id="prod-variants-card" class="hidden bg-white p-6 rounded-xl border border-slate-100 shadow-sm space-y-4">
-                    <h3 class="font-bold text-slate-800 text-base border-b border-slate-100 pb-3 flex items-center gap-2">
-                        <i data-lucide="layers" class="w-4 h-4 text-indigo-600"></i> <span id="prod-variants-heading">Biến thể sản phẩm</span>
+                <div id="prod-variants-card" class="hidden bg-white p-6 rounded-md border border-[#EAEAE7] space-y-4">
+                    <h3 class="font-bold text-[#171717] text-base border-b border-[#EAEAE7] pb-3 flex items-center gap-2">
+                        <i data-lucide="layers" class="w-4 h-4 text-[#D97745]"></i> <span id="prod-variants-heading">Biến thể sản phẩm</span>
                     </h3>
                     <div id="prod-variants-list" class="divide-y divide-slate-100">
                         <!-- Variants -->
@@ -94,9 +94,9 @@
             <!-- Right Col: Brand & Categories -->
             <div class="space-y-6">
                 <!-- Brand Info Card -->
-                <div class="bg-white p-6 rounded-xl border border-slate-100 shadow-sm space-y-3">
-                    <h3 class="font-bold text-slate-800 text-base border-b border-slate-100 pb-3 flex items-center gap-2">
-                        <i data-lucide="tag" class="w-4 h-4 text-indigo-600"></i> Thương hiệu
+                <div class="bg-white p-6 rounded-md border border-[#EAEAE7] space-y-3">
+                    <h3 class="font-bold text-[#171717] text-base border-b border-[#EAEAE7] pb-3 flex items-center gap-2">
+                        <i data-lucide="tag" class="w-4 h-4 text-[#D97745]"></i> Thương hiệu
                     </h3>
                     <div id="prod-brand-info">
                         <!-- Brand Info -->
@@ -104,9 +104,9 @@
                 </div>
 
                 <!-- Categories Info Card -->
-                <div class="bg-white p-6 rounded-xl border border-slate-100 shadow-sm space-y-3">
-                    <h3 class="font-bold text-slate-800 text-base border-b border-slate-100 pb-3 flex items-center gap-2">
-                        <i data-lucide="folder" class="w-4 h-4 text-indigo-600"></i> Danh mục liên kết
+                <div class="bg-white p-6 rounded-md border border-[#EAEAE7] space-y-3">
+                    <h3 class="font-bold text-[#171717] text-base border-b border-[#EAEAE7] pb-3 flex items-center gap-2">
+                        <i data-lucide="folder" class="w-4 h-4 text-[#D97745]"></i> Danh mục liên kết
                     </h3>
                     <div id="prod-categories-info" class="space-y-2">
                         <!-- Categories list -->
@@ -167,7 +167,7 @@ document.addEventListener('DOMContentLoaded', function() {
             if (p.status === 'draft') {
                 statusBadge = '<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">Bản nháp</span>';
             } else if (p.status === 'hidden') {
-                statusBadge = '<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 border border-slate-200">Ẩn</span>';
+                statusBadge = '<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#F3F3F0] text-[#525252] border border-[#EAEAE7]">Ẩn</span>';
             }
             document.getElementById('prod-status-badge').innerHTML = statusBadge;
 
@@ -176,7 +176,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
             let priceHtml = `<span>${formatPrice(p.final_price)}</span>`;
             if (p.discount > 0) {
-                priceHtml += `<span class="text-xs text-slate-400 line-through ml-1.5">${formatPrice(p.price)}</span>`;
+                priceHtml += `<span class="text-xs text-[#737373] line-through ml-1.5">${formatPrice(p.price)}</span>`;
             }
             document.getElementById('prod-price').innerHTML = priceHtml;
             document.getElementById('prod-stock').textContent = p.stock ?? 0;
@@ -186,9 +186,9 @@ document.addEventListener('DOMContentLoaded', function() {
             const mainImgBox = document.getElementById('prod-main-image-box');
             const mainImgSrc = getImageUrl(p.image_url || p.image);
             if (mainImgSrc) {
-                mainImgBox.innerHTML = `<img src="${mainImgSrc}" alt="${escapeHtml(p.name)}" class="w-full h-full object-contain p-2" onerror="this.onerror=null;this.parentElement.innerHTML='<span class=\\'text-slate-400 text-xs\\'>Ảnh không tồn tại</span>';">`;
+                mainImgBox.innerHTML = `<img src="${mainImgSrc}" alt="${escapeHtml(p.name)}" class="w-full h-full object-contain p-2" onerror="this.onerror=null;this.parentElement.innerHTML='<span class=\\'text-[#737373] text-xs\\'>Ảnh không tồn tại</span>';">`;
             } else {
-                mainImgBox.innerHTML = `<span class="text-slate-400 text-xs">Chưa có ảnh chính</span>`;
+                mainImgBox.innerHTML = `<span class="text-[#737373] text-xs">Chưa có ảnh chính</span>`;
             }
 
             // Gallery
@@ -197,7 +197,7 @@ document.addEventListener('DOMContentLoaded', function() {
             if (Array.isArray(gallery) && gallery.length > 0) {
                 galleryBox.innerHTML = gallery.map(url => {
                     const gSrc = getImageUrl(url);
-                    return `<img src="${gSrc}" alt="Gallery" class="w-full h-16 object-cover rounded-lg border border-slate-200">`;
+                    return `<img src="${gSrc}" alt="Gallery" class="w-full h-16 object-cover rounded-md border border-[#EAEAE7]">`;
                 }).join('');
                 galleryBox.classList.remove('hidden');
             } else {
@@ -222,11 +222,11 @@ document.addEventListener('DOMContentLoaded', function() {
                 variantsList.innerHTML = p.variants.map(v => {
                     const vImgSrc = getImageUrl(v.image_url || v.image);
                     const vImg = vImgSrc
-                        ? `<img src="${vImgSrc}" class="w-10 h-10 object-cover rounded-lg border bg-slate-50" alt="${v.sku}">`
-                        : `<div class="w-10 h-10 bg-slate-100 rounded-lg flex items-center justify-center text-slate-400 font-mono text-[9px] border">No Img</div>`;
+                        ? `<img src="${vImgSrc}" class="w-10 h-10 object-cover rounded-md border bg-[#FAFAF8]" alt="${v.sku}">`
+                        : `<div class="w-10 h-10 bg-[#F3F3F0] rounded-md flex items-center justify-center text-[#737373] font-mono text-[9px] border">No Img</div>`;
 
                     const attrs = (v.attribute_values || v.attributeValues || []).map(val => `
-                        <span class="bg-slate-100 text-slate-700 px-1.5 py-0.5 rounded text-[10px] mr-1">
+                        <span class="bg-[#F3F3F0] text-[#404040] px-1.5 py-0.5 rounded text-[10px] mr-1">
                             ${val.attribute ? (val.attribute.name + ': ') : ''}${val.value}
                         </span>
                     `).join('');
@@ -236,13 +236,13 @@ document.addEventListener('DOMContentLoaded', function() {
                             <div class="flex items-center gap-3">
                                 ${vImg}
                                 <div>
-                                    <span class="font-mono font-semibold text-slate-600">#${v.sku}</span>
-                                    <div class="font-bold text-slate-800 mt-0.5">${attrs}</div>
+                                    <span class="font-mono font-semibold text-[#525252]">#${v.sku}</span>
+                                    <div class="font-bold text-[#171717] mt-0.5">${attrs}</div>
                                 </div>
                             </div>
                             <div class="space-x-3">
-                                <span class="font-bold text-indigo-600">${formatPrice(v.price || p.price)}</span>
-                                <span class="text-slate-500">Kho: ${v.stock}</span>
+                                <span class="font-bold text-[#D97745]">${formatPrice(v.price || p.price)}</span>
+                                <span class="text-[#737373]">Kho: ${v.stock}</span>
                             </div>
                         </div>
                     `;
@@ -258,31 +258,31 @@ document.addEventListener('DOMContentLoaded', function() {
                 brandInfo.innerHTML = `
                     <div class="flex items-center justify-between">
                         <div>
-                            <a href="/admin/brand/${p.brand.id}" class="font-bold text-slate-800 hover:text-indigo-600 transition">
+                            <a href="/admin/brand/${p.brand.id}" class="font-bold text-[#171717] hover:text-[#BD6338] transition">
                                 ${escapeHtml(p.brand.name)}
                             </a>
-                            <p class="text-xs text-slate-400">Slug: ${escapeHtml(p.brand.slug || '')}</p>
+                            <p class="text-xs text-[#737373]">Slug: ${escapeHtml(p.brand.slug || '')}</p>
                         </div>
-                        <a href="/admin/brand/${p.brand.id}" class="text-xs text-indigo-600 hover:underline font-semibold">Xem chi tiết &rarr;</a>
+                        <a href="/admin/brand/${p.brand.id}" class="text-xs text-[#D97745] hover:underline font-semibold">Xem chi tiết &rarr;</a>
                     </div>
                 `;
             } else {
-                brandInfo.innerHTML = `<p class="text-xs text-slate-400">Chưa chọn thương hiệu.</p>`;
+                brandInfo.innerHTML = `<p class="text-xs text-[#737373]">Chưa chọn thương hiệu.</p>`;
             }
 
             // Categories
             const categoriesInfo = document.getElementById('prod-categories-info');
             if (p.categories && p.categories.length > 0) {
                 categoriesInfo.innerHTML = p.categories.map(cat => `
-                    <div class="flex items-center justify-between py-1 border-b border-slate-50 last:border-0">
-                        <a href="/admin/category/${cat.id}" class="text-xs font-semibold text-slate-700 hover:text-indigo-600 transition">
+                    <div class="flex items-center justify-between py-1 border-b border-[#F2F2EF] last:border-0">
+                        <a href="/admin/category/${cat.id}" class="text-xs font-semibold text-[#404040] hover:text-[#BD6338] transition">
                             ${escapeHtml(cat.name)}
                         </a>
-                        <a href="/admin/category/${cat.id}" class="text-[11px] text-indigo-600 hover:underline">Chi tiết &rarr;</a>
+                        <a href="/admin/category/${cat.id}" class="text-[11px] text-[#D97745] hover:underline">Chi tiết &rarr;</a>
                     </div>
                 `).join('');
             } else {
-                categoriesInfo.innerHTML = `<p class="text-xs text-slate-400">Chưa gắn danh mục nào.</p>`;
+                categoriesInfo.innerHTML = `<p class="text-xs text-[#737373]">Chưa gắn danh mục nào.</p>`;
             }
 
             document.getElementById('loading-state').classList.add('hidden');

@@ -4,24 +4,28 @@
 @section('page_title', 'Thuộc tính Sản phẩm')
 
 @section('content')
-<div class="space-y-6">
+<div class="space-y-7">
     <!-- Header -->
-    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+    <div class="flex flex-col xl:flex-row justify-between items-start xl:items-center gap-5">
         <div>
-            <h2 class="text-xl font-bold text-slate-800">Thuộc tính & Giá trị thuộc tính</h2>
-            <p class="text-sm text-slate-500">Tạo thuộc tính (Size, Màu sắc...) để phân loại và làm biến thể sản phẩm</p>
+            <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-[#D97745] mb-2">
+                <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+                Product configuration
+            </div>
+            <h2 class="text-2xl font-bold tracking-tight text-[#171717]">Thuộc tính & Giá trị thuộc tính</h2>
+            <p class="text-sm text-[#737373] mt-1">Tạo thuộc tính (Size, Màu sắc...) để phân loại và làm biến thể sản phẩm</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-            <button type="button" onclick="window.openAddAttributeModal()" class="flex items-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm font-semibold transition shadow-sm">
+            <button type="button" onclick="window.openAddAttributeModal()" class="inline-flex items-center gap-2 px-4 py-2.5 bg-[#D97745] hover:bg-[#BD6338] text-white rounded-xl text-sm font-semibold transition shadow-sm shadow-orange-900/10">
                 <i data-lucide="plus" class="w-4 h-4"></i>
                 Thêm thuộc tính
             </button>
-            <a href="{{ route('admin.attributes.values.trash') }}" class="flex items-center gap-2 px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-sm font-semibold transition">
-                <i data-lucide="archive" class="w-4 h-4 text-amber-500"></i>
+            <a href="{{ route('admin.attributes.values.trash') }}" class="inline-flex items-center gap-2 px-4 py-2.5 bg-white hover:bg-[#F5F5F2] text-[#525252] border border-[#EAEAE7] rounded-xl text-sm font-semibold transition">
+                <i data-lucide="archive" class="w-4 h-4 text-[#D97745]"></i>
                 Thùng rác Giá trị
             </a>
-            <a href="{{ route('admin.attributes.trash') }}" class="flex items-center gap-2 px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-sm font-semibold transition">
-                <i data-lucide="trash-2" class="w-4 h-4 text-red-500"></i>
+            <a href="{{ route('admin.attributes.trash') }}" class="inline-flex items-center gap-2 px-4 py-2.5 bg-white hover:bg-[#F5F5F2] text-[#525252] border border-[#EAEAE7] rounded-xl text-sm font-semibold transition">
+                <i data-lucide="trash-2" class="w-4 h-4 text-[#A3A3A3]"></i>
                 Thùng rác Thuộc tính
             </a>
         </div>
@@ -31,84 +35,85 @@
     <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
     <!-- Loading Skeleton -->
-    <div id="loading-state" class="w-full py-16 flex flex-col items-center justify-center text-slate-400">
-        <div class="w-8 h-8 border-3 border-indigo-600 border-t-transparent rounded-full animate-spin"></div>
+    <div id="loading-state" class="w-full py-16 flex flex-col items-center justify-center text-[#A3A3A3]">
+        <div class="w-9 h-9 border-[3px] border-[#D97745] border-t-transparent rounded-full animate-spin"></div>
         <span class="mt-3 text-xs font-semibold">Đang tải thuộc tính từ API...</span>
     </div>
 
     <!-- Main Container -->
     <div id="attribute-main-container" class="hidden space-y-8">
         <!-- 3 MAIN ATTRIBUTES (SIZE, COLOR, MATERIAL) -->
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-3 gap-5">
             <!-- KHỐI QUẢN LÝ SIZE -->
-            <div id="size-card-container" class="bg-white p-6 rounded-xl shadow-sm border border-slate-100 flex flex-col">
-                <!-- Rendered via JS -->
-            </div>
-
+            <div id="size-card-container" class="bg-white p-6 rounded-2xl shadow-sm border border-[#EAEAE7] flex flex-col"></div>
             <!-- KHỐI QUẢN LÝ MÀU SẮC -->
-            <div id="color-card-container" class="bg-white p-6 rounded-xl shadow-sm border border-slate-100 flex flex-col">
-                <!-- Rendered via JS -->
-            </div>
-
+            <div id="color-card-container" class="bg-white p-6 rounded-2xl shadow-sm border border-[#EAEAE7] flex flex-col"></div>
             <!-- KHỐI QUẢN LÝ CHẤT LIỆU -->
-            <div id="material-card-container" class="bg-white p-6 rounded-xl shadow-sm border border-slate-100 flex flex-col">
-                <!-- Rendered via JS -->
-            </div>
+            <div id="material-card-container" class="bg-white p-6 rounded-2xl shadow-sm border border-[#EAEAE7] flex flex-col"></div>
         </div>
 
         <!-- CÁC THUỘC TÍNH KHÁC -->
         <div id="other-attributes-section" class="hidden">
-            <h3 class="text-base font-bold text-slate-800 mb-4 flex items-center gap-2">
-                <i data-lucide="layers" class="w-5 h-5 text-slate-500"></i> Các thuộc tính khác
-            </h3>
-            <div id="other-attributes-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                <!-- Rendered via JS -->
+            <div class="flex items-center gap-3 mb-4">
+                <div class="w-9 h-9 rounded-xl bg-[#F2F2EF] flex items-center justify-center text-[#737373]">
+                    <i data-lucide="layers" class="w-4 h-4"></i>
+                </div>
+                <div>
+                    <h3 class="text-base font-bold text-[#171717]">Các thuộc tính khác</h3>
+                    <p class="text-xs text-[#A3A3A3] mt-0.5">Những thuộc tính tùy chỉnh cho danh mục sản phẩm</p>
+                </div>
             </div>
+            <div id="other-attributes-grid" class="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-3 gap-5"></div>
         </div>
     </div>
 </div>
 
 <!-- Modal Thêm thuộc tính mới -->
-<div id="modal-add-attribute" class="fixed inset-0 z-50 hidden bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-xl border border-slate-100 max-w-md w-full p-6 space-y-5">
-        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-            <h3 class="font-bold text-slate-800 text-base flex items-center gap-2">
-                <i data-lucide="plus-circle" class="w-5 h-5 text-indigo-600"></i>
-                Thêm thuộc tính mới
-            </h3>
-            <button type="button" onclick="window.closeAddAttributeModal()" class="text-slate-400 hover:text-slate-600">
+<div id="modal-add-attribute" class="fixed inset-0 z-50 hidden bg-[#171717]/45 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-[#EAEAE7] max-w-md w-full p-6 space-y-5">
+        <div class="flex items-center justify-between border-b border-[#EAEAE7] pb-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-[#FDF1EB] text-[#D97745] flex items-center justify-center">
+                    <i data-lucide="plus-circle" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h3 class="font-bold text-[#171717] text-base">Thêm thuộc tính mới</h3>
+                    <p class="text-xs text-[#A3A3A3] mt-0.5">Thiết lập thuộc tính cho sản phẩm</p>
+                </div>
+            </div>
+            <button type="button" onclick="window.closeAddAttributeModal()" class="w-8 h-8 rounded-lg text-[#A3A3A3] hover:bg-[#F5F5F2] hover:text-[#171717] transition flex items-center justify-center">
                 <i data-lucide="x" class="w-5 h-5"></i>
             </button>
         </div>
 
-        <form id="form-create-attribute" class="space-y-4">
+        <form id="form-create-attribute" class="space-y-5">
             <div>
-                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
-                    Tên thuộc tính <span class="text-rose-500">*</span>
+                <label class="block text-xs font-bold text-[#525252] uppercase tracking-wider mb-2">
+                    Tên thuộc tính <span class="text-[#D97745]">*</span>
                 </label>
                 <input type="text" id="modal-attr-name" required placeholder="VD: Chiều cao cổ giày, Loại đế..."
-                       class="w-full px-4 py-2.5 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                <div id="error-attr-name" class="text-rose-500 text-xs mt-1 hidden flex items-center gap-1">
+                       class="w-full px-4 py-3 rounded-xl border border-[#EAEAE7] bg-[#FAFAF8] text-sm text-[#171717] placeholder:text-[#A3A3A3] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#D97745]/20 focus:border-[#D97745] transition">
+                <div id="error-attr-name" class="text-rose-600 text-xs mt-2 hidden flex items-center gap-1">
                     <i data-lucide="alert-circle" class="w-3.5 h-3.5"></i> <span></span>
                 </div>
             </div>
 
-            <div class="space-y-3 pt-2">
+            <div class="rounded-xl bg-[#FAFAF8] border border-[#EAEAE7] p-4 space-y-3">
                 <label class="flex items-center gap-3 cursor-pointer">
-                    <input type="checkbox" id="modal-attr-is-variant" checked class="w-4 h-4 text-indigo-600 rounded border-slate-300 focus:ring-indigo-500">
-                    <span class="text-sm font-medium text-slate-700">Dùng làm biến thể sản phẩm (SKU)</span>
+                    <input type="checkbox" id="modal-attr-is-variant" checked class="w-4 h-4 accent-[#D97745] rounded border-[#D4D4D0] focus:ring-[#D97745]">
+                    <span class="text-sm font-medium text-[#525252]">Dùng làm biến thể sản phẩm (SKU)</span>
                 </label>
                 <label class="flex items-center gap-3 cursor-pointer">
-                    <input type="checkbox" id="modal-attr-is-active" checked class="w-4 h-4 text-indigo-600 rounded border-slate-300 focus:ring-indigo-500">
-                    <span class="text-sm font-medium text-slate-700">Kích hoạt hoạt động</span>
+                    <input type="checkbox" id="modal-attr-is-active" checked class="w-4 h-4 accent-[#D97745] rounded border-[#D4D4D0] focus:ring-[#D97745]">
+                    <span class="text-sm font-medium text-[#525252]">Kích hoạt hoạt động</span>
                 </label>
             </div>
 
-            <div class="flex justify-end gap-2 pt-4 border-t border-slate-100">
-                <button type="button" onclick="window.closeAddAttributeModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-sm font-semibold transition">
+            <div class="flex justify-end gap-2 pt-4 border-t border-[#EAEAE7]">
+                <button type="button" onclick="window.closeAddAttributeModal()" class="px-4 py-2.5 bg-white hover:bg-[#F5F5F2] border border-[#EAEAE7] text-[#525252] rounded-xl text-sm font-semibold transition">
                     Hủy
                 </button>
-                <button type="submit" id="btn-save-attr" class="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm font-semibold transition flex items-center gap-2">
+                <button type="submit" id="btn-save-attr" class="px-5 py-2.5 bg-[#D97745] hover:bg-[#BD6338] text-white rounded-xl text-sm font-semibold transition flex items-center gap-2 shadow-sm">
                     <i data-lucide="save" class="w-4 h-4"></i>
                     <span>Tạo thuộc tính</span>
                 </button>
@@ -224,49 +229,46 @@
             const values = sizeAttr.values || [];
             const valuesHtml = values.length > 0
                 ? values.map(val => `
-                    <div class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-50 border border-slate-200 text-slate-700 rounded-lg text-sm font-bold shadow-sm">
+                    <div class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#FAFAF8] border border-[#EAEAE7] text-[#525252] rounded-lg text-sm font-semibold">
                         ${escapeHtml(val.value)}
-                        <button type="button" onclick="window.deleteValue(${val.id}, '${escapeHtml(val.value)}')" class="text-slate-400 hover:text-rose-500 transition ml-1" title="Xóa">
+                        <button type="button" onclick="window.deleteValue(${val.id}, '${escapeHtml(val.value)}')" class="text-[#A3A3A3] hover:text-rose-600 transition ml-1" title="Xóa">
                             <i data-lucide="x" class="w-3.5 h-3.5"></i>
                         </button>
                     </div>
                 `).join('')
-                : `<span class="text-sm text-slate-400 italic">Chưa có size nào.</span>`;
+                : `<span class="text-sm text-[#A3A3A3] italic">Chưa có size nào.</span>`;
 
             container.innerHTML = `
-                <h3 class="text-lg font-black text-slate-800 mb-4 flex items-center justify-between border-b border-slate-100 pb-3">
-                    <span class="flex items-center gap-2">
-                        <i data-lucide="ruler" class="w-5 h-5 text-indigo-600"></i> Quản lý Size
+                <h3 class="text-lg font-bold text-[#171717] mb-5 flex items-center justify-between border-b border-[#EAEAE7] pb-4">
+                    <span class="flex items-center gap-2.5">
+                        <span class="w-9 h-9 rounded-xl bg-[#FDF1EB] text-[#D97745] flex items-center justify-center"><i data-lucide="ruler" class="w-4 h-4"></i></span>
+                        Quản lý Size
                     </span>
-                    <button type="button" onclick="window.deleteAttribute(${sizeAttr.id}, 'Size')" class="text-slate-400 hover:text-rose-500 transition p-1" title="Xóa thuộc tính Size">
+                    <button type="button" onclick="window.deleteAttribute(${sizeAttr.id}, 'Size')" class="text-[#A3A3A3] hover:text-rose-600 transition p-2 rounded-lg hover:bg-rose-50" title="Xóa thuộc tính Size">
                         <i data-lucide="trash-2" class="w-4 h-4"></i>
                     </button>
                 </h3>
-                
-                <form id="form-add-size" onsubmit="window.handleAddValue(event, ${sizeAttr.id}, 'size')" class="flex flex-col gap-2 mb-6">
-                    <input type="text" id="input-size-value" placeholder="Nhập Size mới (VD: 41, 42)" required class="w-full px-4 py-2 rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm">
-                    <button type="submit" id="btn-add-size" class="w-full py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm font-bold transition flex items-center justify-center gap-1.5">
+                <form id="form-add-size" onsubmit="window.handleAddValue(event, ${sizeAttr.id}, 'size')" class="flex flex-col gap-2.5 mb-6">
+                    <input type="text" id="input-size-value" placeholder="Nhập Size mới (VD: 41, 42)" required class="w-full px-4 py-2.5 rounded-xl border border-[#EAEAE7] bg-[#FAFAF8] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#D97745]/20 focus:border-[#D97745] text-sm transition">
+                    <button type="submit" id="btn-add-size" class="w-full py-2.5 bg-[#D97745] hover:bg-[#BD6338] text-white rounded-xl text-sm font-semibold transition flex items-center justify-center gap-1.5">
                         <i data-lucide="plus" class="w-4 h-4"></i> Thêm Size
                     </button>
                 </form>
-
                 <div class="flex-1">
-                    <div class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3">Các Size hiện có:</div>
-                    <div class="flex flex-wrap gap-2">
-                        ${valuesHtml}
-                    </div>
+                    <div class="text-[11px] font-bold text-[#A3A3A3] uppercase tracking-wider mb-3">Các Size hiện có:</div>
+                    <div class="flex flex-wrap gap-2">${valuesHtml}</div>
                 </div>
             `;
         } else {
             container.innerHTML = `
-                <h3 class="text-lg font-black text-slate-800 mb-4 flex items-center gap-2 border-b border-slate-100 pb-3">
-                    <i data-lucide="ruler" class="w-5 h-5 text-indigo-600"></i> Quản lý Size
+                <h3 class="text-lg font-bold text-[#171717] mb-5 flex items-center gap-2.5 border-b border-[#EAEAE7] pb-4">
+                    <span class="w-9 h-9 rounded-xl bg-[#FDF1EB] text-[#D97745] flex items-center justify-center"><i data-lucide="ruler" class="w-4 h-4"></i></span>
+                    Quản lý Size
                 </h3>
-                <div class="flex-1 flex flex-col items-center justify-center py-6 text-center">
-                    <p class="text-sm text-slate-500 mb-4">Bạn chưa thiết lập thuộc tính Size cho hệ thống.</p>
-                    <button type="button" onclick="window.createAttribute('Size', 1, 1)" class="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm font-bold shadow-md transition">
-                        Khởi tạo thuộc tính Size
-                    </button>
+                <div class="flex-1 flex flex-col items-center justify-center py-7 text-center">
+                    <div class="w-12 h-12 rounded-2xl bg-[#F5F5F2] text-[#A3A3A3] flex items-center justify-center mb-3"><i data-lucide="ruler" class="w-5 h-5"></i></div>
+                    <p class="text-sm text-[#737373] mb-4">Bạn chưa thiết lập thuộc tính Size cho hệ thống.</p>
+                    <button type="button" onclick="window.createAttribute('Size', 1, 1)" class="px-5 py-2.5 bg-[#D97745] hover:bg-[#BD6338] text-white rounded-xl text-sm font-semibold transition">Khởi tạo thuộc tính Size</button>
                 </div>
             `;
         }
@@ -282,57 +284,54 @@
             const valuesHtml = values.length > 0
                 ? values.map(val => {
                     const colorCircle = val.color_code
-                        ? `<span class="w-4 h-4 rounded-full border border-slate-300 shadow-inner" style="background-color: ${escapeHtml(val.color_code)}"></span>`
+                        ? `<span class="w-4 h-4 rounded-full border border-[#D4D4D0] shadow-inner" style="background-color: ${escapeHtml(val.color_code)}"></span>`
                         : '';
                     return `
-                        <div class="inline-flex items-center gap-2 px-3 py-1.5 bg-slate-50 border border-slate-200 text-slate-700 rounded-lg text-sm font-bold shadow-sm">
+                        <div class="inline-flex items-center gap-2 px-3 py-1.5 bg-[#FAFAF8] border border-[#EAEAE7] text-[#525252] rounded-lg text-sm font-semibold">
                             ${colorCircle}
                             ${escapeHtml(val.value)}
-                            <button type="button" onclick="window.deleteValue(${val.id}, '${escapeHtml(val.value)}')" class="text-slate-400 hover:text-rose-500 transition ml-1" title="Xóa">
+                            <button type="button" onclick="window.deleteValue(${val.id}, '${escapeHtml(val.value)}')" class="text-[#A3A3A3] hover:text-rose-600 transition ml-1" title="Xóa">
                                 <i data-lucide="x" class="w-3.5 h-3.5"></i>
                             </button>
                         </div>
                     `;
                 }).join('')
-                : `<span class="text-sm text-slate-400 italic">Chưa có màu nào.</span>`;
+                : `<span class="text-sm text-[#A3A3A3] italic">Chưa có màu nào.</span>`;
 
             container.innerHTML = `
-                <h3 class="text-lg font-black text-slate-800 mb-4 flex items-center justify-between border-b border-slate-100 pb-3">
-                    <span class="flex items-center gap-2">
-                        <i data-lucide="palette" class="w-5 h-5 text-rose-500"></i> Quản lý Màu sắc
+                <h3 class="text-lg font-bold text-[#171717] mb-5 flex items-center justify-between border-b border-[#EAEAE7] pb-4">
+                    <span class="flex items-center gap-2.5">
+                        <span class="w-9 h-9 rounded-xl bg-[#FCEEEF] text-[#C76B72] flex items-center justify-center"><i data-lucide="palette" class="w-4 h-4"></i></span>
+                        Quản lý Màu sắc
                     </span>
-                    <button type="button" onclick="window.deleteAttribute(${colorAttr.id}, 'Màu sắc')" class="text-slate-400 hover:text-rose-500 transition p-1" title="Xóa thuộc tính Màu sắc">
+                    <button type="button" onclick="window.deleteAttribute(${colorAttr.id}, 'Màu sắc')" class="text-[#A3A3A3] hover:text-rose-600 transition p-2 rounded-lg hover:bg-rose-50" title="Xóa thuộc tính Màu sắc">
                         <i data-lucide="trash-2" class="w-4 h-4"></i>
                     </button>
                 </h3>
-                
-                <form id="form-add-color" onsubmit="window.handleAddValue(event, ${colorAttr.id}, 'color')" class="flex flex-col gap-2 mb-6">
+                <form id="form-add-color" onsubmit="window.handleAddValue(event, ${colorAttr.id}, 'color')" class="flex flex-col gap-2.5 mb-6">
                     <div class="flex gap-2">
-                        <input type="text" id="input-color-value" placeholder="Tên màu (VD: Đỏ, Trắng)" required class="flex-1 min-w-0 px-4 py-2 rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-rose-500 text-sm">
-                        <input type="color" id="input-color-code" value="#ef4444" class="w-10 h-10 shrink-0 p-1 rounded-lg border border-slate-200 cursor-pointer bg-white" title="Chọn mã màu">
+                        <input type="text" id="input-color-value" placeholder="Tên màu (VD: Đỏ, Trắng)" required class="flex-1 min-w-0 px-4 py-2.5 rounded-xl border border-[#EAEAE7] bg-[#FAFAF8] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#D97745]/20 focus:border-[#D97745] text-sm transition">
+                        <input type="color" id="input-color-code" value="#ef4444" class="w-11 h-11 shrink-0 p-1 rounded-xl border border-[#EAEAE7] cursor-pointer bg-white" title="Chọn mã màu">
                     </div>
-                    <button type="submit" id="btn-add-color" class="w-full py-2 bg-rose-500 hover:bg-rose-600 text-white rounded-lg text-sm font-bold transition flex items-center justify-center gap-1.5">
+                    <button type="submit" id="btn-add-color" class="w-full py-2.5 bg-[#D97745] hover:bg-[#BD6338] text-white rounded-xl text-sm font-semibold transition flex items-center justify-center gap-1.5">
                         <i data-lucide="plus" class="w-4 h-4"></i> Thêm Màu
                     </button>
                 </form>
-
                 <div class="flex-1">
-                    <div class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3">Các Màu hiện có:</div>
-                    <div class="flex flex-wrap gap-2">
-                        ${valuesHtml}
-                    </div>
+                    <div class="text-[11px] font-bold text-[#A3A3A3] uppercase tracking-wider mb-3">Các Màu hiện có:</div>
+                    <div class="flex flex-wrap gap-2">${valuesHtml}</div>
                 </div>
             `;
         } else {
             container.innerHTML = `
-                <h3 class="text-lg font-black text-slate-800 mb-4 flex items-center gap-2 border-b border-slate-100 pb-3">
-                    <i data-lucide="palette" class="w-5 h-5 text-rose-500"></i> Quản lý Màu sắc
+                <h3 class="text-lg font-bold text-[#171717] mb-5 flex items-center gap-2.5 border-b border-[#EAEAE7] pb-4">
+                    <span class="w-9 h-9 rounded-xl bg-[#FCEEEF] text-[#C76B72] flex items-center justify-center"><i data-lucide="palette" class="w-4 h-4"></i></span>
+                    Quản lý Màu sắc
                 </h3>
-                <div class="flex-1 flex flex-col items-center justify-center py-6 text-center">
-                    <p class="text-sm text-slate-500 mb-4">Bạn chưa thiết lập thuộc tính Màu sắc cho hệ thống.</p>
-                    <button type="button" onclick="window.createAttribute('Màu sắc', 1, 1)" class="px-5 py-2 bg-rose-500 hover:bg-rose-600 text-white rounded-lg text-sm font-bold shadow-md transition">
-                        Khởi tạo thuộc tính Màu sắc
-                    </button>
+                <div class="flex-1 flex flex-col items-center justify-center py-7 text-center">
+                    <div class="w-12 h-12 rounded-2xl bg-[#F5F5F2] text-[#A3A3A3] flex items-center justify-center mb-3"><i data-lucide="palette" class="w-5 h-5"></i></div>
+                    <p class="text-sm text-[#737373] mb-4">Bạn chưa thiết lập thuộc tính Màu sắc cho hệ thống.</p>
+                    <button type="button" onclick="window.createAttribute('Màu sắc', 1, 1)" class="px-5 py-2.5 bg-[#D97745] hover:bg-[#BD6338] text-white rounded-xl text-sm font-semibold transition">Khởi tạo thuộc tính Màu sắc</button>
                 </div>
             `;
         }
@@ -347,49 +346,46 @@
             const values = materialAttr.values || [];
             const valuesHtml = values.length > 0
                 ? values.map(val => `
-                    <div class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-50 border border-slate-200 text-slate-700 rounded-lg text-sm font-bold shadow-sm">
+                    <div class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#FAFAF8] border border-[#EAEAE7] text-[#525252] rounded-lg text-sm font-semibold">
                         ${escapeHtml(val.value)}
-                        <button type="button" onclick="window.deleteValue(${val.id}, '${escapeHtml(val.value)}')" class="text-slate-400 hover:text-rose-500 transition ml-1" title="Xóa">
+                        <button type="button" onclick="window.deleteValue(${val.id}, '${escapeHtml(val.value)}')" class="text-[#A3A3A3] hover:text-rose-600 transition ml-1" title="Xóa">
                             <i data-lucide="x" class="w-3.5 h-3.5"></i>
                         </button>
                     </div>
                 `).join('')
-                : `<span class="text-sm text-slate-400 italic">Chưa có chất liệu nào.</span>`;
+                : `<span class="text-sm text-[#A3A3A3] italic">Chưa có chất liệu nào.</span>`;
 
             container.innerHTML = `
-                <h3 class="text-lg font-black text-slate-800 mb-4 flex items-center justify-between border-b border-slate-100 pb-3">
-                    <span class="flex items-center gap-2">
-                        <i data-lucide="box" class="w-5 h-5 text-emerald-500"></i> Quản lý Chất liệu
+                <h3 class="text-lg font-bold text-[#171717] mb-5 flex items-center justify-between border-b border-[#EAEAE7] pb-4">
+                    <span class="flex items-center gap-2.5">
+                        <span class="w-9 h-9 rounded-xl bg-[#EDF5EF] text-[#548B63] flex items-center justify-center"><i data-lucide="box" class="w-4 h-4"></i></span>
+                        Quản lý Chất liệu
                     </span>
-                    <button type="button" onclick="window.deleteAttribute(${materialAttr.id}, 'Chất liệu')" class="text-slate-400 hover:text-rose-500 transition p-1" title="Xóa thuộc tính Chất liệu">
+                    <button type="button" onclick="window.deleteAttribute(${materialAttr.id}, 'Chất liệu')" class="text-[#A3A3A3] hover:text-rose-600 transition p-2 rounded-lg hover:bg-rose-50" title="Xóa thuộc tính Chất liệu">
                         <i data-lucide="trash-2" class="w-4 h-4"></i>
                     </button>
                 </h3>
-                
-                <form id="form-add-material" onsubmit="window.handleAddValue(event, ${materialAttr.id}, 'material')" class="flex flex-col gap-2 mb-6">
-                    <input type="text" id="input-material-value" placeholder="Nhập Chất liệu (VD: Da, Vải, Cao su)" required class="w-full px-4 py-2 rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm">
-                    <button type="submit" id="btn-add-material" class="w-full py-2 bg-emerald-500 hover:bg-emerald-600 text-white rounded-lg text-sm font-bold transition flex items-center justify-center gap-1.5">
+                <form id="form-add-material" onsubmit="window.handleAddValue(event, ${materialAttr.id}, 'material')" class="flex flex-col gap-2.5 mb-6">
+                    <input type="text" id="input-material-value" placeholder="Nhập Chất liệu (VD: Da, Vải, Cao su)" required class="w-full px-4 py-2.5 rounded-xl border border-[#EAEAE7] bg-[#FAFAF8] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#D97745]/20 focus:border-[#D97745] text-sm transition">
+                    <button type="submit" id="btn-add-material" class="w-full py-2.5 bg-[#D97745] hover:bg-[#BD6338] text-white rounded-xl text-sm font-semibold transition flex items-center justify-center gap-1.5">
                         <i data-lucide="plus" class="w-4 h-4"></i> Thêm Chất liệu
                     </button>
                 </form>
-
                 <div class="flex-1">
-                    <div class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3">Các Chất liệu hiện có:</div>
-                    <div class="flex flex-wrap gap-2">
-                        ${valuesHtml}
-                    </div>
+                    <div class="text-[11px] font-bold text-[#A3A3A3] uppercase tracking-wider mb-3">Các Chất liệu hiện có:</div>
+                    <div class="flex flex-wrap gap-2">${valuesHtml}</div>
                 </div>
             `;
         } else {
             container.innerHTML = `
-                <h3 class="text-lg font-black text-slate-800 mb-4 flex items-center gap-2 border-b border-slate-100 pb-3">
-                    <i data-lucide="box" class="w-5 h-5 text-emerald-500"></i> Quản lý Chất liệu
+                <h3 class="text-lg font-bold text-[#171717] mb-5 flex items-center gap-2.5 border-b border-[#EAEAE7] pb-4">
+                    <span class="w-9 h-9 rounded-xl bg-[#EDF5EF] text-[#548B63] flex items-center justify-center"><i data-lucide="box" class="w-4 h-4"></i></span>
+                    Quản lý Chất liệu
                 </h3>
-                <div class="flex-1 flex flex-col items-center justify-center py-6 text-center">
-                    <p class="text-sm text-slate-500 mb-4">Bạn chưa thiết lập thuộc tính Chất liệu cho hệ thống.</p>
-                    <button type="button" onclick="window.createAttribute('Chất liệu', 0, 1)" class="px-5 py-2 bg-emerald-500 hover:bg-emerald-600 text-white rounded-lg text-sm font-bold shadow-md transition">
-                        Khởi tạo thuộc tính Chất liệu
-                    </button>
+                <div class="flex-1 flex flex-col items-center justify-center py-7 text-center">
+                    <div class="w-12 h-12 rounded-2xl bg-[#F5F5F2] text-[#A3A3A3] flex items-center justify-center mb-3"><i data-lucide="box" class="w-5 h-5"></i></div>
+                    <p class="text-sm text-[#737373] mb-4">Bạn chưa thiết lập thuộc tính Chất liệu cho hệ thống.</p>
+                    <button type="button" onclick="window.createAttribute('Chất liệu', 0, 1)" class="px-5 py-2.5 bg-[#D97745] hover:bg-[#BD6338] text-white rounded-xl text-sm font-semibold transition">Khởi tạo thuộc tính Chất liệu</button>
                 </div>
             `;
         }
@@ -412,44 +408,40 @@
             const values = attr.values || [];
             const valuesHtml = values.length > 0
                 ? values.map(val => `
-                    <span class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-100 border border-slate-200 text-slate-700 rounded-lg text-xs font-medium">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#FAFAF8] border border-[#EAEAE7] text-[#525252] rounded-lg text-xs font-medium">
                         ${escapeHtml(val.value)}
-                        <button type="button" onclick="window.deleteValue(${val.id}, '${escapeHtml(val.value)}')" class="text-slate-400 hover:text-rose-500 transition ml-1">
+                        <button type="button" onclick="window.deleteValue(${val.id}, '${escapeHtml(val.value)}')" class="text-[#A3A3A3] hover:text-rose-600 transition ml-1">
                             <i data-lucide="x" class="w-3 h-3"></i>
                         </button>
                     </span>
                 `).join('')
-                : `<span class="text-xs text-slate-400 italic">Chưa có giá trị nào.</span>`;
+                : `<span class="text-xs text-[#A3A3A3] italic">Chưa có giá trị nào.</span>`;
 
             const variantBadge = attr.is_variant
-                ? `<span class="px-2 py-0.5 text-[10px] uppercase font-bold bg-indigo-50 text-indigo-600 border border-indigo-200 rounded">Biến thể</span>`
+                ? `<span class="px-2 py-1 text-[10px] uppercase font-bold bg-[#FDF1EB] text-[#BD6338] border border-[#F3D5C5] rounded-md">Biến thể</span>`
                 : '';
 
             return `
-                <div class="bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden flex flex-col justify-between">
+                <div class="bg-white rounded-2xl shadow-sm border border-[#EAEAE7] overflow-hidden flex flex-col justify-between">
                     <div>
-                        <div class="p-4 bg-slate-50 border-b border-slate-100 flex items-center justify-between">
-                            <h4 class="font-bold text-slate-800 flex items-center gap-2">
-                                ${escapeHtml(attr.name)}
+                        <div class="p-4 bg-[#FAFAF8] border-b border-[#EAEAE7] flex items-center justify-between gap-3">
+                            <h4 class="font-bold text-[#171717] flex items-center gap-2 min-w-0">
+                                <span class="truncate">${escapeHtml(attr.name)}</span>
                                 ${variantBadge}
                             </h4>
-                            <button type="button" onclick="window.deleteAttribute(${attr.id}, '${escapeHtml(attr.name)}')" class="p-1.5 hover:bg-rose-50 text-slate-400 hover:text-rose-600 rounded-md transition" title="Xóa thuộc tính">
+                            <button type="button" onclick="window.deleteAttribute(${attr.id}, '${escapeHtml(attr.name)}')" class="p-2 hover:bg-rose-50 text-[#A3A3A3] hover:text-rose-600 rounded-lg transition shrink-0" title="Xóa thuộc tính">
                                 <i data-lucide="trash-2" class="w-4 h-4"></i>
                             </button>
                         </div>
-
-                        <div class="p-4">
-                            <div class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Giá trị hiện có:</div>
-                            <div class="flex flex-wrap gap-2 mb-4">
-                                ${valuesHtml}
-                            </div>
+                        <div class="p-5">
+                            <div class="text-[11px] font-bold text-[#A3A3A3] uppercase tracking-wider mb-3">Giá trị hiện có:</div>
+                            <div class="flex flex-wrap gap-2 mb-4">${valuesHtml}</div>
                         </div>
                     </div>
-
-                    <div class="p-4 bg-slate-50/50 border-t border-slate-100">
+                    <div class="p-4 bg-[#FAFAF8] border-t border-[#EAEAE7]">
                         <form onsubmit="window.handleOtherAddValue(event, ${attr.id})" class="flex items-center gap-2">
-                            <input type="text" name="value" placeholder="Nhập giá trị mới" required class="flex-1 px-3 py-1.5 rounded-md border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-slate-500">
-                            <button type="submit" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-900 text-white rounded-md text-xs font-semibold transition shrink-0 flex items-center gap-1">
+                            <input type="text" name="value" placeholder="Nhập giá trị mới" required class="flex-1 min-w-0 px-3 py-2 rounded-lg border border-[#EAEAE7] bg-white text-xs text-[#171717] placeholder:text-[#A3A3A3] focus:outline-none focus:ring-2 focus:ring-[#D97745]/20 focus:border-[#D97745]">
+                            <button type="submit" class="px-3 py-2 bg-[#171717] hover:bg-[#333333] text-white rounded-lg text-xs font-semibold transition shrink-0 flex items-center gap-1">
                                 <i data-lucide="plus" class="w-3 h-3"></i> Thêm
                             </button>
                         </form>
